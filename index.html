@@ -456,6 +456,15 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="modalNotice">
+    <div class="modal-box" style="text-align:center;">
+      <div class="date-sub" style="margin-bottom:4px;">AVALON CONCOURSE NOTICE</div>
+      <h3 class="sec-title" id="noticeTitle" style="justify-content:center;margin-bottom:8px;">Insufficient Credits</h3>
+      <p class="row-sub" id="noticeMsg" style="margin:0 0 16px;">Complete evening protocols, directives, or Rec Deck sessions to earn more Concourse Credits.</p>
+      <button class="btn-primary" style="width:100%;" onclick="closeModals()">Acknowledge</button>
+    </div>
+  </div>
+    
       <script>
     const KEY = 'solaris_fairmont_v8';
     const RANKS = [
@@ -499,7 +508,7 @@
       history: []
     };
 
-            const save = () => { localStorage.setItem(KEY, JSON.stringify(data)); renderAll(); };
+    const save = () => { localStorage.setItem(KEY, JSON.stringify(data)); renderAll(); };
     const openModal = id => document.getElementById(id).classList.add('open');
     const closeModals = () => document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
 
@@ -600,7 +609,7 @@
           const depM = data.eveningDepartMins !== null ? data.eveningDepartMins : (hr * 60 + now.getMinutes());
           const royalOakEta = fmt12(depM + (+s.homeMins || 22));
           const showTransit = hr >= 17 && !data.homeUntilNextWorkday;
-          const tasksHtml = data.rituals.map(r => `<div class="row-card ${r.done ? 'done' : ''}"><div class="row-main" onclick="toggleRitual(${r.id})"><div class="row-title">${r.name}</div><div class="row-sub">${r.note}</div></div><div class="row-actions"><span class="badge-cr">+${r.cr} CR</span><button class="mini-btn del" onclick="delRitual(${r.id})">×</button></div></div>`).join('');
+          const tasksHtml = data.rituals.map(r => `<div class="row-card ${r.done ? 'done' : ''}"><div class="row-main" onclick="toggleRitual(${r.id})"><div class="row-title">${r.name}</div><div class="row-sub">${r.note}</div></div><div class="row-actions"><span class="badge-cr">+${r.cr} CR</span>${r.id > 1000 ? `<button class="mini-btn del" onclick="delRitual(${r.id})">×</button>` : ''}</div></div>`).join('');
           return `<div class="tod-card ${activeBand === 'night' ? 'featured' : ''}">
             <div class="tod-head" onclick="toggleBand('night')">
               <div><div class="tod-title">Hibernation Pod · Evening Protocol</div><div class="tod-meta">5:00 pm – 5:00 am · Target Bedtime ${fmt12(bedM)}</div></div>
@@ -734,13 +743,27 @@
       data.rewards.push({ id: Date.now(), tier: document.getElementById('rwTier').value, title, cost: +document.getElementById('rwCost').value || 100 });
       document.getElementById('rwTitle').value = ''; closeModals(); save();
     }
+    
+    function showNotice(title, msg) {
+      document.getElementById('noticeTitle').textContent = title;
+      document.getElementById('noticeMsg').textContent = msg;
+      openModal('modalNotice');
+    }
+
     function redeemReward(id) {
       const rw = data.rewards.find(x => x.id === id);
-      if (!rw || data.cr < rw.cost) return alert('Insufficient Concourse Credits.');
+      if (!rw) return;
+      if (data.cr < rw.cost) {
+        return showNotice(
+          'Insufficient Concourse Credits',
+          `You need ${rw.cost - data.cr} more CR to unlock "${rw.title}".`
+        );
+      }
       data.cr -= rw.cost;
       data.history.unshift({ id: Date.now(), title: rw.title, tier: rw.tier, cost: rw.cost, date: new Date().toLocaleDateString() });
       playChime(); save();
     }
+        
     function undoRedemption(idx) {
       const item = data.history[idx]; if (!item) return;
       data.cr += (+item.cost || 0);
@@ -802,10 +825,20 @@
 
     document.getElementById('restoreInput').addEventListener('change', e => {
       const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => { data = JSON.parse(r.result); save(); }; r.readAsText(f);
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          data = JSON.parse(r.result);
+          save();
+          showNotice('Ship Log Restored', 'Your Avalon passenger telemetry and archives have been updated.');
+        } catch (err) {
+          showNotice('Invalid Ship Log', 'The selected file could not be read as a valid Solaris JSON backup.');
+        }
+      };
+      r.readAsText(f);
     });
 
-            function renderTelemetry() {
+    function renderTelemetry() {
       const doneRit = data.rituals.filter(r => r.done).length, doneObj = data.objectives.filter(o => o.done).length;
       const finBooks = data.books.filter(b => b.status === 'Finished').length, wkMoves = weekMovesCount();
       document.getElementById('telemStats').innerHTML = `
@@ -854,7 +887,7 @@
 
       document.getElementById('rewardTiers').innerHTML = TIERS.map(t => {
         const items = data.rewards.filter(rw => (rw.tier || TIERS[0]) === t);
-        return `<div class="tier-label">${t}</div><div class="item-list">${items.length ? items.map(rw => `<div class="row-card"><div class="row-main" onclick="redeemReward(${rw.id})"><div class="row-title">${rw.title}</div></div><div class="row-actions"><span class="badge-cr">${rw.cost} CR</span><button class="mini-btn del" onclick="delReward(${rw.id})">×</button></div></div>`).join('') : '<div class="row-sub">No indulgences in this tier yet.</div>'}</div>`;
+        return `<div class="tier-label">${t}</div><div class="item-list">${items.length ? items.map(rw => `<div class="row-card"><div class="row-main" onclick="redeemReward(${rw.id})"><div class="row-title">${rw.title}</div></div><div class="row-actions"><span class="badge-cr">${rw.cost} CR</span>${rw.id > 1000 ? `<button class="mini-btn del" onclick="delReward(${rw.id})">×</button>` : ''}</div></div>`).join('') : '<div class="row-sub">No indulgences in this tier yet.</div>'}</div>`;
       }).join('');
       document.getElementById('historyList').innerHTML = data.history.map((h, idx) => `<div class="row-card"><div class="row-main"><div class="row-title">${h.title}</div><div class="row-sub">${h.date}${h.tier ? ' · ' + h.tier : ''}</div></div><div class="row-actions"><span class="badge-cr">-${h.cost} CR</span><button class="btn-sm" onclick="undoRedemption(${idx})">Undo</button></div></div>`).join('');
     }
