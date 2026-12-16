@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Solaris" />
+  <meta name="theme-color" content="#f6f8fc" />
+  <title>SOLARIS // Plus Ultra Sanctuary</title>
+
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fef3c7'/%3E%3Cstop offset='100%25' stop-color='%23e0f2fe'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='38' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='90' r='62' fill='none' stroke='%23d97706' stroke-width='6'/%3E%3Ccircle cx='90' cy='90' r='44' fill='none' stroke='%230284c7' stroke-width='3' stroke-dasharray='12 6'/%3E%3Cpolygon points='90,46 101,79 135,90 101,101 90,134 79,101 45,90 79,79' fill='%23d97706'/%3E%3Ccircle cx='90' cy='90' r='10' fill='%23ffffff'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg-ivory: #f6f8fc;
+      --bg-card: #ffffff;
+      --bg-soft: #eef4fa;
+      --azure: #0284c7;
+      --azure-light: #38bdf8;
+      --azure-soft: rgba(2, 132, 199, 0.1);
+      --brass: #d97706;
+      --brass-soft: rgba(217, 119, 6, 0.12);
+      --brass-border: rgba(217, 119, 6, 0.35);
+      --slate-board: #0b1322;
+      --text-main: #0f172a;
+      --text-dim: #475569;
+      --success: #059669;
+      --danger: #e11d48;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-ivory);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+    }
+
+    body {
+      padding: 28px 0 105px 0;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 50%),
+        radial-gradient(circle at 100% 20%, rgba(245, 158, 11, 0.08) 0%, transparent 45%);
+      min-height: 100vh;
+    }
+
+    .container { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--brass-border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .date-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--brass);
+      text-transform: uppercase;
+    }
+
+    .app-title {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      margin: 2px 0 0;
+      color: var(--text-main);
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--brass-border);
+      border-radius: 999px;
+      width: 36px;
+      height: 36px;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    .spark-pill {
+      background: linear-gradient(135deg, #fef3c7, #e0f2fe);
+      border: 1px solid var(--brass);
+      color: #92400e;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      box-shadow: 0 2px 10px rgba(217, 119, 6, 0.15);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--brass-border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      position: relative;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-header.clickable { cursor: pointer; user-select: none; }
+
+    .card-title {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--azure);
+    }
+
+    .rank-badge {
+      background: var(--brass-soft);
+      border: 1px solid var(--brass);
+      color: #92400e;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .quote-text {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-main);
+      margin: 10px 0 0;
+      padding-left: 12px;
+      border-left: 3px solid var(--brass);
+    }
+
+    /* Monorail Digital Board */
+    .monorail-board {
+      background: var(--slate-board);
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      border: 1px solid #334155;
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .board-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+
+    .status-light {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 10.5px;
+    }
+
+    .status-green { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid #38bdf8; }
+    .status-amber { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+    .status-red { background: rgba(244, 63, 94, 0.22); color: #fb7185; border: 1px solid #f43f5e; }
+
+    .digital-clock {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #38bdf8;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+      margin: 4px 0;
+    }
+
+    .weather-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-top: 8px;
+    }
+
+    /* Wind-Down & Commute Strips */
+    .telemetry-banner {
+      background: var(--bg-soft);
+      border: 1px solid rgba(2, 132, 199, 0.25);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 12.5px;
+    }
+
+    .telemetry-banner strong { color: var(--azure); font-family: var(--font-mono); }
+
+    /* Progress & Chart */
+    .big-stat {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--azure);
+    }
+
+    .sub-stat {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--azure), var(--brass));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 105px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .chart-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .chart-bar {
+      width: 100%;
+      max-width: 26px;
+      background: linear-gradient(180deg, var(--azure-light), var(--azure));
+      border-radius: 6px 6px 2px 2px;
+      min-height: 4px;
+      transition: height 0.3s ease;
+    }
+
+    .chart-val { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-dim); margin-bottom: 3px; }
+    .chart-day { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--text-main); margin-top: 4px; }
+
+    /* Buttons & Lists */
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(2, 132, 199, 0.35);
+      background: var(--azure-soft);
+      color: var(--azure);
+      cursor: pointer;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--azure); color: #ffffff; border-color: var(--azure); }
+    .btn-brass { background: var(--brass-soft); border-color: var(--brass); color: #92400e; }
+    .btn-ghost { background: transparent; border-color: #cbd5e1; color: var(--text-dim); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      background: var(--bg-soft);
+      border: 1px solid #dbeafe;
+      border-radius: 11px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .item-row.done {
+      border-color: #a7f3d0;
+      background: #ecfdf5;
+    }
+
+    .item-left { display: flex; align-items: center; gap: 11px; }
+
+    .check-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--azure);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: transparent;
+      flex-shrink: 0;
+    }
+
+    .item-row.done .check-circle {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    .item-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
+    .item-row.done .item-title { text-decoration: line-through; color: var(--text-dim); }
+
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <div class="date-sub" id="topDateText">SOLARIS // PLUS ULTRA SANCTUARY</div>
+        <h1 class="app-title">✨ Solaris</h1>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="chimeBtn" title="Play Avalon Chime">🔔</button>
+        <button class="icon-btn" id="muteBtn" title="Toggle Sound">🔊</button>
+        <div class="spark-pill" id="headerSparks">0 +U</div>
+      </div>
+    </div>
+
+    <!-- TAB 1: SANCTUARY -->
+    <div id="view-sanctuary" class="view-section active">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🔭 Observation Lounge Briefing</span>
+          <span class="rank-badge" id="rankBadge">LVL 1 · PIN FINDER</span>
+        </div>
+        <p class="quote-text" id="dailyQuoteText"></p>
+      </div>
+
+      <!-- Dynamic Slot Container (Swaps Morning vs Evening Automatically) -->
+      <div id="dynamicScheduleSlots"></div>
+
+      <!-- Deadline-Aware Blueprint Bounties -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📐 Blueprint Bounties (One-Time)</span>
+          <button class="btn btn-primary" data-open="bountyModal">+ Post Bounty</button>
+        </div>
+        <div id="bountyList" style="margin-top: 10px;"></div>
+      </div>
+
+      <!-- Lifetime Output & 7-Day Sol Cycle Chart -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">☀️ Plus Ultra Telemetry</span>
+          <span class="sub-stat" id="streakSummary"></span>
+        </div>
+        <div class="big-stat" id="lifetimeSparksText">0 +U</div>
+        <div class="sub-stat" id="nextRankText">LIFETIME SPARKS // NEXT RANK AT 150 +U</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="rankProgressFill"></div>
+        </div>
+        <div class="chart-grid" id="cycleChart"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ARCHIVES -->
+    <div id="view-archives" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📚 Great Hall of Inspiration</span>
+          <button class="btn btn-primary" data-open="bookModal">+ Log Book</button>
+        </div>
+        <div class="filter-tabs" id="bookFilterTabs">
+          <button class="filter-tab active" data-filter="all">All (0)</button>
+          <button class="filter-tab" data-filter="reading">Reading (0)</button>
+          <button class="filter-tab" data-filter="unread">Unread (0)</button>
+          <button class="filter-tab" data-filter="finished">Finished (0)</button>
+        </div>
+        <div id="bookList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: FLIGHT -->
+    <div id="view-flight" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🚲 Jetpack &amp; Monorail Flight Log</span>
+          <button class="btn btn-primary" data-open="flightModal">+ Log Flight</button>
+        </div>
+        <div class="big-stat" id="weeklyFlightText">0 / 3 Flights</div>
+        <div class="sub-stat">WEEKLY MOVEMENT GOAL // NO PENALTY FOR REST DAYS</div>
+        <div class="progress-track" style="margin-bottom: 14px;">
+          <div class="progress-fill" id="weeklyFlightFill"></div>
+        </div>
+        <div id="flightList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: LOUNGE -->
+    <div id="view-lounge" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🏛️ Grand Concourse &amp; Pavilion Lounge</span>
+          <button class="btn btn-brass" data-open="rewardModal">+ Add Reward</button>
+        </div>
+        <p style="font-size: 13px; color: var(--text-dim); margin: 8px 0 10px;">
+          Spend surplus Sparks on guilt-free rest and treats without ever lowering your Voyager rank.
+        </p>
+        <div style="font-family: var(--font-mono); font-size: 13.5px; color: #92400e; margin-bottom: 12px;">
+          AVAILABLE SURPLUS: <strong id="availableSparksText">0 +U</strong>
+        </div>
+        <div id="rewardList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📜 Redemption History</span>
+          <button class="btn btn-ghost" id="clearHistoryBtn">Clear</button>
+        </div>
+        <div id="redemptionList" style="margin-top: 10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">💾 Mainframe Backup, Audio &amp; Goodreads</span>
+        </div>
+        <div class="btn-row" style="margin-top: 10px;">
+          <button class="btn" id="exportJsonBtn">Export Matrix (.JSON)</button>
+          <button class="btn btn-ghost" id="triggerRestoreBtn">Restore Matrix</button>
+          <button class="btn btn-brass" id="triggerCsvBtn">Import Goodreads CSV</button>
+          <button class="btn" id="downloadWavBtn">Download Avalon Chime (.WAV)</button>
+        </div>
+        <input type="file" id="restoreInput" accept=".json" style="display:none" />
+        <input type="file" id="csvInput" accept=".csv" style="display:none" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="sanctuary">
+      <span class="nav-icon">✨</span>
+      <span>SANCTUARY</span>
+    </button>
+    <button class="nav-btn" data-view="archives">
+      <span class="nav-icon">📚</span>
+      <span>ARCHIVES</span>
+    </button>
+    <button class="nav-btn" data-view="flight">
+      <span class="nav-icon">🚲</span>
+      <span>FLIGHT</span>
+    </button>
+    <button class="nav-btn" data-view="lounge">
+      <span class="nav-icon">🏛️</span>
+      <span>LOUNGE</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Schedule Settings -->
+  <div id="scheduleModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">⚙️ Monorail &amp; Sleep Schedule</div>
+      <div class="form-group">
+        <label>Target Wake-Up Time</label>
+        <input type="time" id="cfgWakeTime" value="08:00" />
+      </div>
+      <div class="form-group">
+        <label>Morning Out-the-Door Time</label>
+        <input type="time" id="cfgLeaveTime" value="09:00" />
+      </div>
+      <div class="form-group">
+        <label>Commute to Royal Oak Station (Minutes)</label>
+        <input type="number" id="cfgCommuteMins" value="25" min="1" max="180" />
+      </div>
+      <div class="form-group">
+        <label>Target Bedtime / Lights-Out</label>
+        <input type="time" id="cfgBedTime" value="00:00" />
+      </div>
+      <div class="form-group">
+        <label>Apple Music Playlist URL</label>
+        <input type="url" id="cfgMusicUrl" placeholder="https://apple.com..." />
+      </div>
+      <div class="btn-row" style="justify-content: flex-end;">
+        <button class="btn btn-ghost" data-close="scheduleModal">Cancel</button>
+        <button class="btn btn-primary" id="saveScheduleBtn">Save Schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Custom Ritual -->
+  <div id="ritualModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">New Daily Calibration Ritual</div>
+      <div class="form-group">
+        <label>Ritual Name</label>
+        <input type="text" id="ritualName" placeholder="e.g., Morning stretch on sky-terrace" />
+      </div>
+      <div class="form-group">
+        <label>Sanctuary Flavor Note</label>
+        <input type="text" id="ritualFlavor" placeholder="e.g., Fresh air overlooking the Grand Concourse" />
+      </div>
+      <div class="form-group">
+        <label>Plus Ultra Sparks (+U)</label>
+        <select id="ritualPts">
+          <option value="10">+10 +U</option>
+          <option value="15">+15 +U</option>
+          <option value="20">+20 +U</option>
+          <option value="25">+25 +U</option>
+          <option value="50">+50 +U</option>
+        </select>
+      </div>
+      <div class="btn-row" style="justify-content: flex-end;">
+        <button class="btn btn-ghost" data-close="ritualModal">Cancel</button>
+        <button class="btn btn-primary" id="addRitualBtn">Add Ritual</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Blueprint Bounty -->
+  <div id="bountyModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">Post Blueprint Bounty</div>
+      <div class="form-group">
+        <label>Objective / One-Time Task</label>
+        <input type="text" id="bountyName" placeholder="e.g., Organize desk &amp; cables" />
+      </div>
+      <div class="form-group">
+        <label>Deadline (Optional)</label>
+        <input type="date" id="bountyDeadline" />
+      </div>
+      <div class="form-group">
+        <label>Spark Reward</label>
+        <select id="bountyPts">
+          <option value="15">+15 +U (Quick Prototype)</option>
+          <option value="30">+30 +U (Concourse Errand)</option>
+          <option value="50">+50 +U (Major Blueprint)</option>
+          <option value="100">+100 +U (Plus Ultra Milestone)</option>
+        </select>
+      </div>
+      <div class="btn-row" style="justify-content: flex-end;">
+        <button class="btn btn-ghost" data-close="bountyModal">Cancel</button>
+        <button class="btn btn-primary" id="addBountyBtn">Deploy Bounty</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: New Book -->
+  <div id="bookModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">Log Book to Great Hall</div>
+      <div class="form-group"><label>Title</label><input type="text" id="bookTitle" /></div>
+      <div class="form-group"><label>Author</label><input type="text" id="bookAuthor" /></div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="bookStatus">
+          <option value="unread">Unread</option>
+          <option value="reading">Reading</option>    
+          <option value="finished">Finished</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Current Page</label><input type="number" id="bookCurrentPage" value="0" /></div>
+      <div class="form-group"><label>Total Pages</label><input type="number" id="bookTotalPages" value="300" /></div>
+      <div class="form-group"><label>Reading Notes (Optional)</label><textarea id="bookNotes" rows="3" placeholder="Reflections, quotes, or thoughts..."></textarea></div>
+      <div class="btn-row" style="justify-content: flex-end;">
+        <button class="btn btn-ghost" data-close="bookModal">Cancel</button>
+        <button class="btn btn-primary" id="addBookBtn">Save Book</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Update Book Progress & Notes -->
+  <div id="progressModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">Update Reading Progress (+15 +U)</div>
+      <p id="progressBookTitle" style="font-size: 13px; color: var(--text-dim); margin-top: 0;"></p>
+      <div class="form-group"><label>Current Page</label><input type="number" id="updatePageInput" /></div>
+      <div class="form-group"><label>Reading Notes</label><textarea id="updateNotesInput" rows="3" placeholder="Add or edit your reading notes..."></textarea></div>
+      <div class="btn-row" style="justify-content: flex-end;">
+        <button class="btn btn-ghost" data-close="progressModal">Cancel</button>
+        <button class="btn btn-primary" id="saveProgressBtn">Save &amp; Claim +15 +U</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Log Flight / Bike Ride -->
+  <div id="flightModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">Log Jetpack / Bike Flight</div>
+      <div class="form-group">
+        <label>Activity Type</label>
+        <select id="flightType">
+          <option value="🚲 Bike Ride (Skyway Flight)">🚲 Bike Ride (Skyway Flight)</option>
+          <option value="🚶 Concourse Walk / Patrol">🚶 Concourse Walk / Patrol</option>
+          <option value="⚡ Strength / Gravity Training">⚡ Strength / Gravity Training</option>
+          <option value="🧘 Stretching / Mobility">🧘 Stretching / Mobility</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Duration / Notes</label><input type="text" id="flightNotes" placeholder="e.g., 35 min ride around the lake" /></div>
+      <div class="form-group">
+        <label>Spark Reward</label>
+        <select id="flightPts">
+          <option value="20">+20 +U (Light Patrol)</option>
+          <option value="35">+35 +U (Standard Flight)</option>
+          <option value="50">+50 +U (Long-Range Expedition)</option>
+        </select>
+      </div>
+      <div class="btn-row" style="justify-content: flex-end;">
+        <button class="btn btn-ghost" data-close="flightModal">Cancel</button>
+        <button class="btn btn-primary" id="addFlightBtn">Log Flight</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: New Reward -->
+  <div id="rewardModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">Add Pavilion Lounge Reward</div>
+      <div class="form-group"><label>Reward Title</label><input type="text" id="rewardName" placeholder="e.g., Iced Matcha &amp; Pastry" /></div>
+      <div class="form-group"><label>Spark Cost (+U)</label><input type="number" id="rewardCost" value="100" /></div>
+      <div class="btn-row" style="justify-content: flex-end;">
+        <button class="btn btn-ghost" data-close="rewardModal">Cancel</button>
+        <button class="btn btn-brass" id="addRewardBtn">Save Reward</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+
+    const solarisQuotes = [
+      '"You can't get so hung up on where you'd rather be that you forget to make the most of where you are." — Starship Concourse Log',
+      '"There are two wolves inside every dreamer: despair and hope. Which one wins? The one you feed." — Plus Ultra Archive',
+      '"All systems nominal across the sunlit spires. Take today's calibrations one unhurried step at a time." — Solaris AI',
+      '"We are the builders of a brighter tomorrow — and building starts with taking gentle care of the architect." — Plus Ultra Archive',
+      '"Step out onto the observation terrace, breathe in the morning air, and let today unfold with optimism." — Solaris AI',
+      '"Even on a ninety-year voyage across the stars, small daily rituals turn a ship into a sanctuary." — Starship Concourse Log',
+      '"No amount of rushing ever sped up a monorail. Keep a steady pace and enjoy the scenery." — Solaris AI',
+      '"Rest is not pausing the mission — rest is what keeps the skyway lights shining." — Plus Ultra Archive',
+      '"Atmospheric sensors show clear skies ahead for anyone who drinks a glass of water and stretches." — Solaris AI',
+      '"Every small spark of kindness toward yourself feeds the hopeful wolf." — Plus Ultra Archive',
+      '"Look out over the golden fields and shimmering pavilions: you built this sanctuary for yourself." — Solaris AI',
+      '"Your Voyager clearance never drops, no matter how gently you move today. Proceed at your own speed." — Solaris AI',
+      '"A quiet hour with a good book by the concourse window is never wasted time." — Starship Concourse Log',
+      '"The future isn't something we wait for — it's something we create one mindful morning at a time." — Plus Ultra Archive',
+      '"Systems green. Remember to unclench your jaw, drop your shoulders, and breathe." — Solaris AI'
+    ];
+
+    const STORAGE_KEY = 'solaris_utopia_v1';
+
+    const defaultState = {
+      lifetimePts: 0,
+      availablePts: 0,
+      muted: false,
+      lastResetDate: new Date().toDateString(),
+      onTimeMorningStreak: 0,
+      lastMorningBonusDate: '',
+      onTimeSleepStreak: 0,
+      lastSleepBonusDate: '',
+      weatherCache: '10°C · Partly Cloudy (Burnaby)',
+      schedule: {
+        wakeTime: '08:00',
+        leaveTime: '09:00',
+        commuteMins: 25,
+        bedTime: '00:00',
+        musicUrl: 'https://apple.com'
+      },
+      morningSteps: [
+        { id: 'm1', title: 'Wake & Hydrate (8:00 AM)', done: false },
+        { id: 'm2', title: 'Get Dressed & Freshen Up', done: false },
+        { id: 'm3', title: 'Pack Bag, Lunch & Water Bottle', done: false },
+        { id: 'm4', title: 'Keys, Wallet, Phone & Out the Door (9:00 AM)', done: false }
+      ],
+      rituals: [
+        { id: 'r1', title: 'Brush Teeth', flavor: 'Night sonic polish in your sunlit Tomorrowland spire', pts: 10, done: false },
+        { id: 'r2', title: 'Wash Face / Skincare', flavor: 'Cooling morning dew mist & botanical essence', pts: 10, done: false },
+        { id: 'r3', title: 'Drink Water / Herbal Tea', flavor: 'Fresh golden-field herbal infusion on the sky-terrace', pts: 10, done: false },
+        { id: 'r4', title: 'Eat a Real Meal', flavor: 'Nourishing meal overlooking the shimmering crystal pavilions', pts: 20, done: false },
+        { id: 'r5', title: 'Take a Shower', flavor: 'Warm cascading rain shower in your floating sanctuary', pts: 25, done: false },
+        { id: 'r6', title: 'Wash & Dry Hair', flavor: 'Full World\'s Fair spa & radiant restoration ritual', pts: 50, done: false },
+        { id: 'r7', title: 'Read a Chapter', flavor: 'Quiet pages beside the monorail garden overlook', pts: 15, done: false }
+      ],
+      bounties: [],
+      books: [
+        {
+          id: 'b_default',
+          title: 'Tomorrow, and Tomorrow, and Tomorrow',
+          author: 'Gabrielle Zevin',
+          status: 'reading',
+          currentPage: 94,
+          totalPages: 397,
+          notes: ''
+        }
+      ],
+      flights: [],
+      rewards: [
+        { id: 'rw1', title: 'Cozy Spire & Concourse Evening', cost: 100 },
+        { id: 'rw2', title: 'Monorail Cafe & Treat Run', cost: 250 },
+        { id: 'rw3', title: 'World\'s Fair Pavilion Supply Drop', cost: 500 }
+      ],
+      redemptions: [],
+      cycleHistory: {}
+    };
+
+    let state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
+    let bookFilter = 'all';
+    let activeBookId = null;
+    let manualCollapse = { morning: null, evening: null };
+
+    function getDateKey(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    const todayStr = new Date().toDateString();
+    if (state.lastResetDate !== todayStr) {
+      state.rituals.forEach(function(r) { r.done = false; });
+      state.morningSteps.forEach(function(m) { m.done = false; });
+      state.lastResetDate = todayStr;
+      saveState(false);
+    }
+
+    function saveState(rerender) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (rerender !== false) renderAll();
+    }
+
+    function awardSparks(amount) {
+      state.lifetimePts = Math.max(0, state.lifetimePts + amount);
+      state.availablePts = Math.max(0, state.availablePts + amount);
+      const key = getDateKey(new Date());
+      state.cycleHistory[key] = Math.max(0, (state.cycleHistory[key] || 0) + amount);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() { el.style.display = 'none'; }, 2600);
+    }
+
+    function playTone(freqs, dur) {
+      if (state.muted) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        freqs.forEach(function(f, i) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.09);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.09 + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.09);
+          osc.stop(ctx.currentTime + i * 0.09 + dur);
+        });
+      } catch (e) {}
+    }
+
+    function playAvalonJingle() { playTone([349.23, 440.00, 523.25, 659.25, 783.99], 0.55); }
+    function playSuccessChime() { playTone([523.25, 659.25, 783.99], 0.35); }
+    function playUndoChime() { playTone([523.25, 392.00], 0.25); }
+
+    function fetchBurnabyWeather() {
+      fetch('https://open-meteo.com')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data && data.current_weather) {
+            const temp = Math.round(data.current_weather.temperature);
+            const code = data.current_weather.weathercode;
+            const desc = code === 0 ? 'Clear Sky' : code <= 3 ? 'Partly Cloudy' : code >= 51 && code <= 67 ? 'Light Rain' : code >= 71 ? 'Snow' : 'Overcast';
+            state.weatherCache = temp + '°C · ' + desc + ' (Burnaby)';
+            saveState(false);
+            updateClocks();
+          }
+        }).catch(function() {});
+    }
+
+    function getRank(pts) {
+      if (pts < 150) return { label: 'LVL 1 · PIN FINDER', next: 150, prev: 0 };
+      if (pts < 400) return { label: 'LVL 2 · JUNIOR INVENTOR', next: 400, prev: 150 };
+      if (pts < 800) return { label: 'LVL 3 · MONORAIL ARCHITECT', next: 800, prev: 400 };
+      if (pts < 1500) return { label: 'LVL 4 · PLUS ULTRA VOYAGER', next: 1500, prev: 800 };
+      return { label: 'LVL 5 · GUARDIAN OF TOMORROW', next: pts, prev: 1500 };
+    }
+
+    function formatTime12(dateObj) {
+      return dateObj.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+
+    function parseHHMM(hhmm) {
+      const parts = (hhmm || '09:00').split(':');
+      const d = new Date();
+      d.setHours(parseInt(parts[0], 10), parseInt(parts[1], 10), 0, 0);
+      return d;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      });
+    }
+
+    function renderDynamicSchedule() {
+      const container = document.getElementById('dynamicScheduleSlots');
+      container.innerHTML = '';
+
+      const now = new Date();
+      const hour = now.getHours();
+      const isMorning = hour < 12;
+      const isAfternoon = hour >= 12 && hour < 17;
+
+      const morningOpen = manualCollapse.morning !== null ? !manualCollapse.morning : isMorning;
+      const eveningOpen = manualCollapse.evening !== null ? !manualCollapse.evening : !isMorning;
+
+      const doneRituals = state.rituals.filter(function(r) { return r.done; }).length;
+      const doneMorning = state.morningSteps.filter(function(m) { return m.done; }).length;
+
+      // Build Morning Card
+      const mCard = document.createElement('div');
+      mCard.className = 'card';
+
+      const mHeader = document.createElement('div');
+      mHeader.className = 'card-header clickable';
+      mHeader.setAttribute('data-toggle', 'morning');
+
+      const mTitle = document.createElement('span');
+      mTitle.className = 'card-title';
+      mTitle.textContent = '🚆 Morning Monorail Launch (' + doneMorning + '/' + state.morningSteps.length + ')';
+
+      const mBadge = document.createElement('span');
+      mBadge.className = 'rank-badge';
+      mBadge.textContent = morningOpen ? '▾ OPEN' : '▸ STREAK: ' + state.onTimeMorningStreak + 'D';
+
+      mHeader.appendChild(mTitle);
+      mHeader.appendChild(mBadge);
+      mCard.appendChild(mHeader);
+
+      const mBody = document.createElement('div');
+      if (!morningOpen) mBody.className = 'collapsed-body';
+      mBody.style.marginTop = '10px';
+
+      const board = document.createElement('div');
+      board.className = 'monorail-board';
+
+      const bTop = document.createElement('div');
+      bTop.className = 'board-top';
+      const bLeft = document.createElement('span');
+      bLeft.textContent = 'DEPARTURE TARGET: ' + state.schedule.leaveTime;
+      const bStatus = document.createElement('span');
+      bStatus.className = 'status-light status-green';
+      bStatus.id = 'monorailStatusBadge';
+      bStatus.textContent = 'ON SCHEDULE';
+      bTop.appendChild(bLeft);
+      bTop.appendChild(bStatus);
+
+      const clockDiv = document.createElement('div');
+      clockDiv.className = 'digital-clock';
+      clockDiv.id = 'monorailCountdown';
+      clockDiv.textContent = '--:--:--';
+
+      const wStrip = document.createElement('div');
+      wStrip.className = 'weather-strip';
+      const wSpan = document.createElement('span');
+      wSpan.id = 'weatherReadout';
+      wSpan.textContent = '⛅ ' + state.weatherCache;
+      const editBtn = document.createElement('button');
+      editBtn.className = 'btn';
+      editBtn.style.cssText = 'padding:3px 8px; font-size:10px; color:#38bdf8; border-color:#38bdf8;';
+      editBtn.setAttribute('data-open', 'scheduleModal');
+      editBtn.textContent = '⚙️ Edit';
+      wStrip.appendChild(wSpan);
+      wStrip.appendChild(editBtn);
+
+      board.appendChild(bTop);
+      board.appendChild(clockDiv);
+      board.appendChild(wStrip);
+      mBody.appendChild(board);
+
+      const mStepsWrap = document.createElement('div');
+      mStepsWrap.style.marginTop = '12px';
+      state.morningSteps.forEach(function(m) {
+        const row = document.createElement('div');
+        row.className = 'item-row' + (m.done ? ' done' : '');
+        row.setAttribute('data-morning-id', m.id);
+        const left = document.createElement('div');
+        left.className = 'item-left';
+        const circ = document.createElement('div');
+        circ.className = 'check-circle';
+        circ.textContent = '✓';
+        const ttl = document.createElement('div');
+        ttl.className = 'item-title';
+        ttl.textContent = m.title;
+        left.appendChild(circ);
+        left.appendChild(ttl);
+        row.appendChild(left);
+        mStepsWrap.appendChild(row);
+      });
+      mBody.appendChild(mStepsWrap);
+
+      const mBtns = document.createElement('div');
+      mBtns.className = 'btn-row';
+      mBtns.style.marginTop = '8px';
+      const boardBtn = document.createElement('button');
+      boardBtn.className = 'btn btn-primary';
+      boardBtn.id = 'boardMonorailBtn';
+      boardBtn.textContent = '🚆 Board Monorail (+30 +U)';
+      const musicLink = document.createElement('a');
+      musicLink.className = 'btn btn-brass';
+      musicLink.href = state.schedule.musicUrl;
+      musicLink.target = '_blank';
+      musicLink.style.textDecoration = 'none';
+      musicLink.textContent = '🎵 Avalon Playlist';
+      mBtns.appendChild(boardBtn);
+      mBtns.appendChild(musicLink);
+      mBody.appendChild(mBtns);
+      mCard.appendChild(mBody);
+
+      // Build Evening / Daily Card
+      const bedTarget = parseHHMM(state.schedule.bedTime);
+      if (bedTarget <= now && hour >= 12) bedTarget.setDate(bedTarget.getDate() + 1);
+      const t90 = new Date(bedTarget.getTime() - 90 * 60000);
+      const t45 = new Date(bedTarget.getTime() - 45 * 60000);
+      const arrivalDate = new Date(now.getTime() + (state.schedule.commuteMins || 25) * 60000);
+
+      const eCard = document.createElement('div');
+      eCard.className = 'card';
+
+      const eHeader = document.createElement('div');
+      eHeader.className = 'card-header clickable';
+      eHeader.setAttribute('data-toggle', 'evening');
+      const eTitle = document.createElement('span');
+      eTitle.className = 'card-title';
+      eTitle.textContent = '✨ Daily & Evening Rituals (' + doneRituals + '/' + state.rituals.length + ')';
+      const eBadge = document.createElement('span');
+      eBadge.className = 'rank-badge';
+      eBadge.textContent = eveningOpen ? '▾ OPEN' : '▸ TAP TO EXPAND';
+      eHeader.appendChild(eTitle);
+      eHeader.appendChild(eBadge);
+      eCard.appendChild(eHeader);
+
+      const eBody = document.createElement('div');
+      if (!eveningOpen) eBody.className = 'collapsed-body';
+
+      const banner = document.createElement('div');
+      banner.className = 'telemetry-banner';
+      if (isAfternoon) {
+        banner.textContent = '☀️ MIDDAY CONCOURSE BREAK: Refuel with lunch & hydration. Leaving now reaches Royal Oak Station at ' + formatTime12(arrivalDate) + ' (' + state.schedule.commuteMins + 'm).';
+      } else {
+        banner.textContent = '🚉 ROYAL OAK ARRIVAL: ' + formatTime12(arrivalDate) + ' (' + state.schedule.commuteMins + 'm) | 🌙 LIGHTS-OUT (' + state.schedule.bedTime + '): Hair/shower by ' + formatTime12(t90) + ' · Skincare/reading by ' + formatTime12(t45);
+      }
+      eBody.appendChild(banner);
+
+      const eBtns = document.createElement('div');
+      eBtns.className = 'btn-row';
+      eBtns.style.margin = '10px 0';
+      const addRBtn = document.createElement('button');
+      addRBtn.className = 'btn btn-primary';
+      addRBtn.setAttribute('data-open', 'ritualModal');
+      addRBtn.textContent = '+ Custom Ritual';
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn';
+      nextBtn.id = 'nextSolBtn';
+      nextBtn.textContent = '↻ Next Sol Cycle';
+      const restBtn = document.createElement('button');
+      restBtn.className = 'btn btn-brass';
+      restBtn.id = 'enterRestBtn';
+      restBtn.textContent = '🌙 In Bed On Time (+25 +U)';
+      eBtns.appendChild(addRBtn);
+      eBtns.appendChild(nextBtn);
+      eBtns.appendChild(restBtn);
+      eBody.appendChild(eBtns);
+
+      state.rituals.forEach(function(r) {
+        const row = document.createElement('div');
+        row.className = 'item-row' + (r.done ? ' done' : '');
+        row.setAttribute('data-ritual-id', r.id);
+        const left = document.createElement('div');
+        left.className = 'item-left';
+        const circ = document.createElement('div');
+        circ.className = 'check-circle';
+        circ.textContent = '✓';
+        const txtWrap = document.createElement('div');
+        const ttl = document.createElement('div');
+        ttl.className = 'item-title';
+        ttl.textContent = r.title;
+        const sub = document.createElement('div');
+        sub.className = 'item-sub';
+        sub.textContent = r.flavor || '';
+        txtWrap.appendChild(ttl);
+        txtWrap.appendChild(sub);
+        left.appendChild(circ);
+        left.appendChild(txtWrap);
+
+        const pts = document.createElement('div');
+        pts.className = 'pts-badge';
+        pts.textContent = '+' + r.pts + ' +U';
+
+        row.appendChild(left);
+        row.appendChild(pts);
+        eBody.appendChild(row);
+      });
+
+      eCard.appendChild(eBody);
+
+      if (isMorning) {
+        container.appendChild(mCard);
+        container.appendChild(eCard);
+      } else {
+        container.appendChild(eCard);
+        container.appendChild(mCard);
+      }
+
+      updateClocks();
+    }
+
+    function updateClocks() {
+      const clockEl = document.getElementById('monorailCountdown');
+      const badgeEl = document.getElementById('monorailStatusBadge');
+      if (!clockEl || !badgeEl) return;
+
+      const now = new Date();
+      const target = parseHHMM(state.schedule.leaveTime);
+      const diffMs = target - now;
+
+      if (diffMs <= 0) {
+        clockEl.textContent = '00:00:00';
+        clockEl.style.color = '#fb7185';
+        badgeEl.className = 'status-light status-red';
+        badgeEl.textContent = 'DEPARTED';
+        return;
+      }
+
+      const totalSec = Math.floor(diffMs / 1000);
+      const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const secs = String(totalSec % 60).padStart(2, '0');
+      clockEl.textContent = hrs + ':' + mins + ':' + secs;
+
+      if (totalSec <= 600) {
+        clockEl.style.color = '#fb7185';
+        badgeEl.className = 'status-light status-red';
+        badgeEl.textContent = 'DOORS CLOSING';
+      } else if (totalSec <= 1200) {
+        clockEl.style.color = '#fbbf24';
+        badgeEl.className = 'status-light status-amber';
+        badgeEl.textContent = 'FINAL CALL';
+      } else {
+        clockEl.style.color = '#38bdf8';
+        badgeEl.className = 'status-light status-green';
+        badgeEl.textContent = 'BOARDING ON SCHEDULE';
+      }
+    }
+
+    function renderAll() {
+      const now = new Date();
+      document.getElementById('topDateText').textContent =
+        now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase() + ' · PLUS ULTRA';
+
+      document.getElementById('headerSparks').textContent = state.availablePts + ' +U';
+      document.getElementById('lifetimeSparksText').textContent = state.lifetimePts + ' +U';
+      document.getElementById('availableSparksText').textContent = state.availablePts + ' +U';
+      document.getElementById('muteBtn').textContent = state.muted ? '🔇' : '🔊';
+      document.getElementById('streakSummary').textContent =
+        '🚆 ' + state.onTimeMorningStreak + 'D · 🌙 ' + state.onTimeSleepStreak + 'D';
+
+      const rank = getRank(state.lifetimePts);
+      document.getElementById('rankBadge').textContent = rank.label;
+      const pct = rank.next === rank.prev ? 100 : Math.min(100, Math.round(((state.lifetimePts - rank.prev) / (rank.next - rank.prev)) * 100));
+      document.getElementById('rankProgressFill').style.width = pct + '%';
+      document.getElementById('nextRankText').textContent =
+        rank.label.indexOf('LVL 5') === 0 ? 'MAX UTOPIAN CLEARANCE ACHIEVED' : 'LIFETIME SPARKS // NEXT RANK AT ' + rank.next + ' +U';
+
+      const startOfYear = new Date(now.getFullYear(), 0, 0);
+      const dayOfYear = Math.floor((now - startOfYear) / 86400000);
+      document.getElementById('dailyQuoteText').textContent = solarisQuotes[dayOfYear % solarisQuotes.length];
+
+      renderDynamicSchedule();
+      renderBounties();
+      renderChart();
+      renderBooks();
+      renderFlights();
+      renderRewards();
+    }
+
+    function renderBounties() {
+      const list = document.getElementById('bountyList');
+      list.innerHTML = '';
+      if (state.bounties.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'sub-stat';
+        empty.style.cssText = 'text-align:center; padding:10px 0;';
+        empty.textContent = 'No active one-time blueprints. Tap + Post Bounty anytime.';
+        list.appendChild(empty);
+        return;
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const sorted = state.bounties.slice().sort(function(a, b) {
+        if (!a.deadline && !b.deadline) return 0;
+        if (!a.deadline) return 1;
+        if (!b.deadline) return -1;
+        return a.deadline.localeCompare(b.deadline);
+      });
+
+      sorted.forEach(function(b) {
+        let cls = 'bounty-safe';
+        let tag = 'NO DEADLINE';
+        if (b.deadline) {
+          const d = new Date(b.deadline + 'T00:00:00');
+          const days = Math.round((d - today) / 86400000);
+          if (days <= 0) { cls = 'bounty-urgent'; tag = days < 0 ? 'OVERDUE' : 'DUE TODAY'; }
+          else if (days <= 2) { cls = 'bounty-soon'; tag = 'DUE IN ' + days + 'D'; }
+          else { tag = 'DUE ' + b.deadline; }
+        }
+        const row = document.createElement('div');
+        row.className = 'item-row ' + cls;
+        row.setAttribute('data-complete-bounty', b.id);
+        const left = document.createElement('div');
+        left.className = 'item-left';
+        const circ = document.createElement('div');
+        circ.className = 'check-circle';
+        circ.textContent = '✓';
+        const wrap = document.createElement('div');
+        const ttl = document.createElement('div');
+        ttl.className = 'item-title';
+        ttl.textContent = b.title;
+        const sub = document.createElement('div');
+        sub.className = 'item-sub';
+        sub.textContent = tag;
+        wrap.appendChild(ttl);
+        wrap.appendChild(sub);
+        left.appendChild(circ);
+        left.appendChild(wrap);
+        const badge = document.createElement('div');
+        badge.className = 'pts-badge';
+        badge.textContent = '+' + b.pts + ' +U';
+        row.appendChild(left);
+        row.appendChild(badge);
+        list.appendChild(row);
+      });
+    }
+
+    function renderChart() {
+      const chart = document.getElementById('cycleChart');
+      chart.innerHTML = '';
+      const days = new Array();
+      let maxVal = 50;
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = getDateKey(d);
+        const val = state.cycleHistory[key] || 0;
+        if (val > maxVal) maxVal = val;
+        days.push({ label: d.toLocaleDateString('en-US', { weekday: 'narrow' }), val: val });
+      }
+      days.forEach(function(day) {
+        const h = Math.max(6, Math.round((day.val / maxVal) * 70));
+        const col = document.createElement('div');
+        col.className = 'chart-col';
+        const vDiv = document.createElement('div');
+        vDiv.className = 'chart-val';
+        vDiv.textContent = day.val;
+        const bar = document.createElement('div');
+        bar.className = 'chart-bar';
+        bar.style.height = h + 'px';
+        const dDiv = document.createElement('div');
+        dDiv.className = 'chart-day';
+        dDiv.textContent = day.label;
+        col.appendChild(vDiv);
+        col.appendChild(bar);
+        col.appendChild(dDiv);
+        chart.appendChild(col);
+      });
+    }
+
+    function renderBooks() {
+      const tabs = document.querySelectorAll('#bookFilterTabs .filter-tab');
+      const counts = {
+        all: state.books.length,
+        reading: state.books.filter(function(b) { return b.status === 'reading'; }).length,
+        unread: state.books.filter(function(b) { return b.status === 'unread'; }).length,
+        finished: state.books.filter(function(b) { return b.status === 'finished'; }).length
+      };
+      if (tabs.length === 4) {
+        tabs.at(0).textContent = 'All (' + counts.all + ')';
+        tabs.at(1).textContent = 'Reading (' + counts.reading + ')';
+        tabs.at(2).textContent = 'Unread (' + counts.unread + ')';
+        tabs.at(3).textContent = 'Finished (' + counts.finished + ')';
+      }
+      const list = document.getElementById('bookList');
+      list.innerHTML = '';
+      const shown = bookFilter === 'all' ? state.books : state.books.filter(function(b) { return b.status === bookFilter; });
+      if (shown.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'sub-stat';
+        empty.style.cssText = 'text-align:center; padding:14px 0;';
+        empty.textContent = 'No volumes in this shelf.';
+        list.appendChild(empty);
+        return;
+      }
+      shown.forEach(function(b) {
+        const pct = b.totalPages > 0 ? Math.min(100, Math.round((b.currentPage / b.totalPages) * 100)) : 0;
+        const card = document.createElement('div');
+        card.className = 'book-card';
+        const hdr = document.createElement('div');
+        hdr.className = 'card-header';
+        const info = document.createElement('div');
+        const ttl = document.createElement('div');
+        ttl.className = 'item-title';
+        ttl.textContent = b.title;
+        const auth = document.createElement('div');
+        auth.className = 'item-sub';
+        auth.textContent = b.author || '';
+        info.appendChild(ttl);
+        info.appendChild(auth);
+        const logBtn = document.createElement('button');
+        logBtn.className = 'btn';
+        logBtn.setAttribute('data-edit-book', b.id);
+        logBtn.textContent = 'Log Pages';
+        hdr.appendChild(info);
+        hdr.appendChild(logBtn);
+
+        const track = document.createElement('div');
+        track.className = 'progress-track';
+        const fill = document.createElement('div');
+        fill.className = 'progress-fill';
+        fill.style.width = pct + '%';
+        track.appendChild(fill);
+
+        const meta = document.createElement('div');
+        meta.className = 'sub-stat';
+        meta.style.marginTop = '6px';
+        meta.textContent = 'PAGE ' + b.currentPage + ' / ' + b.totalPages + ' (' + pct + '%) · ' + b.status.toUpperCase();
+
+        card.appendChild(hdr);
+        card.appendChild(track);
+        card.appendChild(meta);
+
+        if (b.notes) {
+          const nBox = document.createElement('div');
+          nBox.className = 'reading-notes-box';
+          nBox.textContent = '📝 ' + b.notes;
+          card.appendChild(nBox);
+        }
+        list.appendChild(card);
+      });
+    }
+
+    function renderFlights() {
+      const weekAgo = Date.now() - 7 * 86400000;
+      const recentCount = state.flights.filter(function(f) { return f.ts >= weekAgo; }).length;
+      document.getElementById('weeklyFlightText').textContent = recentCount + ' / 3 Flights';
+      document.getElementById('weeklyFlightFill').style.width = Math.min(100, Math.round((recentCount / 3) * 100)) + '%';
+
+      const list = document.getElementById('flightList');
+      list.innerHTML = '';
+      if (state.flights.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'sub-stat';
+        empty.style.cssText = 'text-align:center; padding:12px 0;';
+        empty.textContent = 'No flights logged yet. Tap + Log Flight after your next bike ride!';
+        list.appendChild(empty);
+        return;
+      }
+      state.flights.forEach(function(f) {
+        const row = document.createElement('div');
+        row.className = 'item-row done';
+        row.style.cursor = 'default';
+        const left = document.createElement('div');
+        const ttl = document.createElement('div');
+        ttl.className = 'item-title';
+        ttl.textContent = f.type;
+        const sub = document.createElement('div');
+        sub.className = 'item-sub';
+        sub.textContent = (f.notes || '') + ' · ' + f.dateStr;
+        left.appendChild(ttl);
+        left.appendChild(sub);
+        const pts = document.createElement('div');
+        pts.className = 'pts-badge';
+        pts.textContent = '+' + f.pts + ' +U';
+        row.appendChild(left);
+        row.appendChild(pts);
+        list.appendChild(row);
+      });
+    }
+
+    function renderRewards() {
+      const rList = document.getElementById('rewardList');
+      rList.innerHTML = '';
+      state.rewards.forEach(function(r) {
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.style.cursor = 'default';
+        const left = document.createElement('div');
+        const ttl = document.createElement('div');
+        ttl.className = 'item-title';
+        ttl.textContent = r.title;
+        const sub = document.createElement('div');
+        sub.className = 'item-sub';
+        sub.textContent = r.cost + ' +U';
+        left.appendChild(ttl);
+        left.appendChild(sub);
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-brass';
+        btn.setAttribute('data-redeem-id', r.id);
+        btn.textContent = 'Redeem';
+        row.appendChild(left);
+        row.appendChild(btn);
+        rList.appendChild(row);
+      });
+
+      const hist = document.getElementById('redemptionList');
+      hist.innerHTML = '';
+      if (state.redemptions.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'sub-stat';
+        empty.style.cssText = 'text-align:center; padding:8px 0;';
+        empty.textContent = 'No rewards redeemed yet.';
+        hist.appendChild(empty);
+        return;
+      }
+      state.redemptions.forEach(function(item) {
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.style.cursor = 'default';
+        const left = document.createElement('div');
+        const ttl = document.createElement('div');
+        ttl.className = 'item-title';
+        ttl.textContent = item.title + ' (-' + item.cost + ' +U)';
+        const sub = document.createElement('div');
+        sub.className = 'item-sub';
+        sub.textContent = item.timeStr;
+        left.appendChild(ttl);
+        left.appendChild(sub);
+        const undoBtn = document.createElement('button');
+        undoBtn.className = 'btn btn-ghost';
+        undoBtn.setAttribute('data-undo-redemption', item.id);
+        undoBtn.textContent = 'Undo';
+        row.appendChild(left);
+        row.appendChild(undoBtn);
+        hist.appendChild(row);
+      });
+    }
+
+    function generateAvalonWav() {
+      const sampleRate = 22050;
+      const duration = 1.6;
+      const totalSamples = Math.floor(sampleRate * duration);
+      const buffer = new ArrayBuffer(44 + totalSamples * 2);
+      const view = new DataView(buffer);
+      function writeStr(off, str) { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); }
+      writeStr(0, 'RIFF'); view.setUint32(4, 36 + totalSamples * 2, true); writeStr(8, 'WAVE');
+      writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true); view.setUint16(34, 16, true); writeStr(36, 'data');
+      view.setUint32(40, totalSamples * 2, true);
+
+      const notes = new Array(349.23, 440.00, 523.25, 659.25, 783.99);
+      for (let i = 0; i < totalSamples; i++) {
+        const t = i / sampleRate;
+        let sample = 0;
+        notes.forEach(function(freq, idx) {
+          const start = idx * 0.14;
+          if (t >= start) {
+            const env = Math.exp(-(t - start) * 3.8);
+            sample += Math.sin(2 * Math.PI * freq * (t - start)) * env * 0.22;
+          }
+        });
+        view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+      }
+      const blob = new Blob(new Array(buffer), { type: 'audio/wav' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'avalon-chime.wav'; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded avalon-chime.wav!');
+    }
+
+    document.addEventListener('click', function(e) {
+      const navBtn = e.target.closest('.nav-btn');
+      if (navBtn) {
+        document.querySelectorAll('.view-section').forEach(function(v) { v.classList.remove('active'); });
+        document.getElementById('view-' + navBtn.dataset.view).classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+        navBtn.classList.add('active');
+        return;
+      }
+
+      const openBtn = e.target.closest('[data-open]');
+      if (openBtn) {
+        if (openBtn.dataset.open === 'scheduleModal') {
+          document.getElementById('cfgWakeTime').value = state.schedule.wakeTime;
+          document.getElementById('cfgLeaveTime').value = state.schedule.leaveTime;
+          document.getElementById('cfgCommuteMins').value = state.schedule.commuteMins;
+          document.getElementById('cfgBedTime').value = state.schedule.bedTime;
+          document.getElementById('cfgMusicUrl').value = state.schedule.musicUrl;
+        }
+        document.getElementById(openBtn.dataset.open).classList.add('open');
+        return;
+      }
+
+      const closeBtn = e.target.closest('[data-close]');
+      if (closeBtn) {
+        document.getElementById(closeBtn.dataset.close).classList.remove('open');
+        return;
+      }
+
+      const toggleHdr = e.target.closest('[data-toggle]');
+      if (toggleHdr) {
+        const key = toggleHdr.dataset.toggle;
+        const isMorning = new Date().getHours() < 12;
+        const currentlyOpen = manualCollapse[key] !== null ? !manualCollapse[key] : (key === 'morning' ? isMorning : !isMorning);
+        manualCollapse[key] = currentlyOpen;
+        renderDynamicSchedule();
+        return;
+      }
+
+      const mRow = e.target.closest('[data-morning-id]');
+      if (mRow) {
+        const item = state.morningSteps.find(function(x) { return x.id === mRow.dataset.morningId; });
+        if (item) { item.done = !item.done; if (item.done) playSuccessChime(); saveState(); }
+        return;
+      }
+
+      const rRow = e.target.closest('[data-ritual-id]');
+      if (rRow) {
+        const item = state.rituals.find(function(x) { return x.id === rRow.dataset.ritualId; });
+        if (item) {
+          item.done = !item.done;
+          awardSparks(item.done ? item.pts : -item.pts);
+          if (item.done) { playSuccessChime(); showToast('+' + item.pts + ' +U Sparks earned!'); }
+          else playUndoChime();
+          saveState();
+        }
+        return;
+      }
+
+      const bRow = e.target.closest('[data-complete-bounty]');
+      if (bRow) {
+        const idx = state.bounties.findIndex(function(x) { return x.id === bRow.dataset.completeBounty; });
+        if (idx > -1) {
+          const b = state.bounties.at(idx);
+          state.bounties.splice(idx, 1);
+          awardSparks(b.pts);
+          playAvalonJingle();
+          showToast('Bounty completed: +' + b.pts + ' +U!');
+          saveState();
+        }
+        return;
+      }
+
+      const fTab = e.target.closest('[data-filter]');
+      if (fTab) {
+        bookFilter = fTab.dataset.filter;
+        document.querySelectorAll('#bookFilterTabs .filter-tab').forEach(function(t) { t.classList.remove('active'); });
+        fTab.classList.add('active');
+        renderBooks();
+        return;
+      }
+
+      const editBook = e.target.closest('[data-edit-book]');
+      if (editBook) {
+        const b = state.books.find(function(x) { return x.id === editBook.dataset.editBook; });
+        if (b) {
+          activeBookId = b.id;
+          document.getElementById('progressBookTitle').textContent = b.title + ' (of ' + b.totalPages + ' pages)';
+          document.getElementById('updatePageInput').value = b.currentPage;
+          document.getElementById('updateNotesInput').value = b.notes || '';
+          document.getElementById('progressModal').classList.add('open');
+        }
+        return;
+      }
+
+      const redeemBtn = e.target.closest('[data-redeem-id]');
+      if (redeemBtn) {
+        const r = state.rewards.find(function(x) { return x.id === redeemBtn.dataset.redeemId; });
+        if (r) {
+          if (state.availablePts < r.cost) { showToast('Need ' + r.cost + ' +U Sparks.'); return; }
+          state.availablePts -= r.cost;
+          const timeStr = new Date().toLocaleString(new Array(), { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+          state.redemptions.unshift({ id: 'red_' + Date.now(), title: r.title, cost: r.cost, timeStr: timeStr });
+          playAvalonJingle();
+          showToast('Redeemed: ' + r.title + '!');
+          saveState();
+        }
+        return;
+      }
+
+      const undoBtn = e.target.closest('[data-undo-redemption]');
+      if (undoBtn) {
+        const idx = state.redemptions.findIndex(function(x) { return x.id === undoBtn.dataset.undoRedemption; });
+        if (idx > -1) {
+          const item = state.redemptions.at(idx);
+          state.availablePts += item.cost;
+          state.redemptions.splice(idx, 1);
+          playUndoChime();
+          showToast('Refunded +' + item.cost + ' +U Sparks!');
+          saveState();
+        }
+        return;
+      }
+    });
+
+    document.getElementById('chimeBtn').onclick = playAvalonJingle;
+    document.getElementById('muteBtn').onclick = function() { state.muted = !state.muted; saveState(); };
+
+    document.getElementById('saveScheduleBtn').onclick = function() {
+      state.schedule.wakeTime = document.getElementById('cfgWakeTime').value || '08:00';
+      state.schedule.leaveTime = document.getElementById('cfgLeaveTime').value || '09:00';
+      state.schedule.commuteMins = parseInt(document.getElementById('cfgCommuteMins').value, 10) || 25;
+      state.schedule.bedTime = document.getElementById('cfgBedTime').value || '00:00';
+      state.schedule.musicUrl = document.getElementById('cfgMusicUrl').value.trim() || state.schedule.musicUrl;
+      document.getElementById('scheduleModal').classList.remove('open');
+      saveState();
+      showToast('Schedule updated!');
+    };
+
+    document.getElementById('addRitualBtn').onclick = function() {
+      const title = document.getElementById('ritualName').value.trim();
+      const flavor = document.getElementById('ritualFlavor').value.trim();
+      const pts = parseInt(document.getElementById('ritualPts').value, 10) || 10;
+      if (!title) return;
+      state.rituals.push({ id: 'r_' + Date.now(), title: title, flavor: flavor, pts: pts, done: false });
+      document.getElementById('ritualName').value = '';
+      document.getElementById('ritualFlavor').value = '';
+      document.getElementById('ritualModal').classList.remove('open');
+      saveState();
+      showToast('Ritual added!');
+    };
+
+    document.getElementById('addBountyBtn').onclick = function() {
+      const title = document.getElementById('bountyName').value.trim();
+      const deadline = document.getElementById('bountyDeadline').value;
+      const pts = parseInt(document.getElementById('bountyPts').value, 10) || 15;
+      if (!title) return;
+      state.bounties.push({ id: 'bty_' + Date.now(), title: title, deadline: deadline, pts: pts });
+      document.getElementById('bountyName').value = '';
+      document.getElementById('bountyDeadline').value = '';
+      document.getElementById('bountyModal').classList.remove('open');
+      saveState();
+      showToast('Blueprint bounty posted!');
+    };
+
+    document.getElementById('addBookBtn').onclick = function() {
+      const title = document.getElementById('bookTitle').value.trim();
+      const author = document.getElementById('bookAuthor').value.trim();
+      const status = document.getElementById('bookStatus').value;
+      const currentPage = parseInt(document.getElementById('bookCurrentPage').value, 10) || 0;
+      const totalPages = parseInt(document.getElementById('bookTotalPages').value, 10) || 300;
+      const notes = document.getElementById('bookNotes').value.trim();
+      if (!title) return;
+      state.books.unshift({ id: 'bk_' + Date.now(), title: title, author: author, status: status, currentPage: currentPage, totalPages: totalPages, notes: notes });
+      document.getElementById('bookTitle').value = '';
+      document.getElementById('bookAuthor').value = '';
+      document.getElementById('bookNotes').value = '';
+      document.getElementById('bookModal').classList.remove('open');
+      saveState();
+      showToast('Book saved to Great Hall!');
+    };
+
+    document.getElementById('saveProgressBtn').onclick = function() {
+      const b = state.books.find(function(x) { return x.id === activeBookId; });
+      if (!b) return;
+      b.currentPage = Math.min(b.totalPages, Math.max(0, parseInt(document.getElementById('updatePageInput').value, 10) || 0));
+      b.notes = document.getElementById('updateNotesInput').value.trim();
+      b.status = b.currentPage >= b.totalPages ? 'finished' : 'reading';
+      awardSparks(15);
+      playSuccessChime();
+      document.getElementById('progressModal').classList.remove('open');
+      saveState();
+      showToast('+15 +U Sparks logged!');
+    };
+
+    document.getElementById('addFlightBtn').onclick = function() {
+      const type = document.getElementById('flightType').value;
+      const notes = document.getElementById('flightNotes').value.trim();
+      const pts = parseInt(document.getElementById('flightPts').value, 10) || 35;
+      const dateStr = new Date().toLocaleDateString(new Array(), { month: 'short', day: 'numeric', year: 'numeric' });
+      state.flights.unshift({ id: 'fl_' + Date.now(), type: type, notes: notes, pts: pts, dateStr: dateStr, ts: Date.now() });
+      awardSparks(pts);
+      playSuccessChime();
+      document.getElementById('flightNotes').value = '';
+      document.getElementById('flightModal').classList.remove('open');
+      saveState();
+      showToast('Flight logged: +' + pts + ' +U!');
+    };
+
+    document.getElementById('addRewardBtn').onclick = function() {
+      const title = document.getElementById('rewardName').value.trim();
+      const cost = parseInt(document.getElementById('rewardCost').value, 10) || 100;
+      if (!title) return;
+      state.rewards.push({ id: 'rw_' + Date.now(), title: title, cost: cost });
+      document.getElementById('rewardName').value = '';
+      document.getElementById('rewardModal').classList.remove('open');
+      saveState();
+      showToast('Reward added!');
+    };
+
+    document.body.addEventListener('click', function(e) {
+      if (e.target.id === 'boardMonorailBtn') {
+        const key = getDateKey(new Date());
+        if (state.lastMorningBonusDate === key) { showToast('Already boarded today!'); return; }
+        state.lastMorningBonusDate = key;
+        state.onTimeMorningStreak += 1;
+        awardSparks(30);
+        playAvalonJingle();
+        saveState();
+        showToast('On-time launch! +30 +U Sparks!');
+      } else if (e.target.id === 'enterRestBtn') {
+        const key = getDateKey(new Date());
+        if (state.lastSleepBonusDate === key) { showToast('Rest cycle already logged tonight!'); return; }
+        state.lastSleepBonusDate = key;
+        state.onTimeSleepStreak += 1;
+        awardSparks(25);
+        playAvalonJingle();
+        saveState();
+        showToast('Rest cycle initiated! +25 +U Sparks!');
+      } else if (e.target.id === 'nextSolBtn') {
+        state.rituals.forEach(function(r) { r.done = false; });
+        state.morningSteps.forEach(function(m) { m.done = false; });
+        state.lastResetDate = new Date().toDateString();
+        playUndoChime();
+        saveState();
+        showToast('Next Sol Cycle initialized!');
+      }
+    });
+
+    document.getElementById('clearHistoryBtn').onclick = function() {
+      state.redemptions = new Array();
+      saveState();
+      showToast('Redemption history cleared.');
+    };
+
+    document.getElementById('exportJsonBtn').onclick = function() {
+      const blob = new Blob(new Array(JSON.stringify(state, null, 2)), { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'solaris-backup-' + getDateKey(new Date()) + '.json'; a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById('triggerRestoreBtn').onclick = function() { document.getElementById('restoreInput').click(); };
+    document.getElementById('restoreInput').onchange = function(e) {
+      const file = e.target.files.item(0); if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (typeof parsed.lifetimePts === 'number') { state = Object.assign({}, defaultState, parsed); saveState(); showToast('Matrix restored!'); }
+        } catch (err) { showToast('Invalid JSON matrix.'); }
+      };
+      reader.readAsText(file);
+    };
+
+    document.getElementById('triggerCsvBtn').onclick = function() { document.getElementById('csvInput').click(); };
+    document.getElementById('csvInput').onchange = function(e) {
+      const file = e.target.files.item(0); if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const lines = ev.target.result.split(/\r?\n/);
+        if (lines.length < 2) return;
+        const headers = lines.at(0).split(',').map(function(h) { return h.replace(/"/g, '').trim().toLowerCase(); });
+        const tIdx = headers.indexOf('title'), aIdx = headers.indexOf('author'), pIdx = headers.indexOf('number of pages'), sIdx = headers.indexOf('exclusive shelf');
+        let count = 0;
+        for (let i = 1; i < lines.length; i++) {
+          if (!lines.at(i).trim()) continue;
+          const cols = lines.at(i).match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || new Array();
+          const clean = function(idx) { return (cols.at(idx) || '').replace(/^"|"$/g, '').trim(); };
+          const title = clean(tIdx); if (!title) continue;
+          const shelf = clean(sIdx).toLowerCase();
+          const status = shelf === 'currently-reading' ? 'reading' : shelf === 'read' ? 'finished' : 'unread';
+          const totalPages = parseInt(clean(pIdx), 10) || 300;
+          state.books.push({ id: 'gd_' + Date.now() + i, title: title, author: clean(aIdx), status: status, currentPage: status === 'finished' ? totalPages : 0, totalPages: totalPages, notes: '' });
+          count++;
+        }
+        saveState();
+        showToast('Imported ' + count + ' books!');
+      };
+      reader.readAsText(file);
+    };
+
+    document.getElementById('downloadWavBtn').onclick = generateAvalonWav;
+
+    setInterval(updateClocks, 1000);
+    fetchBurnabyWeather();
+    renderAll();
+  </script>
+</body>
+</html>
