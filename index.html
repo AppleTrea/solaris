@@ -178,12 +178,12 @@
       </div>
     </header>
 
-    <!-- Expandable Observation Lounge Rank Card -->
+        <!-- Expandable Observation Deck Rank Card -->
     <div class="rank-card">
       <div class="rank-head" onclick="toggleRankDrawer()">
         <div class="gold">
           <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-          <span>Observation Lounge</span>
+          <span>Observation Deck</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;color:var(--gold);">
           <span id="rankLabel">LVL 1 · PIN FINDER</span>
@@ -628,7 +628,7 @@
           const mHtml = (data.morningTasks || []).map(m => `<div class="row-card ${m.done ? 'done' : ''}"><div class="row-main" onclick="toggleMorningTask(${m.id})"><div class="row-title">${m.name}</div><div class="row-sub">${m.note}</div></div><div class="row-actions"><span class="badge-cr">+${m.cr} CR</span>${m.id > 1000 ? `<button class="mini-btn del" onclick="delMorningTask(${m.id})">×</button>` : ''}</div></div>`).join('');
           return `<div class="tod-card ${activeBand === 'morning' ? 'featured' : ''}">
             <div class="tod-head" onclick="toggleBand('morning')">
-              <div><div class="tod-title">Airlock Departure · Skyway Transit</div><div class="tod-meta">7:00 am – 12:00 pm · Out ${fmt12(leaveM)} · Studio ${arriveWork}</div></div>
+              <div><div class="tod-title"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg> Airlock Departure · Skyway Transit</div>
               <span class="tod-arrow">${open ? '▴' : '▾'}</span>
             </div>
             <div class="tod-body ${open ? 'open' : ''}">
@@ -651,12 +651,15 @@
           const open = isPanelOpen('midday', activeBand);
           return `<div class="tod-card ${activeBand === 'midday' ? 'featured' : ''}">
             <div class="tod-head" onclick="toggleBand('midday')">
-              <div><div class="tod-title">Midday Concourse · Standby</div><div class="tod-meta">12:00 pm – 5:00 pm · Custom Module Slot</div></div>
+              <div><div class="tod-title"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> Studio Shift · Coalition Deck</div><div class="tod-meta">12:00 pm – 5:00 pm · Studio Operations</div></div>
               <span class="tod-arrow">${open ? '▴' : '▾'}</span>
             </div>
-            <div class="tod-body ${open ? 'open' : ''}"><div class="row-sub">Midday Concourse module standing by for future assignment.</div></div>
+            <div class="tod-body ${open ? 'open' : ''}">
+              <div class="row-sub">Active shift at The Coalition Studio · Custom telemetry module standing by.</div>
+            </div>
           </div>`;
         },
+
         night: () => {
           const open = isPanelOpen('night', activeBand);
           const depM = data.eveningDepartMins !== null ? data.eveningDepartMins : (hr * 60 + now.getMinutes());
@@ -665,7 +668,7 @@
           const tasksHtml = data.rituals.map(r => `<div class="row-card ${r.done ? 'done' : ''}"><div class="row-main" onclick="toggleRitual(${r.id})"><div class="row-title">${r.name}</div><div class="row-sub">${r.note}</div></div><div class="row-actions"><span class="badge-cr">+${r.cr} CR</span>${r.id > 1000 ? `<button class="mini-btn del" onclick="delRitual(${r.id})">×</button>` : ''}</div></div>`).join('');
           return `<div class="tod-card ${activeBand === 'night' ? 'featured' : ''}">
             <div class="tod-head" onclick="toggleBand('night')">
-              <div><div class="tod-title">Hibernation Pod · Homestead Rest</div><div class="tod-meta">5:00 pm – 5:00 am · Target Bedtime ${fmt12(bedM)}</div></div>
+              <div><div class="tod-title"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg> Hibernation Pod · Homestead Rest</div>
               <span class="tod-arrow">${open ? '▴' : '▾'}</span>
             </div>
             <div class="tod-body ${open ? 'open' : ''}">
