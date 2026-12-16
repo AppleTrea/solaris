@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Solaris" />
   <meta name="theme-color" content="#faf8f5" />
-  <title>SOLARIS // Grand Concourse Sanctuary</title>
+  <title>SOLARIS // Avalon &amp; Plus Ultra Sanctuary</title>
   <link rel="preconnect" href="https://googleapis.com" />
   <link rel="preconnect" href="https://gstatic.com" crossorigin />
   <link href="https://googleapis.com" rel="stylesheet" />
@@ -31,338 +31,166 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
     html, body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-limestone);
+      margin: 0; padding: 0;
+      background: var(--bg-limestone);
       color: var(--navy-deep);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
     }
-
-    body { padding: 30px 0 112px 0; min-height: 100vh; }
+    body { padding: 26px 0 108px; min-height: 100vh; }
     .container { max-width: 540px; margin: 0 auto; padding: 0 18px; }
-
-    /* Minimal Game-icons.net CSS Mask Helper */
-    .gi {
-      display: inline-block;
-      width: 16px;
-      height: 16px;
-      background-color: currentColor;
-      -webkit-mask-image: var(--icon);
-      mask-image: var(--icon);
-      -webkit-mask-size: contain;
-      mask-size: contain;
-      -webkit-mask-repeat: no-repeat;
-      mask-repeat: no-repeat;
-      -webkit-mask-position: center;
-      mask-position: center;
-      vertical-align: -2.5px;
-      flex-shrink: 0;
-    }
-    .gi-lg { width: 20px; height: 20px; }
+    svg.ico { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    svg.ico-lg { width: 20px; height: 20px; }
 
     /* Fairmont Editorial Header */
     .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding-bottom: 16px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border-gold);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border-gold);
     }
-
-    .date-sub {
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 1.8px;
-      color: var(--gold);
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .app-title {
-      font-family: var(--font-serif);
-      font-size: 31px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      margin: 2px 0 0;
-      color: var(--navy-deep);
-      line-height: 1;
-    }
-
-    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-
+    .date-sub { font-size: 10.5px; font-weight: 600; letter-spacing: 1.8px; color: var(--gold); text-transform: uppercase; }
+    .app-title { font-family: var(--font-serif); font-size: 31px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; margin: 2px 0 0; line-height: 1; }
+    .top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
     .icon-btn {
-      background: var(--surface-white);
-      border: 1px solid var(--border-gold);
-      color: var(--navy-deep);
-      border-radius: 50%;
-      width: 36px;
-      height: 36px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.2s;
+      background: var(--surface-white); border: 1px solid var(--border-gold); color: var(--navy-deep);
+      border-radius: 50%; width: 35px; height: 35px; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
     .icon-btn:active { background: var(--surface-cream); }
-
     .cr-pill {
-      background: var(--navy-deep);
-      color: #f8f3e6;
-      border: 1px solid var(--gold-light);
-      font-weight: 600;
-      font-size: 12px;
-      letter-spacing: 0.9px;
-      font-variant-numeric: tabular-nums;
-      padding: 8px 14px;
-      border-radius: 999px;
-      white-space: nowrap;
+      background: var(--navy-deep); color: #f8f3e6; border: 1px solid var(--gold-light);
+      font-weight: 600; font-size: 12px; letter-spacing: 0.9px; font-variant-numeric: tabular-nums;
+      padding: 8px 13px; border-radius: 999px; white-space: nowrap;
     }
 
-    /* Schedule & Rank Banners */
-    .banner-card {
-      background: var(--surface-white);
-      border: 1px solid var(--border-gold);
-      border-radius: 4px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+        /* Rank & Live Avalon Daytime Countdown */
+    .rank-strip {
+      background: var(--surface-white); border: 1px solid var(--border-gold); border-radius: 4px;
+      padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
     }
-    .rank-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.3px;
-      text-transform: uppercase;
-      color: var(--navy-deep);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .rank-strip .gold { color: var(--gold); display: flex; align-items: center; gap: 6px; }
+    .countdown-card {
+      background: var(--navy-deep); color: #f8f3e6; border: 1px solid var(--gold-light);
+      border-radius: 4px; padding: 14px 16px; margin-bottom: 14px;
     }
-    .rank-label .gi { color: var(--gold); }
-    .sched-bar {
-      background: var(--navy-deep);
-      color: #f8f3e6;
-      border: 1px solid var(--gold-light);
-      border-radius: 4px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .sched-main { font-size: 12.5px; font-weight: 500; line-height: 1.35; }
-    .sched-sub { font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold-light); margin-top: 2px; }
-    .music-link {
-      background: rgba(248, 243, 230, 0.12);
-      border: 1px solid var(--gold-light);
-      color: #f8f3e6;
-      text-decoration: none;
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      padding: 6px 10px;
-      border-radius: 3px;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
+    .cd-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .cd-clock { font-family: var(--font-serif); font-size: 28px; font-weight: 700; color: var(--gold-light); font-variant-numeric: tabular-nums; line-height: 1; }
+    .cd-label { font-size: 11px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: #e2dccd; }
+    .cd-sub { font-size: 11.5px; color: #cbd5e1; margin-top: 6px; }
 
-    /* Cards & Headers */
+    /* Collapsible Nighttime Wind-Down */
+    .wind-drawer { margin-top: 12px; border-top: 1px solid rgba(197, 155, 75, 0.3); padding-top: 10px; }
+    .wind-toggle {
+      width: 100%; background: rgba(248, 243, 230, 0.08); border: 1px solid rgba(197, 155, 75, 0.4);
+      color: #f8f3e6; padding: 8px 12px; border-radius: 3px; font-family: var(--font-sans);
+      font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .wind-body { display: none; margin-top: 10px; flex-direction: column; gap: 6px; }
+    .wind-body.open { display: flex; }
+    .wind-step {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: rgba(255, 255, 255, 0.06); padding: 7px 10px; border-radius: 3px; font-size: 12.5px; cursor: pointer;
+    }
+    .wind-step.checked { opacity: 0.55; text-decoration: line-through; }
+    .wind-time { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--gold-light); font-size: 11.5px; white-space: nowrap; }
+
+    /* Cards, Lists, Charts & Modals */
     .card {
-      background: var(--surface-white);
-      border: 1px solid var(--border-soft);
-      border-top: 2px solid var(--border-gold);
-      border-radius: 4px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 12px rgba(20, 27, 41, 0.03);
+      background: var(--surface-white); border: 1px solid var(--border-soft); border-top: 2px solid var(--border-gold);
+      border-radius: 4px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(20, 27, 41, 0.03);
     }
-    .sec-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      border-bottom: 1px solid var(--border-soft);
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-    }
-    .sec-title {
-      font-family: var(--font-serif);
-      font-size: 21px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .sec-title .gi { color: var(--gold); }
-    .btn-sm {
-      background: var(--bg-limestone);
-      border: 1px solid var(--border-gold);
-      color: var(--navy-deep);
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      padding: 6px 10px;
-      border-radius: 3px;
-      cursor: pointer;
-    }
-    .btn-sm:active { background: var(--surface-cream); }
-
-        /* Rows, Badges & Delete Controls */
+    .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-soft); padding-bottom: 10px; margin-bottom: 14px; }
+    .sec-title { font-family: var(--font-serif); font-size: 21px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 7px; }
+    .sec-title svg { color: var(--gold); }
+    .btn-sm { background: var(--bg-limestone); border: 1px solid var(--border-gold); color: var(--navy-deep); font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; padding: 6px 10px; border-radius: 3px; cursor: pointer; }
     .item-list { display: flex; flex-direction: column; gap: 9px; }
-    .row-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 13px;
-      background: var(--bg-limestone);
-      border: 1px solid var(--border-soft);
-      border-radius: 4px;
-    }
+    .row-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 13px; background: var(--bg-limestone); border: 1px solid var(--border-soft); border-radius: 4px; }
     .row-card.done { background: var(--surface-cream); border-color: var(--border-gold); opacity: 0.76; }
     .row-main { flex: 1; min-width: 0; cursor: pointer; }
-    .row-title { font-size: 14px; font-weight: 600; color: var(--navy-deep); line-height: 1.3; }
+    .row-title { font-size: 14px; font-weight: 600; }
     .row-card.done .row-title { text-decoration: line-through; color: var(--navy-muted); }
-    .row-sub { font-size: 12px; color: var(--navy-muted); margin-top: 3px; line-height: 1.35; }
+    .row-sub { font-size: 12px; color: var(--navy-muted); margin-top: 2px; }
     .row-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .badge-cr {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--gold);
-      background: var(--gold-tint);
-      border: 1px solid var(--border-gold);
-      padding: 4px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-    .del-btn {
-      background: none;
-      border: 1px solid transparent;
-      color: var(--navy-muted);
-      font-size: 14px;
-      line-height: 1;
-      padding: 4px 6px;
-      border-radius: 3px;
-      cursor: pointer;
-    }
-    .del-btn:hover { color: var(--crimson); border-color: rgba(185, 28, 28, 0.25); }
-
-    /* Filters, Progress & Chips */
+    .badge-cr { font-size: 11px; font-weight: 600; color: var(--gold); background: var(--gold-tint); border: 1px solid var(--border-gold); padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+    .del-btn { background: none; border: none; color: var(--navy-muted); font-size: 15px; cursor: pointer; padding: 2px 5px; }
+    .del-btn:hover { color: var(--crimson); }
     .filter-row, .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .pill-btn, .cr-chip {
-      background: var(--bg-limestone);
-      border: 1px solid var(--border-soft);
-      color: var(--navy-muted);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
+    .pill-btn, .cr-chip { background: var(--bg-limestone); border: 1px solid var(--border-soft); color: var(--navy-muted); font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
     .pill-btn.active, .cr-chip.active { background: var(--navy-deep); color: #f8f3e6; border-color: var(--gold-light); }
     .prog-bar { height: 6px; background: var(--surface-cream); border-radius: 999px; overflow: hidden; margin-top: 8px; }
     .prog-fill { height: 100%; background: var(--gold); transition: width 0.25s; }
+    .tier-label { font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold); margin: 14px 0 8px; }
+    .telem-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
+    .telem-stat { background: var(--bg-limestone); border: 1px solid var(--border-soft); padding: 10px; border-radius: 4px; }
+    .telem-val { font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: var(--navy-deep); }
+    .telem-lbl { font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--navy-muted); }
 
-    /* Modals & Bottom Nav */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(20, 27, 41, 0.55);
-      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 90;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(20, 27, 41, 0.55); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 90; }
     .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: var(--surface-white); border: 1px solid var(--border-gold);
-      border-radius: 4px; width: 100%; max-width: 420px; padding: 20px;
-      max-height: 88vh; overflow-y: auto;
-    }
+    .modal-box { background: var(--surface-white); border: 1px solid var(--border-gold); border-radius: 4px; width: 100%; max-width: 420px; padding: 20px; max-height: 88vh; overflow-y: auto; }
     .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
     .field label { font-size: 10.5px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--navy-muted); }
-    .field input, .field select {
-      padding: 10px; border: 1px solid var(--border-gold); border-radius: 3px;
-      font-family: var(--font-sans); font-size: 14px; background: var(--bg-limestone);
-    }
+    .field input, .field select { padding: 10px; border: 1px solid var(--border-gold); border-radius: 3px; font-family: var(--font-sans); font-size: 14px; background: var(--bg-limestone); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-    .btn-primary {
-      background: var(--navy-deep); color: #f8f3e6; border: 1px solid var(--gold-light);
-      padding: 9px 14px; font-size: 11px; font-weight: 600; letter-spacing: 1px;
-      text-transform: uppercase; border-radius: 3px; cursor: pointer;
-    }
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(250, 248, 245, 0.96); backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border-gold);
-      display: flex; justify-content: space-around;
-      padding: 9px 6px calc(9px + env(safe-area-inset-bottom)); z-index: 40;
-    }
-    .nav-btn {
-      background: none; border: none; color: var(--navy-muted);
-      font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
-      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
-    }
+    .btn-primary { background: var(--navy-deep); color: #f8f3e6; border: 1px solid var(--gold-light); padding: 9px 14px; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; border-radius: 3px; cursor: pointer; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(250, 248, 245, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border-gold); display: flex; justify-content: space-around; padding: 9px 6px calc(9px + env(safe-area-inset-bottom)); z-index: 40; }
+    .nav-btn { background: none; border: none; color: var(--navy-muted); font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
     .nav-btn.active { color: var(--navy-deep); }
-    .nav-btn.active .gi { color: var(--gold); }
+    .nav-btn.active svg { stroke: var(--gold); }
     .view { display: none; }
     .view.active { display: block; }
   </style>
 </head>
 
- <body>
+  <body>
   <div class="container">
-    <!-- Fairmont Grand Concourse Header -->
+    <!-- Fairmont Editorial Header -->
     <header class="topbar">
       <div>
         <div class="date-sub" id="dateDisplay">WED, DEC 16, 2026</div>
         <h1 class="app-title">SOLARIS</h1>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" id="btnNotify" title="Schedule Alerts" aria-label="Schedule Alerts">
-          <span class="gi" style="--icon: url('https://iconify.design')"></span>
+        <button class="icon-btn" id="btnNotify" title="Avalon Alerts" aria-label="Alerts">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         </button>
-        <button class="icon-btn" id="btnSound" title="Toggle Chime" aria-label="Toggle Chime">
-          <span class="gi" style="--icon: url('https://iconify.design')"></span>
+        <button class="icon-btn" id="btnSound" title="Avalon Chime" aria-label="Sound">
+          <svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
         </button>
-        <button class="icon-btn" onclick="openScheduleModal()" title="Monorail &amp; Sleep Schedule" aria-label="Schedule">
-          <span class="gi" style="--icon: url('https://iconify.design')"></span>
+        <button class="icon-btn" onclick="openScheduleModal()" title="Avalon Transit &amp; Hibernation" aria-label="Schedule">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
         </button>
         <div class="cr-pill"><span id="crBalance">0</span> CR</div>
       </div>
     </header>
 
-    <!-- Voyager Rank Banner -->
-    <div class="banner-card">
-      <div class="rank-label">
-        <span class="gi" style="--icon: url('https://iconify.design')"></span>
+    <!-- Observation Lounge Rank Banner -->
+    <div class="rank-strip">
+      <div class="gold">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
         <span>Observation Lounge</span>
       </div>
-      <div class="rank-label" id="rankLabel" style="color:var(--gold);">LVL 1 · PIN FINDER</div>
+      <div id="rankLabel" style="color:var(--gold);">LVL 1 · PIN FINDER</div>
     </div>
 
-    <!-- Live Monorail & Sleep Schedule Bar -->
-    <div class="sched-bar">
-      <div>
-        <div class="sched-main" id="schedStatus">Next Departure: 09:00 · Leave by 08:35 for Royal Oak</div>
-        <div class="sched-sub" id="schedTimes">Wake 08:00 · Out 09:00 · Rest 00:00</div>
+    <!-- Live Avalon Daytime Countdown & Collapsible Nighttime Wind-Down -->
+    <div class="countdown-card">
+      <div class="cd-top">
+        <div>
+          <div class="cd-label" id="cdLabel">Next Departure · Royal Oak Station</div>
+          <div class="cd-sub" id="cdSub">Out 09:00 · Arrive Royal Oak ~09:25 · Wake 08:00</div>
+        </div>
+        <div class="cd-clock" id="cdClock">00:00:00</div>
       </div>
-      <a class="music-link" id="musicLaunch" href="https://apple.com" target="_blank" rel="noopener">
-        <span class="gi" style="--icon: url('https://iconify.design')"></span>
-        <span>Music</span>
-      </a>
+
+      <div class="wind-drawer">
+        <button type="button" class="wind-toggle" onclick="toggleWindDrawer()">
+          <span>Nighttime Wind-Down Protocol (Bedtime <span id="windBedLabel">00:00</span>)</span>
+          <span id="windArrow">▾</span>
+        </button>
+        <div class="wind-body" id="windBody"></div>
+      </div>
     </div>
 
     <!-- TAB 1: SANCTUARY -->
@@ -370,12 +198,12 @@
       <section class="card">
         <div class="sec-head">
           <h2 class="sec-title">
-            <span class="gi" style="--icon: url('https://iconify.design')"></span>
-            Calibration Rituals
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.7 5.8 21 7 14 2 9.3 9 8.5 12 2"/></svg>
+            Homestead Daily Protocol
           </h2>
           <div>
-            <button class="btn-sm" onclick="resetDailyRituals()">New Day</button>
-            <button class="btn-sm" onclick="openModal('modalRitual')">+ Ritual</button>
+            <button class="btn-sm" onclick="resetDailyRituals()">New Cycle</button>
+            <button class="btn-sm" onclick="openModal('modalRitual')">+ Protocol</button>
           </div>
         </div>
         <div class="item-list" id="ritualList"></div>
@@ -384,7 +212,7 @@
       <section class="card">
         <div class="sec-head">
           <h2 class="sec-title">
-            <span class="gi" style="--icon: url('https://iconify.design')"></span>
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             Spire Objectives
           </h2>
           <button class="btn-sm" onclick="openModal('modalObjective')">+ New Objective</button>
@@ -392,28 +220,31 @@
         <div class="item-list" id="objectiveList"></div>
       </section>
 
+      <!-- Graphical Solaris Telemetry & CSV Export -->
       <section class="card">
         <div class="sec-head">
           <h2 class="sec-title">
-            <span class="gi" style="--icon: url('https://iconify.design')"></span>
+            <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
             Solaris Telemetry
           </h2>
-          <span class="badge-cr"><span id="lifetimeCr">0</span> CR</span>
+          <button class="btn-sm" onclick="exportTelemetryCsv()">Export CSV</button>
         </div>
-        <div class="row-sub" id="nextRankText">LIFETIME CREDITS · NEXT RANK AT 150 CR</div>
+        <div class="row-sub" id="nextRankText">LIFETIME CREDITS: 0 CR · NEXT RANK AT 150 CR</div>
         <div class="prog-bar"><div class="prog-fill" id="rankBar" style="width:0%"></div></div>
+        <div class="telem-grid" id="telemStats"></div>
+        <div id="telemChart"></div>
       </section>
     </main>
 
-     <!-- TAB 2: ARCHIVES -->
+      <!-- TAB 2: ARCHIVES (GREAT HALL OF INSPIRATION) -->
     <main id="view-archives" class="view">
       <section class="card">
         <div class="sec-head">
           <h2 class="sec-title">
-            <span class="gi" style="--icon: url('https://iconify.design')"></span>
-            Reading Archives
+            <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            Great Hall of Inspiration
           </h2>
-          <button class="btn-sm" onclick="openModal('modalBook')">+ Add Volume</button>
+          <button class="btn-sm" onclick="openModal('modalBook')">+ Log Book</button>
         </div>
         <div class="filter-row" id="bookFilters">
           <button class="pill-btn active" data-filter="all">All (0)</button>
@@ -425,44 +256,44 @@
       </section>
     </main>
 
-    <!-- TAB 3: FLIGHT -->
+    <!-- TAB 3: FLIGHT (SKYWAY & MONORAIL LOG) -->
     <main id="view-flight" class="view">
       <section class="card">
         <div class="sec-head">
           <h2 class="sec-title">
-            <span class="gi" style="--icon: url('https://iconify.design')"></span>
-            Skyway Movement
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>
+            Skyway &amp; Monorail Log
           </h2>
           <div>
-            <button class="btn-sm" onclick="openGoalModal()">Target</button>
-            <button class="btn-sm" onclick="openModal('modalMove')">+ Record Ride</button>
+            <button class="btn-sm" onclick="openGoalModal()">Goal</button>
+            <button class="btn-sm" onclick="openModal('modalMove')">+ Log Flight</button>
           </div>
         </div>
         <div class="row-title" id="moveSummary">0 / 3 Sessions</div>
-        <div class="row-sub">WEEKLY CADENCE · REST DAYS ENCOURAGED</div>
+        <div class="row-sub">WEEKLY CADENCE · NO PENALTY FOR HIBERNATION REST DAYS</div>
         <div class="prog-bar" style="margin-bottom:14px;"><div class="prog-fill" id="moveBar" style="width:0%"></div></div>
         <div class="item-list" id="moveList"></div>
       </section>
     </main>
 
-    <!-- TAB 4: LOUNGE -->
+    <!-- TAB 4: LOUNGE (GRAND CONCOURSE LOUNGE · 3 THEMED TIERS) -->
     <main id="view-lounge" class="view">
       <section class="card">
         <div class="sec-head">
           <h2 class="sec-title">
-            <span class="gi" style="--icon: url('https://iconify.design')"></span>
-            Concourse Lounge
+            <svg class="ico" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+            Grand Concourse Lounge
           </h2>
-          <button class="btn-sm" onclick="openModal('modalReward')">+ New Treat</button>
+          <button class="btn-sm" onclick="openModal('modalReward')">+ Add Reward</button>
         </div>
-        <p class="row-sub" style="margin-top:0;">Redeem earned credits for restorative treats without affecting your standing.</p>
-        <div class="row-sub" style="margin-bottom:12px;">Current Balance: <strong id="loungeCr">0 CR</strong></div>
-        <div class="item-list" id="rewardList"></div>
+        <p class="row-sub" style="margin-top:0;">Spend Concourse Credits on guilt-free rest without lowering your Voyager rank.</p>
+        <div class="row-sub" style="margin-bottom:8px;">Available Balance: <strong id="loungeCr">0 CR</strong></div>
+        <div id="rewardTiers"></div>
       </section>
 
       <section class="card">
         <div class="sec-head">
-          <h2 class="sec-title">Past Redemptions</h2>
+          <h2 class="sec-title">Redemption Log</h2>
           <button class="btn-sm" onclick="clearHistory()">Clear</button>
         </div>
         <div class="item-list" id="historyList"></div>
@@ -470,13 +301,12 @@
 
       <section class="card">
         <div class="sec-head">
-          <h2 class="sec-title">Archive &amp; Chime Tools</h2>
+          <h2 class="sec-title">Ship Archive &amp; Goodreads</h2>
         </div>
         <div class="chip-row">
-          <button class="btn-sm" onclick="exportBackup()">Save JSON</button>
-          <button class="btn-sm" onclick="document.getElementById('restoreInput').click()">Load JSON</button>
-          <button class="btn-sm" onclick="document.getElementById('csvInput').click()">Import CSV</button>
-          <button class="btn-sm" onclick="downloadChimeWav()">Export Chime WAV</button>
+          <button class="btn-sm" onclick="exportBackup()">Export Backup (.JSON)</button>
+          <button class="btn-sm" onclick="document.getElementById('restoreInput').click()">Restore Backup</button>
+          <button class="btn-sm" onclick="document.getElementById('csvInput').click()">Import Goodreads CSV</button>
         </div>
         <input type="file" id="restoreInput" accept=".json" hidden />
         <input type="file" id="csvInput" accept=".csv" hidden />
@@ -487,32 +317,31 @@
   <!-- 4-TAB BOTTOM NAVIGATION -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-target="view-sanctuary">
-      <span class="gi gi-lg" style="--icon: url('https://iconify.design')"></span>
+      <svg class="ico ico-lg" viewBox="0 0 24 24"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.7 5.8 21 7 14 2 9.3 9 8.5 12 2"/></svg>
       <span>Sanctuary</span>
     </button>
     <button class="nav-btn" data-target="view-archives">
-      <span class="gi gi-lg" style="--icon: url('https://iconify.design')"></span>
+      <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       <span>Archives</span>
     </button>
     <button class="nav-btn" data-target="view-flight">
-      <span class="gi gi-lg" style="--icon: url('https://iconify.design')"></span>
+      <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>
       <span>Flight</span>
     </button>
     <button class="nav-btn" data-target="view-lounge">
-      <span class="gi gi-lg" style="--icon: url('https://iconify.design')"></span>
+      <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
       <span>Lounge</span>
     </button>
   </nav>
 
-     <!-- MODALS -->
+    <!-- MODALS -->
   <div class="modal-backdrop" id="modalSchedule">
     <div class="modal-box">
-      <h3 class="sec-title" style="margin-bottom:12px;">Daily Transit &amp; Rest</h3>
-      <div class="field"><label>Morning Wake</label><input type="time" id="schWake" value="08:00" /></div>
-      <div class="field"><label>Departure Time</label><input type="time" id="schLeave" value="09:00" /></div>
-      <div class="field"><label>Commute Minutes</label><input type="number" id="schCommute" value="25" /></div>
-      <div class="field"><label>Evening Rest</label><input type="time" id="schBed" value="00:00" /></div>
-      <div class="field"><label>Playlist URL</label><input type="url" id="schMusic" placeholder="https://" /></div>
+      <h3 class="sec-title" style="margin-bottom:12px;">Avalon Transit &amp; Hibernation</h3>
+      <div class="field"><label>Wake-Up Time</label><input type="time" id="schWake" value="08:00" /></div>
+      <div class="field"><label>Out-the-Door Time</label><input type="time" id="schLeave" value="09:00" /></div>
+      <div class="field"><label>Commute to Royal Oak (Mins)</label><input type="number" id="schCommute" value="25" /></div>
+      <div class="field"><label>Target Bedtime</label><input type="time" id="schBed" value="00:00" /></div>
       <div class="modal-actions">
         <button class="btn-sm" onclick="closeModals()">Cancel</button>
         <button class="btn-primary" onclick="saveSchedule()">Save</button>
@@ -522,11 +351,11 @@
 
   <div class="modal-backdrop" id="modalRitual">
     <div class="modal-box">
-      <h3 class="sec-title" style="margin-bottom:12px;">Add Daily Habit</h3>
-      <div class="field"><label>Title</label><input type="text" id="ritName" /></div>
+      <h3 class="sec-title" style="margin-bottom:12px;">New Homestead Protocol</h3>
+      <div class="field"><label>Protocol Name</label><input type="text" id="ritName" /></div>
       <div class="field"><label>Note</label><input type="text" id="ritNote" /></div>
       <div class="field">
-        <label>Points</label>
+        <label>Credits</label>
         <div class="chip-row" data-target="ritCr">
           <button type="button" class="cr-chip" data-val="10">+10 CR</button>
           <button type="button" class="cr-chip active" data-val="15">+15 CR</button>
@@ -543,13 +372,13 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="modalObjective">
+      <div class="modal-backdrop" id="modalObjective">
     <div class="modal-box">
-      <h3 class="sec-title" style="margin-bottom:12px;">Add Milestone Goal</h3>
-      <div class="field"><label>Goal</label><input type="text" id="objTask" /></div>
-      <div class="field"><label>Due Date</label><input type="date" id="objDate" /></div>
+      <h3 class="sec-title" style="margin-bottom:12px;">New Spire Objective</h3>
+      <div class="field"><label>Objective</label><input type="text" id="objTask" /></div>
+      <div class="field"><label>Deadline</label><input type="date" id="objDate" /></div>
       <div class="field">
-        <label>Points</label>
+        <label>Credits</label>
         <div class="chip-row" data-target="objCr">
           <button type="button" class="cr-chip" data-val="15">+15 CR</button>
           <button type="button" class="cr-chip active" data-val="30">+30 CR</button>
@@ -567,19 +396,19 @@
 
   <div class="modal-backdrop" id="modalBook">
     <div class="modal-box">
-      <h3 class="sec-title" style="margin-bottom:12px;">Add Volume</h3>
-      <div class="field"><label>Book Title</label><input type="text" id="bkTitle" /></div>
-      <div class="field"><label>Writer</label><input type="text" id="bkAuthor" /></div>
-      <div class="field"><label>Shelf</label>
+      <h3 class="sec-title" style="margin-bottom:12px;">Log Archive Volume</h3>
+      <div class="field"><label>Title</label><input type="text" id="bkTitle" /></div>
+      <div class="field"><label>Author</label><input type="text" id="bkAuthor" /></div>
+      <div class="field"><label>Status</label>
         <select id="bkStatus">
           <option value="Unread">Unread</option>
           <option value="Reading">Reading</option>
           <option value="Finished">Finished</option>
         </select>
       </div>
-      <div class="field"><label>Page Reached</label><input type="number" id="bkCur" value="0" /></div>
-      <div class="field"><label>Page Count</label><input type="number" id="bkTot" value="300" /></div>
-      <div class="field"><label>Notes</label><input type="text" id="bkNotes" /></div>
+      <div class="field"><label>Current Page</label><input type="number" id="bkCur" value="0" /></div>
+      <div class="field"><label>Total Pages</label><input type="number" id="bkTot" value="300" /></div>
+      <div class="field"><label>Reading Notes</label><input type="text" id="bkNotes" /></div>
       <div class="modal-actions">
         <button class="btn-sm" onclick="closeModals()">Cancel</button>
         <button class="btn-primary" onclick="addBook()">Save</button>
@@ -587,12 +416,12 @@
     </div>
   </div>
 
-     <div class="modal-backdrop" id="modalBookUpd">
+  <div class="modal-backdrop" id="modalBookUpd">
     <div class="modal-box">
-      <h3 class="sec-title" style="margin-bottom:12px;">Update Progress (+15 CR)</h3>
+      <h3 class="sec-title" style="margin-bottom:12px;">Update Reading (+15 CR)</h3>
       <input type="hidden" id="updBookId" />
-      <div class="field"><label>Page Reached</label><input type="number" id="updCur" /></div>
-      <div class="field"><label>Notes</label><input type="text" id="updNotes" /></div>
+      <div class="field"><label>Current Page</label><input type="number" id="updCur" /></div>
+      <div class="field"><label>Reading Notes</label><input type="text" id="updNotes" /></div>
       <div class="modal-actions">
         <button class="btn-sm" onclick="closeModals()">Cancel</button>
         <button class="btn-primary" onclick="saveBookProgress()">Save</button>
@@ -600,31 +429,31 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="modalGoal">
+      <div class="modal-backdrop" id="modalGoal">
     <div class="modal-box">
-      <h3 class="sec-title" style="margin-bottom:12px;">Weekly Cadence</h3>
-      <div class="field"><label>Sessions Each Week</label><input type="number" id="goalInput" value="3" min="1" max="14" /></div>
+      <h3 class="sec-title" style="margin-bottom:12px;">Weekly Movement Goal</h3>
+      <div class="field"><label>Target Sessions Per Week</label><input type="number" id="goalInput" value="3" min="1" max="14" /></div>
       <div class="modal-actions">
         <button class="btn-sm" onclick="closeModals()">Cancel</button>
-        <button class="btn-primary" onclick="saveGoal()">Save</button>
+        <button class="btn-primary" onclick="saveGoal()">Save Goal</button>
       </div>
     </div>
   </div>
 
   <div class="modal-backdrop" id="modalMove">
     <div class="modal-box">
-      <h3 class="sec-title" style="margin-bottom:12px;">Record Movement</h3>
-      <div class="field"><label>Session Type</label>
+      <h3 class="sec-title" style="margin-bottom:12px;">Log Skyway / Flight Activity</h3>
+      <div class="field"><label>Activity</label>
         <select id="mvType">
-          <option value="Cycling">Cycling</option>
-          <option value="Brisk Walk">Brisk Walk</option>
-          <option value="Strength Session">Strength Session</option>
-          <option value="Mobility &amp; Stretch">Mobility &amp; Stretch</option>
+          <option value="Bike Ride">Bike Ride</option>
+          <option value="Outdoor Walk">Outdoor Walk</option>
+          <option value="Strength / Workout">Strength / Workout</option>
+          <option value="Stretching / Yoga">Stretching / Yoga</option>
         </select>
       </div>
-      <div class="field"><label>Duration or Notes</label><input type="text" id="mvNote" placeholder="30 min Skyway route" /></div>
+      <div class="field"><label>Duration / Notes</label><input type="text" id="mvNote" placeholder="e.g., 30 min Skyway loop" /></div>
       <div class="field">
-        <label>Points</label>
+        <label>Credits</label>
         <div class="chip-row" data-target="mvCr">
           <button type="button" class="cr-chip" data-val="20">+20 CR</button>
           <button type="button" class="cr-chip active" data-val="35">+35 CR</button>
@@ -634,16 +463,23 @@
       </div>
       <div class="modal-actions">
         <button class="btn-sm" onclick="closeModals()">Cancel</button>
-        <button class="btn-primary" onclick="addMove()">Save</button>
+        <button class="btn-primary" onclick="addMove()">Log</button>
       </div>
     </div>
   </div>
 
   <div class="modal-backdrop" id="modalReward">
     <div class="modal-box">
-      <h3 class="sec-title" style="margin-bottom:12px;">New Lounge Treat</h3>
-      <div class="field"><label>Treat Name</label><input type="text" id="rwTitle" /></div>
-      <div class="field"><label>Credit Cost</label><input type="number" id="rwCost" value="100" step="10" /></div>
+      <h3 class="sec-title" style="margin-bottom:12px;">Add Concourse Reward</h3>
+      <div class="field"><label>Reward Title</label><input type="text" id="rwTitle" /></div>
+      <div class="field"><label>Lounge Tier</label>
+        <select id="rwTier">
+          <option value="Tier I · Concourse Promenade">Tier I · Concourse Promenade</option>
+          <option value="Tier II · Vienna Suite & Deck">Tier II · Vienna Suite &amp; Deck</option>
+          <option value="Tier III · Plus Ultra Vault">Tier III · Plus Ultra Vault</option>
+        </select>
+      </div>
+      <div class="field"><label>Cost (CR)</label><input type="number" id="rwCost" value="100" step="10" /></div>
       <div class="modal-actions">
         <button class="btn-sm" onclick="closeModals()">Cancel</button>
         <button class="btn-primary" onclick="addReward()">Save</button>
@@ -651,33 +487,40 @@
     </div>
   </div>
 
-  <script>
-    const KEY = 'solaris_fairmont_full_v1';
+      <script>
+    const KEY = 'solaris_fairmont_v6';
     const RANKS = [
       { min: 0, title: 'LVL 1 · PIN FINDER' },
       { min: 150, title: 'LVL 2 · SKYWAY SCOUT' },
-      { min: 400, title: 'LVL 3 · GALLERY FELLOW' },
-      { min: 800, title: 'LVL 4 · SPIRE KEEPER' },
-      { min: 1500, title: 'LVL 5 · GRAND VOYAGER' }
+      { min: 400, title: 'LVL 3 · OBSERVATION FELLOW' },
+      { min: 800, title: 'LVL 4 · HOMESTEAD ARCHITECT' },
+      { min: 1500, title: 'LVL 5 · PLUS ULTRA VOYAGER' }
+    ];
+    const TIERS = [
+      'Tier I · Concourse Promenade',
+      'Tier II · Vienna Suite & Deck',
+      'Tier III · Plus Ultra Vault'
     ];
 
     let data = JSON.parse(localStorage.getItem(KEY)) || {
       cr: 0, lifetime: 0, sound: true, bookFilter: 'all', moveGoal: 3,
-      schedule: { wake: '08:00', leave: '09:00', commute: 25, bed: '00:00', music: 'https://apple.com' },
+      windOpen: false, windChecked: {},
+      schedule: { wake: '08:00', leave: '09:00', commute: 25, bed: '00:00' },
       rituals: [
-        { id: 1, name: 'Morning Hydration & Quiet Air', note: 'Start calm before screens', cr: 15, done: false },
-        { id: 2, name: 'Nourishing Breakfast', note: 'Steady fuel for the day', cr: 20, done: false },
-        { id: 3, name: 'Evening Wind-Down & Reading', note: 'Prepare for restful sleep', cr: 20, done: false }
+        { id: 1, name: 'Morning Hydration & Observation Deck Air', note: 'Before opening screens', cr: 15, done: false },
+        { id: 2, name: 'Nourishing Concourse Breakfast', note: 'Steady fuel before Royal Oak', cr: 20, done: false },
+        { id: 3, name: 'Evening Homestead Reset', note: 'Prep bag & clothes for tomorrow', cr: 20, done: false }
       ],
       objectives: [], books: [], moves: [],
       rewards: [
-        { id: 1, title: 'Artisanal Pastry or Espresso', cost: 60 },
-        { id: 2, title: 'Uninterrupted Leisure Hour', cost: 100 }
+        { id: 1, tier: 'Tier I · Concourse Promenade', title: 'Artisanal Café Pastry or Specialty Tea', cost: 60 },
+        { id: 2, tier: 'Tier II · Vienna Suite & Deck', title: '90 Mins Uninterrupted Gaming or Reading', cost: 140 },
+        { id: 3, tier: 'Tier III · Plus Ultra Vault', title: 'Gourmet Dinner & Cinema Night', cost: 300 }
       ],
       history: []
     };
 
-        const save = () => { localStorage.setItem(KEY, JSON.stringify(data)); renderAll(); };
+    const save = () => { localStorage.setItem(KEY, JSON.stringify(data)); renderAll(); };
     const openModal = id => document.getElementById(id).classList.add('open');
     const closeModals = () => document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
 
@@ -699,27 +542,67 @@
     }
 
     const earn = pts => { data.cr += pts; data.lifetime += pts; playChime(); };
-    const minsOf = hhmm => { const [h, m] = (hhmm || '00:00').split(':').map(Number); return h * 60 + m; };
+
+            const minsOf = hhmm => { const [h, m] = (hhmm || '00:00').split(':').map(Number); return h * 60 + m; };
     const fmtMins = total => {
       const m = ((total % 1440) + 1440) % 1440;
       return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
     };
+    const fmtSecs = secs => {
+      const s = Math.max(0, Math.floor(secs));
+      const h = String(Math.floor(s / 3600)).padStart(2, '0');
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const sec = String(s % 60).padStart(2, '0');
+      return `${h}:${m}:${sec}`;
+    };
 
-    function updateScheduleBanner() {
+    function updateCountdownAndWindDown() {
       const s = data.schedule, now = new Date();
-      const cur = now.getHours() * 60 + now.getMinutes();
-      const wake = minsOf(s.wake), leave = minsOf(s.leave), bed = minsOf(s.bed) || 1440;
-      const arrive = fmtMins(leave + (+s.commute || 25));
-      let status = `Out at ${s.leave} · Arrive Royal Oak ~${arrive}`;
-      if (cur < wake) status = `Rest Window · Wake at ${s.wake} (${wake - cur}m left)`;
-      else if (cur < leave) status = `Depart in ${leave - cur}m (${s.leave}) · Arrive ~${arrive}`;
-      else if (cur < bed - 45) status = `Active Day · Wind-down begins at ${fmtMins(bed - 45)}`;
-      else status = `Evening Sanctuary · Target Bedtime ${s.bed}`;
-      document.getElementById('schedStatus').textContent = status;
-      document.getElementById('schedTimes').textContent = `Wake ${s.wake} · Out ${s.leave} · Commute ${s.commute}m · Bed ${s.bed}`;
-      const link = document.getElementById('musicLaunch');
-      link.href = s.music || 'https://apple.com';
+      const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const wakeM = minsOf(s.wake), leaveM = minsOf(s.leave), bedM = minsOf(s.bed) || 1440;
+      const arriveStr = fmtMins(leaveM + (+s.commute || 25));
+
+      let label = 'Countdown to Departure · Royal Oak Station';
+      let targetSecs = leaveM * 60;
+      if (nowSecs < wakeM * 60) {
+        label = `Hibernation Pod · Wake-Up at ${s.wake}`;
+        targetSecs = wakeM * 60;
+      } else if (nowSecs < leaveM * 60) {
+        label = `Out-the-Door Countdown (${s.leave}) · Royal Oak ~${arriveStr}`;
+        targetSecs = leaveM * 60;
+      } else if (nowSecs < bedM * 60) {
+        label = `Countdown to Target Bedtime (${s.bed})`;
+        targetSecs = bedM * 60;
+      } else {
+        label = `Past Target Bedtime · Next Wake ${s.wake}`;
+        targetSecs = (wakeM + 1440) * 60;
+      }
+
+      document.getElementById('cdLabel').textContent = label;
+      document.getElementById('cdSub').textContent = `Wake ${s.wake} · Out ${s.leave} · Royal Oak Arrival ~${arriveStr}`;
+      document.getElementById('cdClock').textContent = fmtSecs(targetSecs - nowSecs);
+      document.getElementById('windBedLabel').textContent = s.bed;
+
+      const steps = [
+        { id: 'shower', label: 'Take shower', offset: -75 },
+        { id: 'hair', label: 'Wash hair', offset: -65 },
+        { id: 'face', label: 'Wash face / skincare', offset: -50 },
+        { id: 'teeth', label: 'Brush teeth', offset: -40 },
+        { id: 'tea', label: 'Drink valerian tea', offset: -35 },
+        { id: 'read', label: 'Read book', offset: -25 },
+        { id: 'sleep', label: `Lights out · Arrive Royal Oak ~${arriveStr} tomorrow`, offset: 0 }
+      ];
+      const body = document.getElementById('windBody');
+      body.classList.toggle('open', !!data.windOpen);
+      document.getElementById('windArrow').textContent = data.windOpen ? '▴' : '▾';
+      body.innerHTML = steps.map(st => {
+        const done = !!data.windChecked[st.id];
+        return `<div class="wind-step ${done ? 'checked' : ''}" onclick="toggleWindStep('${st.id}')"><span>${done ? '✓ ' : ''}${st.label}</span><span class="wind-time">${fmtMins(bedM + st.offset)}</span></div>`;
+      }).join('');
     }
+
+    function toggleWindDrawer() { data.windOpen = !data.windOpen; save(); }
+    function toggleWindStep(id) { data.windChecked[id] = !data.windChecked[id]; save(); }
 
     function openScheduleModal() {
       const s = data.schedule;
@@ -727,7 +610,6 @@
       document.getElementById('schLeave').value = s.leave;
       document.getElementById('schCommute').value = s.commute;
       document.getElementById('schBed').value = s.bed;
-      document.getElementById('schMusic').value = s.music || '';
       openModal('modalSchedule');
     }
 
@@ -736,29 +618,25 @@
         wake: document.getElementById('schWake').value,
         leave: document.getElementById('schLeave').value,
         commute: +document.getElementById('schCommute').value || 25,
-        bed: document.getElementById('schBed').value,
-        music: document.getElementById('schMusic').value.trim()
+        bed: document.getElementById('schBed').value
       };
       closeModals(); save();
     }
 
     function addRitual() {
-      const name = document.getElementById('ritName').value.trim();
-      if (!name) return;
+      const name = document.getElementById('ritName').value.trim(); if (!name) return;
       data.rituals.push({ id: Date.now(), name, note: document.getElementById('ritNote').value.trim(), cr: +document.getElementById('ritCr').value || 15, done: false });
-      document.getElementById('ritName').value = ''; document.getElementById('ritNote').value = '';
-      closeModals(); save();
+      document.getElementById('ritName').value = ''; document.getElementById('ritNote').value = ''; closeModals(); save();
     }
     function toggleRitual(id) {
       const r = data.rituals.find(x => x.id === id); if (!r) return;
       r.done = !r.done; if (r.done) earn(r.cr); else data.cr = Math.max(0, data.cr - r.cr); save();
     }
     const delRitual = id => { data.rituals = data.rituals.filter(x => x.id !== id); save(); };
-    const resetDailyRituals = () => { data.rituals.forEach(r => r.done = false); save(); };
+    const resetDailyRituals = () => { data.rituals.forEach(r => r.done = false); data.windChecked = {}; save(); };
 
     function addObjective() {
-      const task = document.getElementById('objTask').value.trim();
-      if (!task) return;
+      const task = document.getElementById('objTask').value.trim(); if (!task) return;
       data.objectives.push({ id: Date.now(), task, date: document.getElementById('objDate').value, cr: +document.getElementById('objCr').value || 30, done: false });
       document.getElementById('objTask').value = ''; closeModals(); save();
     }
@@ -768,17 +646,12 @@
     }
     const delObjective = id => { data.objectives = data.objectives.filter(x => x.id !== id); save(); };
 
-    // Books & Header-Aware Goodreads CSV
     function addBook() {
-      const title = document.getElementById('bkTitle').value.trim();
-      if (!title) return;
+      const title = document.getElementById('bkTitle').value.trim(); if (!title) return;
       data.books.push({
-        id: Date.now(), title,
-        author: document.getElementById('bkAuthor').value.trim() || 'Unknown',
-        status: document.getElementById('bkStatus').value,
-        cur: +document.getElementById('bkCur').value || 0,
-        tot: +document.getElementById('bkTot').value || 300,
-        notes: document.getElementById('bkNotes').value.trim()
+        id: Date.now(), title, author: document.getElementById('bkAuthor').value.trim() || 'Unknown',
+        status: document.getElementById('bkStatus').value, cur: +document.getElementById('bkCur').value || 0,
+        tot: +document.getElementById('bkTot').value || 300, notes: document.getElementById('bkNotes').value.trim()
       });
       document.getElementById('bkTitle').value = ''; document.getElementById('bkAuthor').value = ''; document.getElementById('bkNotes').value = '';
       closeModals(); save();
@@ -800,7 +673,6 @@
     }
     const delBook = id => { data.books = data.books.filter(x => x.id !== id); save(); };
 
-    // Movement (Current Week Filtered)
     function openGoalModal() { document.getElementById('goalInput').value = data.moveGoal; openModal('modalGoal'); }
     function saveGoal() { data.moveGoal = Math.max(1, +document.getElementById('goalInput').value || 3); closeModals(); save(); }
     function addMove() {
@@ -814,43 +686,56 @@
       return data.moves.filter(m => (m.ts || 0) >= start).length;
     }
 
-    // Lounge Rewards, History, Backup & WAV
+    // Lounge Rewards, Telemetry CSV, Goodreads CSV & Backup
     function addReward() {
       const title = document.getElementById('rwTitle').value.trim(); if (!title) return;
-      data.rewards.push({ id: Date.now(), title, cost: +document.getElementById('rwCost').value || 100 });
+      data.rewards.push({
+        id: Date.now(),
+        tier: document.getElementById('rwTier').value,
+        title,
+        cost: +document.getElementById('rwCost').value || 100
+      });
       document.getElementById('rwTitle').value = ''; closeModals(); save();
     }
     function redeemReward(id) {
       const rw = data.rewards.find(x => x.id === id);
-      if (!rw || data.cr < rw.cost) return alert('Not enough Concourse Credits.');
+      if (!rw || data.cr < rw.cost) return alert('Insufficient Concourse Credits.');
       data.cr -= rw.cost;
-      data.history.unshift({ title: rw.title, cost: rw.cost, date: new Date().toLocaleDateString() });
+      data.history.unshift({ title: rw.title, tier: rw.tier, cost: rw.cost, date: new Date().toLocaleDateString() });
       playChime(); save();
     }
     const delReward = id => { data.rewards = data.rewards.filter(x => x.id !== id); save(); };
     const clearHistory = () => { data.history = []; save(); };
+
+    function exportTelemetryCsv() {
+      const rows = [
+        ['Metric', 'Value'],
+        ['Date', new Date().toISOString().slice(0, 10)],
+        ['Available Credits (CR)', data.cr],
+        ['Lifetime Credits (CR)', data.lifetime],
+        ['Completed Protocols', data.rituals.filter(r => r.done).length],
+        ['Total Protocols', data.rituals.length],
+        ['Completed Spire Objectives', data.objectives.filter(o => o.done).length],
+        ['Books Reading', data.books.filter(b => b.status === 'Reading').length],
+        ['Books Finished', data.books.filter(b => b.status === 'Finished').length],
+        ['Total Books Logged', data.books.length],
+        ['Weekly Movement Sessions', weekMovesCount()],
+        ['Total Movement Sessions', data.moves.length],
+        ['Rewards Redeemed', data.history.length]
+      ];
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `solaris-telemetry-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
 
     function exportBackup() {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
       a.download = `solaris-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     }
-    function downloadChimeWav() {
-      const sr = 44100, len = sr * 1.2, buf = new ArrayBuffer(44 + len * 2), v = new DataView(buf);
-      const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
-      w(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true);
-      v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
-      v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * 2, true);
-      for (let i = 0; i < len; i++) {
-        const t = i / sr, env = Math.exp(-t * 3.5);
-        const s = (Math.sin(2 * Math.PI * 523.25 * t) + Math.sin(2 * Math.PI * 659.25 * t) + Math.sin(2 * Math.PI * 783.99 * t)) * 0.2 * env;
-        v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 32767, true);
-      }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })); a.download = 'avalon-chime.wav'; a.click();
-    }
 
-        // CSV Import, JSON Restore & Main Render
     function parseCsvRow(line) {
       const out = []; let cur = '', inQ = false;
       for (let i = 0; i < line.length; i++) {
@@ -866,23 +751,14 @@
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
       r.onload = () => {
-        const lines = r.result.split(/\r?\n/).filter(Boolean);
-        if (lines.length < 2) return;
-        const hdr = parseCsvRow(lines[0]).map(h => h.toLowerCase());
-        const idx = name => hdr.indexOf(name);
+        const lines = r.result.split(/\r?\n/).filter(Boolean); if (lines.length < 2) return;
+        const hdr = parseCsvRow(lines[0]).map(h => h.toLowerCase()), idx = n => hdr.indexOf(n);
         lines.slice(1).forEach(line => {
-          const cols = parseCsvRow(line);
-          const title = cols[idx('title')] || cols[1] || '';
-          if (!title) return;
+          const cols = parseCsvRow(line), title = cols[idx('title')] || cols[1] || ''; if (!title) return;
           const shelf = (cols[idx('exclusive shelf')] || cols[18] || 'to-read').toLowerCase();
           const status = shelf === 'currently-reading' ? 'Reading' : shelf === 'read' ? 'Finished' : 'Unread';
           const tot = +cols[idx('number of pages')] || 300;
-          data.books.push({
-            id: Date.now() + Math.random(), title,
-            author: cols[idx('author')] || cols[2] || 'Unknown',
-            status, cur: status === 'Finished' ? tot : 0, tot,
-            notes: cols[idx('my review')] || ''
-          });
+          data.books.push({ id: Date.now() + Math.random(), title, author: cols[idx('author')] || cols[2] || 'Unknown', status, cur: status === 'Finished' ? tot : 0, tot, notes: cols[idx('my review')] || '' });
         });
         save();
       };
@@ -891,27 +767,50 @@
 
     document.getElementById('restoreInput').addEventListener('change', e => {
       const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { data = JSON.parse(r.result); save(); };
-      r.readAsText(f);
+      const r = new FileReader(); r.onload = () => { data = JSON.parse(r.result); save(); }; r.readAsText(f);
     });
+
+    function renderTelemetry() {
+      const doneRit = data.rituals.filter(r => r.done).length;
+      const doneObj = data.objectives.filter(o => o.done).length;
+      const finBooks = data.books.filter(b => b.status === 'Finished').length;
+      const wkMoves = weekMovesCount();
+      document.getElementById('telemStats').innerHTML = `
+        <div class="telem-stat"><div class="telem-val">${doneRit}/${data.rituals.length}</div><div class="telem-lbl">Daily Protocols</div></div>
+        <div class="telem-stat"><div class="telem-val">${doneObj}/${data.objectives.length}</div><div class="telem-lbl">Spire Objectives</div></div>
+        <div class="telem-stat"><div class="telem-val">${finBooks}/${data.books.length}</div><div class="telem-lbl">Volumes Finished</div></div>
+        <div class="telem-stat"><div class="telem-val">${wkMoves}/${data.moveGoal}</div><div class="telem-lbl">Weekly Flights</div></div>
+      `;
+      const bars = [
+        { label: 'Protocols', pct: data.rituals.length ? Math.round((doneRit / data.rituals.length) * 100) : 0 },
+        { label: 'Objectives', pct: data.objectives.length ? Math.round((doneObj / data.objectives.length) * 100) : 0 },
+        { label: 'Reading', pct: data.books.length ? Math.round((finBooks / data.books.length) * 100) : 0 },
+        { label: 'Flight Goal', pct: Math.min(100, Math.round((wkMoves / Math.max(1, data.moveGoal)) * 100)) }
+      ];
+      document.getElementById('telemChart').innerHTML = bars.map(b => `
+        <div style="margin-top:8px;">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--navy-muted);"><span>${b.label}</span><span>${b.pct}%</span></div>
+          <div class="prog-bar" style="margin-top:4px;"><div class="prog-fill" style="width:${b.pct}%"></div></div>
+        </div>
+      `).join('');
+    }
 
     function renderAll() {
       document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
       document.getElementById('crBalance').textContent = data.cr;
       document.getElementById('loungeCr').textContent = `${data.cr} CR`;
-      document.getElementById('lifetimeCr').textContent = data.lifetime;
       document.getElementById('btnSound').style.opacity = data.sound ? '1' : '0.45';
-      updateScheduleBanner();
+      updateCountdownAndWindDown();
 
       let curRank = RANKS[0], nextRank = RANKS[1];
       for (let i = 0; i < RANKS.length; i++) if (data.lifetime >= RANKS[i].min) { curRank = RANKS[i]; nextRank = RANKS[i + 1] || null; }
       document.getElementById('rankLabel').textContent = curRank.title;
-      document.getElementById('nextRankText').textContent = nextRank ? `LIFETIME CREDITS · NEXT RANK AT ${nextRank.min} CR` : 'MAX VOYAGER RANK ACHIEVED';
+      document.getElementById('nextRankText').textContent = nextRank ? `LIFETIME CREDITS: ${data.lifetime} CR · NEXT RANK AT ${nextRank.min} CR` : `LIFETIME CREDITS: ${data.lifetime} CR · MAX RANK`;
       document.getElementById('rankBar').style.width = nextRank ? `${Math.min(100, ((data.lifetime - curRank.min) / (nextRank.min - curRank.min)) * 100)}%` : '100%';
+      renderTelemetry();
 
       document.getElementById('ritualList').innerHTML = data.rituals.map(r => `<div class="row-card ${r.done ? 'done' : ''}"><div class="row-main" onclick="toggleRitual(${r.id})"><div class="row-title">${r.name}</div>${r.note ? `<div class="row-sub">${r.note}</div>` : ''}</div><div class="row-actions"><span class="badge-cr">+${r.cr} CR</span><button class="del-btn" onclick="delRitual(${r.id})">×</button></div></div>`).join('');
-      document.getElementById('objectiveList').innerHTML = data.objectives.map(o => `<div class="row-card ${o.done ? 'done' : ''}"><div class="row-main" onclick="toggleObjective(${o.id})"><div class="row-title">${o.task}</div>${o.date ? `<div class="row-sub">Due ${o.date}</div>` : ''}</div><div class="row-actions"><span class="badge-cr">+${o.cr} CR</span><button class="del-btn" onclick="delObjective(${o.id})">×</button></div></div>`).join('');
+      document.getElementById('objectiveList').innerHTML = data.objectives.map(o => `<div class="row-card ${o.done ? 'done' : ''}"><div class="row-main" onclick="toggleObjective(${o.id})"><div class="row-title">${o.task}</div>${o.date ? `<div class="row-sub">Deadline ${o.date}</div>` : ''}</div><div class="row-actions"><span class="badge-cr">+${o.cr} CR</span><button class="del-btn" onclick="delObjective(${o.id})">×</button></div></div>`).join('');
 
       const counts = { all: data.books.length, Reading: 0, Unread: 0, Finished: 0 };
       data.books.forEach(b => counts[b.status] = (counts[b.status] || 0) + 1);
@@ -926,19 +825,23 @@
       document.getElementById('moveBar').style.width = `${Math.min(100, (wk / data.moveGoal) * 100)}%`;
       document.getElementById('moveList').innerHTML = data.moves.map(m => `<div class="row-card"><div class="row-main"><div class="row-title">${m.type}</div><div class="row-sub">${m.date}${m.note ? ' · ' + m.note : ''}</div></div><div class="row-actions"><span class="badge-cr">+${m.cr} CR</span><button class="del-btn" onclick="delMove(${m.id})">×</button></div></div>`).join('');
 
-      document.getElementById('rewardList').innerHTML = data.rewards.map(rw => `<div class="row-card"><div class="row-main" onclick="redeemReward(${rw.id})"><div class="row-title">${rw.title}</div></div><div class="row-actions"><span class="badge-cr">${rw.cost} CR</span><button class="del-btn" onclick="delReward(${rw.id})">×</button></div></div>`).join('');
-      document.getElementById('historyList').innerHTML = data.history.map(h => `<div class="row-card"><div class="row-main"><div class="row-title">${h.title}</div><div class="row-sub">${h.date}</div></div><span class="badge-cr">-${h.cost} CR</span></div>`).join('');
+      document.getElementById('rewardTiers').innerHTML = TIERS.map(t => {
+        const items = data.rewards.filter(rw => (rw.tier || TIERS[0]) === t);
+        return `<div class="tier-label">${t}</div><div class="item-list">${items.length ? items.map(rw => `<div class="row-card"><div class="row-main" onclick="redeemReward(${rw.id})"><div class="row-title">${rw.title}</div></div><div class="row-actions"><span class="badge-cr">${rw.cost} CR</span><button class="del-btn" onclick="delReward(${rw.id})">×</button></div></div>`).join('') : '<div class="row-sub">No rewards in this tier yet.</div>'}</div>`;
+      }).join('');
+      document.getElementById('historyList').innerHTML = data.history.map(h => `<div class="row-card"><div class="row-main"><div class="row-title">${h.title}</div><div class="row-sub">${h.date}${h.tier ? ' · ' + h.tier : ''}</div></div><span class="badge-cr">-${h.cost} CR</span></div>`).join('');
     }
 
     document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.nav-btn, .view').forEach(el => el.classList.remove('active')); btn.classList.add('active'); document.getElementById(btn.dataset.target).classList.add('active'); }));
     document.querySelectorAll('#bookFilters .pill-btn').forEach(btn => btn.addEventListener('click', () => { data.bookFilter = btn.dataset.filter; save(); }));
     document.querySelectorAll('.cr-chip').forEach(chip => chip.addEventListener('click', () => { const row = chip.parentElement; row.querySelectorAll('.cr-chip').forEach(c => c.classList.remove('active')); chip.classList.add('active'); document.getElementById(row.dataset.target).value = chip.dataset.val; }));
     document.getElementById('btnSound').addEventListener('click', () => { data.sound = !data.sound; playChime(); save(); });
-    document.getElementById('btnNotify').addEventListener('click', () => { if ('Notification' in window) Notification.requestPermission().then(p => { if (p === 'granted') new Notification('Solaris Alerts Active'); }); });
+    document.getElementById('btnNotify').addEventListener('click', () => { if ('Notification' in window) Notification.requestPermission().then(p => { if (p === 'granted') new Notification('Avalon Sanctuary Alerts Active'); }); });
 
-    setInterval(updateScheduleBanner, 60000);
+    setInterval(updateCountdownAndWindDown, 1000);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
     renderAll();
   </script>
 </body>
 </html>
+        
