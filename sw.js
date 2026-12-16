@@ -1,5 +1,5 @@
-const CACHE_NAME = 'solaris_fairmont_v7';
-const ASSETS = ['./', './index.html'];
+const CACHE_NAME = 'solaris_fairmont_v8';
+const ASSETS = ['./', './index.html', './solaris-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
