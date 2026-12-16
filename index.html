@@ -129,6 +129,33 @@
     .nav-btn.active svg { stroke: var(--gold); }
     .view { display: none; }
     .view.active { display: block; }
+    
+    .quote-card {
+      background: var(--surface-white);
+      border: 1px solid var(--border-gold);
+      border-left: 3px solid var(--gold);
+      border-radius: 4px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .quote-text {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-style: italic;
+      font-weight: 600;
+      color: var(--navy-deep);
+      line-height: 1.35;
+    }
+    .quote-src {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 5px;
+    }
+
   </style>
 </head>
 
@@ -168,6 +195,12 @@
 
     <!-- TAB 1: SANCTUARY -->
     <main id="view-sanctuary" class="view active">
+      
+      <div class="quote-card" id="dailyQuoteCard" onclick="cycleDailyQuote()" title="Tap for next transmission">
+        <div class="quote-text" id="quoteText"></div>
+        <div class="quote-src" id="quoteSrc"></div>
+      </div>
+
       <!-- Dynamic Time-of-Day Priority Cards (7am-12pm | 12pm-5pm | 5pm-5am Hibernation Pod) -->
       <div id="timePrioritySlot"></div>
 
@@ -266,16 +299,17 @@
 
       <section class="card">
         <div class="sec-head">
-          <h2 class="sec-title">Passenger Manifest &amp; Backup</h2>
+          <h2 class="sec-title">Homestead Data Core &amp; Passenger Manifest</h2>
         </div>
         <div class="chip-row">
-          <button class="btn-sm" onclick="exportBackup()">Save JSON</button>
-          <button class="btn-sm" onclick="document.getElementById('restoreInput').click()">Load JSON</button>
-          <button class="btn-sm" onclick="document.getElementById('csvInput').click()">Import Reading CSV</button>
+          <button class="btn-sm" onclick="exportBackup()">Download Ship Log (.JSON)</button>
+          <button class="btn-sm" onclick="document.getElementById('restoreInput').click()">Restore Ship Log</button>
+          <button class="btn-sm" onclick="document.getElementById('csvInput').click()">Import Passenger Reading Log (.CSV)</button>
         </div>
         <input type="file" id="restoreInput" accept=".json" hidden />
         <input type="file" id="csvInput" accept=".csv" hidden />
       </section>
+
     </main>
   </div>
 
@@ -300,13 +334,13 @@
   </nav>
 
       <!-- MODALS -->
-  <div class="modal-backdrop" id="modalSchedule">
+    <div class="modal-backdrop" id="modalSchedule">
     <div class="modal-box">
-      <h3 class="sec-title" style="margin-bottom:12px;">Transit &amp; Sleep</h3>
+      <h3 class="sec-title" style="margin-bottom:12px;">Avalon Transit &amp; Hibernation</h3>
       <div class="field"><label>Morning Departure</label><input type="time" id="schLeave" value="09:00" /></div>
-      <div class="field"><label>Studio Commute (Mins)</label><input type="number" id="schWorkMins" value="40" /></div>
-      <div class="field"><label>Royal Oak Return (Mins)</label><input type="number" id="schHomeMins" value="22" /></div>
-      <div class="field"><label>Target Bedtime</label><input type="time" id="schBed" value="00:00" /></div>
+      <div class="field"><label>The Coalition Studio Transit (Mins)</label><input type="number" id="schWorkMins" value="40" /></div>
+      <div class="field"><label>Royal Oak Station Return (Mins)</label><input type="number" id="schHomeMins" value="22" /></div>
+      <div class="field"><label>Target Hibernation Time</label><input type="time" id="schBed" value="00:00" /></div>
       <div class="modal-actions">
         <button class="btn-sm" onclick="closeModals()">Cancel</button>
         <button class="btn-primary" onclick="saveSchedule()">Save</button>
@@ -480,7 +514,7 @@
       'Tier III · Plus Ultra & Homestead Vault'
     ];
 
-    let data = JSON.parse(localStorage.getItem(KEY)) || {
+    let data = JSON.parse(localStorage.getItem(KEY)) || {    
       cr: 0, lifetime: 0, sound: true, rankOpen: false, bookFilter: 'all', moveGoal: 3,
       openPanels: {}, eveningDepartMins: null, eveningDateKey: '', homeUntilNextWorkday: false,
       schedule: { leave: '09:00', workMins: 40, homeMins: 22, bed: '00:00' },
@@ -491,6 +525,10 @@
         { id: 4, name: 'Sonic Enamel Calibration', note: 'Brush teeth', cr: 15, done: false },
         { id: 5, name: 'Vienna Café Valerian Infusion', note: 'Drink valerian tea', cr: 15, done: false },
         { id: 6, name: 'Observation Deck Starlight Reading', note: 'Read book', cr: 20, done: false }
+      ],
+      morningTasks: [
+        { id: 11, name: 'Hibernation Pod Egress by 8:00 am', note: 'Out of bed on schedule', cr: 20, done: false },
+        { id: 12, name: 'Airlock Departure by 9:00 am', note: 'Out the door toward The Coalition Studio', cr: 25, done: false }
       ],
       objectives: [],
       books: [
@@ -508,6 +546,13 @@
       history: []
     };
 
+  if (!data.morningTasks) {
+      data.morningTasks = [
+        { id: 11, name: 'Hibernation Pod Egress by 8:00 am', note: 'Out of bed on schedule', cr: 20, done: false },
+        { id: 12, name: 'Airlock Departure by 9:00 am', note: 'Out the door toward The Coalition Studio', cr: 25, done: false }
+      ];
+    }
+        
     const save = () => { localStorage.setItem(KEY, JSON.stringify(data)); renderAll(); };
     const openModal = id => document.getElementById(id).classList.add('open');
     const closeModals = () => document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
@@ -557,7 +602,7 @@
         RANKS.map((rk, i) => `<div class="rank-tier ${i === curIdx ? 'cur' : i > curIdx ? 'locked' : ''}"><span>${rk.title}</span><span>${rk.min} CR</span></div>`).join('');
     }
 
-            const getActiveBand = hr => (hr >= 7 && hr < 12) ? 'morning' : (hr >= 12 && hr < 17) ? 'midday' : 'night';
+    const getActiveBand = hr => (hr >= 7 && hr < 12) ? 'morning' : (hr >= 12 && hr < 17) ? 'midday' : 'night';
     const isPanelOpen = (band, activeBand) => (data.openPanels && typeof data.openPanels[band] === 'boolean') ? data.openPanels[band] : band === activeBand;
     function toggleBand(band) { const activeBand = getActiveBand(new Date().getHours()); data.openPanels[band] = !isPanelOpen(band, activeBand); save(); }
     function markImHome() { data.homeUntilNextWorkday = true; save(); }
@@ -580,17 +625,25 @@
       const cards = {
         morning: () => {
           const open = isPanelOpen('morning', activeBand), diff = leaveM * 60 - nowSecs;
+          const mHtml = (data.morningTasks || []).map(m => `<div class="row-card ${m.done ? 'done' : ''}"><div class="row-main" onclick="toggleMorningTask(${m.id})"><div class="row-title">${m.name}</div><div class="row-sub">${m.note}</div></div><div class="row-actions"><span class="badge-cr">+${m.cr} CR</span>${m.id > 1000 ? `<button class="mini-btn del" onclick="delMorningTask(${m.id})">×</button>` : ''}</div></div>`).join('');
           return `<div class="tod-card ${activeBand === 'morning' ? 'featured' : ''}">
             <div class="tod-head" onclick="toggleBand('morning')">
-              <div><div class="tod-title">Morning Launch · Anti-Lateness</div><div class="tod-meta">7:00 am – 12:00 pm · Out ${fmt12(leaveM)} · Studio ${arriveWork}</div></div>
+              <div><div class="tod-title">Airlock Departure · Skyway Transit</div><div class="tod-meta">7:00 am – 12:00 pm · Out ${fmt12(leaveM)} · Studio ${arriveWork}</div></div>
               <span class="tod-arrow">${open ? '▴' : '▾'}</span>
             </div>
             <div class="tod-body ${open ? 'open' : ''}">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-                <div><div class="row-title">Depart by ${fmt12(leaveM)}</div><div class="row-sub">Arrive The Coalition Studio ~${arriveWork} (${s.workMins} mins)</div></div>
-                <div class="cd-clock">${diff > 0 ? fmtSecs(diff) : 'DEPARTED'}</div>
+              <div class="transit-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <div><div class="row-title">Depart by ${fmt12(leaveM)}</div><div class="row-sub">Arrive The Coalition Studio ~${arriveWork} (${s.workMins} mins)</div></div>
+                  <div class="cd-clock">${diff > 0 ? fmtSecs(diff) : 'DEPARTED'}</div>
+                </div>
+                <div style="margin-top:8px;"><a class="btn-sm" href="${toWorkMaps}" target="_blank" rel="noopener">Google Maps Live Transit</a></div>
               </div>
-              <div style="margin-top:10px;"><a class="btn-sm" href="${toWorkMaps}" target="_blank" rel="noopener">Google Maps Live Transit</a></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="tod-meta">Launch Credits</span>
+                <div><button class="btn-sm" onclick="resetDailyRituals()">New Sol</button> <button class="btn-sm" onclick="openStepModal('morning')">+ Step</button></div>
+              </div>
+              <div class="item-list">${mHtml}</div>
             </div>
           </div>`;
         },
@@ -612,24 +665,25 @@
           const tasksHtml = data.rituals.map(r => `<div class="row-card ${r.done ? 'done' : ''}"><div class="row-main" onclick="toggleRitual(${r.id})"><div class="row-title">${r.name}</div><div class="row-sub">${r.note}</div></div><div class="row-actions"><span class="badge-cr">+${r.cr} CR</span>${r.id > 1000 ? `<button class="mini-btn del" onclick="delRitual(${r.id})">×</button>` : ''}</div></div>`).join('');
           return `<div class="tod-card ${activeBand === 'night' ? 'featured' : ''}">
             <div class="tod-head" onclick="toggleBand('night')">
-              <div><div class="tod-title">Hibernation Pod · Evening Protocol</div><div class="tod-meta">5:00 pm – 5:00 am · Target Bedtime ${fmt12(bedM)}</div></div>
+              <div><div class="tod-title">Hibernation Pod · Homestead Rest</div><div class="tod-meta">5:00 pm – 5:00 am · Target Bedtime ${fmt12(bedM)}</div></div>
               <span class="tod-arrow">${open ? '▴' : '▾'}</span>
             </div>
             <div class="tod-body ${open ? 'open' : ''}">
               ${showTransit ? `<div class="transit-box"><div class="row-title">Evening Transit · Royal Oak Station</div><div class="row-sub">Left Studio ~${fmt12(depM)} · Est. Royal Oak Arrival ~${royalOakEta} (${s.homeMins}m)</div><div class="chip-row" style="margin:8px 0 0;"><a class="btn-sm" href="${toHomeMaps}" target="_blank" rel="noopener">Google Maps Live Transit</a><button type="button" class="btn-gold" onclick="markImHome()">I'm Home</button></div></div>` : ''}
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                 <span class="tod-meta">Wind-Down Credits</span>
-                <div><button class="btn-sm" onclick="resetDailyRituals()">New Sol</button> <button class="btn-sm" onclick="openModal('modalRitual')">+ Step</button></div>
+                <div><button class="btn-sm" onclick="resetDailyRituals()">New Sol</button> <button class="btn-sm" onclick="openStepModal('night')">+ Step</button></div>
               </div>
               <div class="item-list">${tasksHtml}</div>
             </div>
           </div>`;
         }
+
       };
       document.getElementById('timePrioritySlot').innerHTML = order.map(k => cards[k]()).join('');
     }
 
-            function openScheduleModal() {
+    function openScheduleModal() {
       const s = data.schedule;
       document.getElementById('schLeave').value = s.leave;
       document.getElementById('schWorkMins').value = s.workMins;
@@ -647,17 +701,45 @@
       closeModals(); save();
     }
 
+    let stepTarget = 'night';
+    function openStepModal(target) {
+      stepTarget = target;
+      document.querySelector('#modalRitual .sec-title').textContent =
+        target === 'morning' ? 'Add Launch Step' : 'Add Wind-Down Step';
+      openModal('modalRitual');
+    }
+
     function addRitual() {
       const name = document.getElementById('ritName').value.trim(); if (!name) return;
-      data.rituals.push({ id: Date.now(), name, note: document.getElementById('ritNote').value.trim(), cr: +document.getElementById('ritCr').value || 15, done: false });
-      document.getElementById('ritName').value = ''; document.getElementById('ritNote').value = ''; closeModals(); save();
+      const entry = {
+        id: Date.now(), name,
+        note: document.getElementById('ritNote').value.trim(),
+        cr: +document.getElementById('ritCr').value || 15, done: false
+      };
+      if (stepTarget === 'morning') data.morningTasks.push(entry);
+      else data.rituals.push(entry);
+      document.getElementById('ritName').value = '';
+      document.getElementById('ritNote').value = '';
+      closeModals(); save();
     }
+    const delMorningTask = id => { data.morningTasks = data.morningTasks.filter(x => x.id !== id); save(); };
+
     function toggleRitual(id) {
       const r = data.rituals.find(x => x.id === id); if (!r) return;
       r.done = !r.done; if (r.done) earn(r.cr); else unearn(r.cr); save();
     }
-    const delRitual = id => { data.rituals = data.rituals.filter(x => x.id !== id); save(); };
-    const resetDailyRituals = () => { data.rituals.forEach(r => r.done = false); save(); };
+      const delRitual = id => { data.rituals = data.rituals.filter(x => x.id !== id); save(); };
+        
+    function toggleMorningTask(id) {
+      const m = data.morningTasks.find(x => x.id === id); if (!m) return;
+      m.done = !m.done; if (m.done) earn(m.cr); else unearn(m.cr); save();
+    }
+    const resetDailyRituals = () => {
+      data.rituals.forEach(r => r.done = false);
+      (data.morningTasks || []).forEach(m => m.done = false);
+      save();
+    };
+
 
     function sortDirectivesByDate() {
       data.objectives.sort((a, b) => {
@@ -669,6 +751,7 @@
       });
       save();
     }
+        
     function addObjective() {
       const task = document.getElementById('objTask').value.trim(); if (!task) return;
       data.objectives.push({
@@ -678,14 +761,17 @@
       document.getElementById('objTask').value = ''; document.getElementById('objDate').value = ''; document.getElementById('objPin').checked = false;
       closeModals(); sortDirectivesByDate();
     }
+        
     function toggleObjective(id) {
       const o = data.objectives.find(x => x.id === id); if (!o) return;
       o.done = !o.done; if (o.done) earn(o.cr); else unearn(o.cr); save();
     }
+        
     function togglePinObjective(id) {
       const o = data.objectives.find(x => x.id === id); if (!o) return;
       o.pinned = !o.pinned; sortDirectivesByDate();
     }
+        
     function moveObjective(idx, dir) {
       const target = idx + dir;
       if (target < 0 || target >= data.objectives.length) return;
@@ -855,6 +941,50 @@
       document.getElementById('telemChart').innerHTML = bars.map(b => `<div style="margin-top:8px;"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--navy-muted);"><span>${b.label}</span><span>${b.pct}%</span></div><div class="prog-bar" style="margin-top:4px;"><div class="prog-fill" style="width:${b.pct}%"></div></div></div>`).join('');
     }
 
+    const QUOTES = [
+      { text: '“You can’t get so hung up on where you’d rather be that you forget how to make the most of where you are.”', src: 'Arthur · Starship Avalon' },
+      { text: '“Every second counts — don’t waste them waiting for the future to happen when you can build it today.”', src: 'Frank Walker · Plus Ultra' },
+      { text: '“There are two wolves fighting inside each of us — the one that wins is the one you feed.”', src: 'Casey Newton · Tomorrowland' },
+      { text: '“Sometimes a person needs a little help to wake up to the life waiting right in front of them.”', src: 'Grand Concourse · Avalon' },
+      { text: '“What if there’s a place where the best minds of the world are building a better tomorrow?”', src: 'Athena · Plus Ultra' },
+      { text: '“Even across a hundred light-years of quiet space, small daily rituals turn a cabin into a sanctuary.”', src: 'Homestead Protocol · Avalon' },
+      { text: '“The future isn’t something that simply arrives — it’s something dreamers assemble piece by piece.”', src: 'Plus Ultra Archive · Tomorrowland' },
+      { text: '“Look out at the stars from the Observation Deck — perspective makes every heavy task lighter.”', src: 'Observation Lounge · Avalon' },
+      { text: '“Hope isn’t naive — it’s the fuel that keeps the reactors burning through the long dark.”', src: 'Voyager Log · Homestead II' },
+      { text: '“When you touch the pin, you see what’s possible — now bring a piece of that brilliance into today.”', src: 'Pin-Holder Directive · Tomorrowland' },
+      { text: '“A good bartender listens — and a wise traveler rests before the next leg of the voyage.”', src: 'Vienna Café · Avalon' },
+      { text: '“Ideas don’t expire just because the journey is long — keep tending the spark.”', src: 'Athena · Tomorrowland' },
+      { text: '“You don’t have to fix the whole starship tonight — just calibrate one system at a time.”', src: 'Engineering Deck · Avalon' },
+      { text: '“Curiosity is the invitation — persistence is what keeps the gates of Tomorrowland open.”', src: 'Plus Ultra Motto' },
+      { text: '“Between hibernation and arrival, the life you build along the way is the real destination.”', src: 'Aurora Lane · Avalon' },
+      { text: '“Don’t ask why the clock is ticking — ask what you want to create before the chime.”', src: 'Casey Newton · Tomorrowland' },
+      { text: '“Even in the quietest hours of the night shift, steady progress moves the ship forward.”', src: 'Bridge Telemetry · Avalon' },
+      { text: '“Wonder is a compass — follow the things that make you look up at the sky.”', src: 'Tomorrowland · Skyway Spire' },
+      { text: '“Rest is not falling behind — even the finest starship enters scheduled hibernation.”', src: 'Hibernation Pod · Avalon' },
+      { text: '“Every great invention started as an impossible sketch on a quiet afternoon.”', src: 'Frank Walker · Workshop' },
+      { text: '“You don’t need a thousand passengers awake to make a place feel alive — just intention.”', src: 'Grand Concourse · Avalon' },
+      { text: '“Feed the wolf of optimism — it always finds a door where others see a wall.”', src: 'Casey Newton · Plus Ultra' },
+      { text: '“Take a walk down the Promenade — motion clears the static from a crowded mind.”', src: 'Rec Deck · Avalon' },
+      { text: '“The pin doesn’t choose people who have all the answers — it chooses people who keep trying.”', src: 'Athena · Tomorrowland' },
+      { text: '“Step outside the airlock of routine and admire how far you’ve already traveled.”', src: 'Starlight Tether · Avalon' },
+      { text: '“Tomorrow isn’t a distant city — it’s built from the habits you honor tonight.”', src: 'Plus Ultra Chronicle' },
+      { text: '“A quiet cup of tea at the Vienna Café can reset an entire orbit.”', src: 'Arthur · Avalon' },
+      { text: '“Keep your eyes on the horizon — the best chapters of the voyage are still ahead.”', src: 'Homestead II · Approach' },
+      { text: '“Dreamers see the world as it could be — builders take the next small step to get there.”', src: 'Plus Ultra Foundry' },
+      { text: '“Gratitude turns an ordinary cabin into a first-class suite.”', src: 'Concourse Lounge · Avalon' },
+      { text: '“Another orbit complete — rest well, Voyager, and wake ready for a brighter tomorrow.”', src: 'Solaris Sanctuary' }
+    ];
+    let quoteOffset = 0;
+
+    function renderDailyQuote() {
+      const dayOfMonth = new Date().getDate() - 1;
+      const q = QUOTES[(dayOfMonth + quoteOffset) % QUOTES.length];
+      document.getElementById('quoteText').textContent = q.text;
+      document.getElementById('quoteSrc').textContent = `${q.src} · Tap to cycle`;
+    }
+    function cycleDailyQuote() { quoteOffset++; renderDailyQuote(); }
+
+        
     function renderAll() {
       document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
       document.getElementById('crBalance').textContent = data.cr;
@@ -862,6 +992,7 @@
       document.getElementById('btnSound').style.opacity = data.sound ? '1' : '0.45';
       renderRankDrawer();
       renderTimeSections();
+      renderDailyQuote();
 
       let curRank = RANKS[0], nextRank = RANKS[1];
       for (let i = 0; i < RANKS.length; i++) if (data.lifetime >= RANKS[i].min) { curRank = RANKS[i]; nextRank = RANKS[i + 1] || null; }
