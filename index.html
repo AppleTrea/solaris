@@ -643,8 +643,8 @@
               </div>
               <span class="tod-arrow">${open ? '▴' : '▾'}</span>
             </div>
-
             <div class="tod-body ${open ? 'open' : ''}">
+
               <div class="transit-box">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
                   <div><div class="row-title">Depart by ${fmt12(leaveM)}</div><div class="row-sub">Arrive The Coalition Studio ~${arriveWork} (${s.workMins} mins)</div></div>
@@ -686,9 +686,11 @@
               <div>
                 <div class="tod-title"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg> Hibernation Pod · Homestead Rest</div>
                 <div class="tod-meta">5:00 pm – 5:00 am · Target Bedtime ${fmt12(bedM)}</div>
+              </div>
               <span class="tod-arrow">${open ? '▴' : '▾'}</span>
             </div>
             <div class="tod-body ${open ? 'open' : ''}">
+
               ${showTransit ? `<div class="transit-box"><div class="row-title">Evening Transit · Royal Oak Station</div><div class="row-sub">Left Studio ~${fmt12(depM)} · Est. Royal Oak Arrival ~${royalOakEta} (${s.homeMins}m)</div><div class="chip-row" style="margin:8px 0 0;"><a class="btn-sm" href="${toHomeMaps}" target="_blank" rel="noopener">Google Maps Live Transit</a><button type="button" class="btn-gold" onclick="markImHome()">I'm Home</button></div></div>` : ''}
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                 <span class="tod-meta">Wind-Down Credits</span>
