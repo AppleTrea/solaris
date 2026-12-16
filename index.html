@@ -124,25 +124,61 @@
       white-space: nowrap;
     }
 
-    /* Rank Banner & Telemetry */
-    .rank-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    /* Schedule & Rank Banners */
+    .banner-card {
       background: var(--surface-white);
       border: 1px solid var(--border-gold);
       border-radius: 4px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .rank-label {
       font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 1.2px;
+      font-weight: 700;
+      letter-spacing: 1.3px;
       text-transform: uppercase;
       color: var(--navy-deep);
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-    .rank-strip span { display: flex; align-items: center; gap: 6px; color: var(--gold); }
+    .rank-label .gi { color: var(--gold); }
+    .sched-bar {
+      background: var(--navy-deep);
+      color: #f8f3e6;
+      border: 1px solid var(--gold-light);
+      border-radius: 4px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .sched-main { font-size: 12.5px; font-weight: 500; line-height: 1.35; }
+    .sched-sub { font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold-light); margin-top: 2px; }
+    .music-link {
+      background: rgba(248, 243, 230, 0.12);
+      border: 1px solid var(--gold-light);
+      color: #f8f3e6;
+      text-decoration: none;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border-radius: 3px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
 
-    /* Cards & Section Headers */
+    /* Cards & Headers */
     .card {
       background: var(--surface-white);
       border: 1px solid var(--border-soft);
@@ -169,8 +205,9 @@
       margin: 0;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
+    .sec-title .gi { color: var(--gold); }
     .btn-sm {
       background: var(--bg-limestone);
       border: 1px solid var(--border-gold);
@@ -186,23 +223,24 @@
     }
     .btn-sm:active { background: var(--surface-cream); }
 
-    /* Rows & Lists */
+        /* Rows, Badges & Delete Controls */
     .item-list { display: flex; flex-direction: column; gap: 9px; }
     .row-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 14px;
+      padding: 12px 13px;
       background: var(--bg-limestone);
       border: 1px solid var(--border-soft);
       border-radius: 4px;
     }
-    .row-card.done { background: var(--surface-cream); border-color: var(--border-gold); opacity: 0.75; }
+    .row-card.done { background: var(--surface-cream); border-color: var(--border-gold); opacity: 0.76; }
     .row-main { flex: 1; min-width: 0; cursor: pointer; }
-    .row-title { font-size: 14px; font-weight: 600; color: var(--navy-deep); }
+    .row-title { font-size: 14px; font-weight: 600; color: var(--navy-deep); line-height: 1.3; }
     .row-card.done .row-title { text-decoration: line-through; color: var(--navy-muted); }
-    .row-sub { font-size: 12px; color: var(--navy-muted); margin-top: 2px; }
+    .row-sub { font-size: 12px; color: var(--navy-muted); margin-top: 3px; line-height: 1.35; }
+    .row-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .badge-cr {
       font-size: 11px;
       font-weight: 600;
@@ -212,11 +250,23 @@
       padding: 4px 8px;
       border-radius: 999px;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
+    .del-btn {
+      background: none;
+      border: 1px solid transparent;
+      color: var(--navy-muted);
+      font-size: 14px;
+      line-height: 1;
+      padding: 4px 6px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .del-btn:hover { color: var(--crimson); border-color: rgba(185, 28, 28, 0.25); }
 
-    /* Filters, Progress & Modals */
-    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .pill-btn {
+    /* Filters, Progress & Chips */
+    .filter-row, .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .pill-btn, .cr-chip {
       background: var(--bg-limestone);
       border: 1px solid var(--border-soft);
       color: var(--navy-muted);
@@ -226,10 +276,11 @@
       border-radius: 999px;
       cursor: pointer;
     }
-    .pill-btn.active { background: var(--navy-deep); color: #f8f3e6; border-color: var(--gold-light); }
+    .pill-btn.active, .cr-chip.active { background: var(--navy-deep); color: #f8f3e6; border-color: var(--gold-light); }
     .prog-bar { height: 6px; background: var(--surface-cream); border-radius: 999px; overflow: hidden; margin-top: 8px; }
     .prog-fill { height: 100%; background: var(--gold); transition: width 0.25s; }
 
+    /* Modals & Bottom Nav */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(20, 27, 41, 0.55);
       display: none; align-items: center; justify-content: center; padding: 18px; z-index: 90;
@@ -241,20 +292,17 @@
       max-height: 88vh; overflow-y: auto;
     }
     .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
-    .field label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--navy-muted); }
+    .field label { font-size: 10.5px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--navy-muted); }
     .field input, .field select {
       padding: 10px; border: 1px solid var(--border-gold); border-radius: 3px;
       font-family: var(--font-sans); font-size: 14px; background: var(--bg-limestone);
     }
-    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .btn-primary {
       background: var(--navy-deep); color: #f8f3e6; border: 1px solid var(--gold-light);
       padding: 9px 14px; font-size: 11px; font-weight: 600; letter-spacing: 1px;
       text-transform: uppercase; border-radius: 3px; cursor: pointer;
     }
-
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: rgba(250, 248, 245, 0.96); backdrop-filter: blur(10px);
@@ -274,7 +322,7 @@
   </style>
 </head>
 
-  <body>
+ <body>
   <div class="container">
     <!-- Fairmont Grand Concourse Header -->
     <header class="topbar">
@@ -289,24 +337,42 @@
         <button class="icon-btn" id="btnSound" title="Toggle Chime" aria-label="Toggle Chime">
           <span class="gi" style="--icon: url('https://iconify.design')"></span>
         </button>
-        <button class="icon-btn" onclick="openModal('modalSchedule')" title="Monorail &amp; Sleep Schedule" aria-label="Schedule">
+        <button class="icon-btn" onclick="openScheduleModal()" title="Monorail &amp; Sleep Schedule" aria-label="Schedule">
           <span class="gi" style="--icon: url('https://iconify.design')"></span>
         </button>
         <div class="cr-pill"><span id="crBalance">0</span> CR</div>
       </div>
     </header>
 
-    <!-- Voyager Rank Strip -->
-    <div class="rank-strip">
-      <span><i class="gi" style="--icon: url('https://iconify.design')"></i> Observation Lounge</span>
-      <div id="rankLabel">LVL 1 · PIN FINDER</div>
+    <!-- Voyager Rank Banner -->
+    <div class="banner-card">
+      <div class="rank-label">
+        <span class="gi" style="--icon: url('https://iconify.design')"></span>
+        <span>Observation Lounge</span>
+      </div>
+      <div class="rank-label" id="rankLabel" style="color:var(--gold);">LVL 1 · PIN FINDER</div>
+    </div>
+
+    <!-- Live Monorail & Sleep Schedule Bar -->
+    <div class="sched-bar">
+      <div>
+        <div class="sched-main" id="schedStatus">Next Departure: 09:00 · Leave by 08:35 for Royal Oak</div>
+        <div class="sched-sub" id="schedTimes">Wake 08:00 · Out 09:00 · Rest 00:00</div>
+      </div>
+      <a class="music-link" id="musicLaunch" href="https://apple.com" target="_blank" rel="noopener">
+        <span class="gi" style="--icon: url('https://iconify.design')"></span>
+        <span>Music</span>
+      </a>
     </div>
 
     <!-- TAB 1: SANCTUARY -->
     <main id="view-sanctuary" class="view active">
       <section class="card">
         <div class="sec-head">
-          <h2 class="sec-title">Calibration Rituals</h2>
+          <h2 class="sec-title">
+            <span class="gi" style="--icon: url('https://iconify.design')"></span>
+            Calibration Rituals
+          </h2>
           <div>
             <button class="btn-sm" onclick="resetDailyRituals()">New Day</button>
             <button class="btn-sm" onclick="openModal('modalRitual')">+ Ritual</button>
@@ -317,7 +383,10 @@
 
       <section class="card">
         <div class="sec-head">
-          <h2 class="sec-title">Spire Objectives</h2>
+          <h2 class="sec-title">
+            <span class="gi" style="--icon: url('https://iconify.design')"></span>
+            Spire Objectives
+          </h2>
           <button class="btn-sm" onclick="openModal('modalObjective')">+ New Objective</button>
         </div>
         <div class="item-list" id="objectiveList"></div>
@@ -325,7 +394,10 @@
 
       <section class="card">
         <div class="sec-head">
-          <h2 class="sec-title">Solaris Telemetry</h2>
+          <h2 class="sec-title">
+            <span class="gi" style="--icon: url('https://iconify.design')"></span>
+            Solaris Telemetry
+          </h2>
           <span class="badge-cr"><span id="lifetimeCr">0</span> CR</span>
         </div>
         <div class="row-sub" id="nextRankText">LIFETIME CREDITS · NEXT RANK AT 150 CR</div>
@@ -333,12 +405,15 @@
       </section>
     </main>
 
-    <!-- TAB 2: ARCHIVES (GREAT HALL OF INSPIRATION) -->
+     <!-- TAB 2: ARCHIVES -->
     <main id="view-archives" class="view">
       <section class="card">
         <div class="sec-head">
-          <h2 class="sec-title">Great Hall of Inspiration</h2>
-          <button class="btn-sm" onclick="openModal('modalBook')">+ Log Book</button>
+          <h2 class="sec-title">
+            <span class="gi" style="--icon: url('https://iconify.design')"></span>
+            Reading Archives
+          </h2>
+          <button class="btn-sm" onclick="openModal('modalBook')">+ Add Volume</button>
         </div>
         <div class="filter-row" id="bookFilters">
           <button class="pill-btn active" data-filter="all">All (0)</button>
@@ -350,38 +425,44 @@
       </section>
     </main>
 
-    <!-- TAB 3: FLIGHT (SKYWAY & MOVEMENT LOG) -->
+    <!-- TAB 3: FLIGHT -->
     <main id="view-flight" class="view">
       <section class="card">
         <div class="sec-head">
-          <h2 class="sec-title">Skyway &amp; Movement Log</h2>
+          <h2 class="sec-title">
+            <span class="gi" style="--icon: url('https://iconify.design')"></span>
+            Skyway Movement
+          </h2>
           <div>
-            <button class="btn-sm" onclick="openModal('modalGoal')">Goal</button>
-            <button class="btn-sm" onclick="openModal('modalMove')">+ Log Activity</button>
+            <button class="btn-sm" onclick="openGoalModal()">Target</button>
+            <button class="btn-sm" onclick="openModal('modalMove')">+ Record Ride</button>
           </div>
         </div>
         <div class="row-title" id="moveSummary">0 / 3 Sessions</div>
-        <div class="row-sub">WEEKLY MOVEMENT GOAL · NO PENALTY FOR REST DAYS</div>
+        <div class="row-sub">WEEKLY CADENCE · REST DAYS ENCOURAGED</div>
         <div class="prog-bar" style="margin-bottom:14px;"><div class="prog-fill" id="moveBar" style="width:0%"></div></div>
         <div class="item-list" id="moveList"></div>
       </section>
     </main>
 
-    <!-- TAB 4: LOUNGE (GRAND CONCOURSE LOUNGE) -->
+    <!-- TAB 4: LOUNGE -->
     <main id="view-lounge" class="view">
       <section class="card">
         <div class="sec-head">
-          <h2 class="sec-title">Grand Concourse Lounge</h2>
-          <button class="btn-sm" onclick="openModal('modalReward')">+ Add Reward</button>
+          <h2 class="sec-title">
+            <span class="gi" style="--icon: url('https://iconify.design')"></span>
+            Concourse Lounge
+          </h2>
+          <button class="btn-sm" onclick="openModal('modalReward')">+ New Treat</button>
         </div>
-        <p class="row-sub" style="margin-top:0;">Spend credits on guilt-free rest without lowering your rank.</p>
-        <div class="row-sub" style="margin-bottom:12px;">Available Balance: <strong id="loungeCr">0 CR</strong></div>
+        <p class="row-sub" style="margin-top:0;">Redeem earned credits for restorative treats without affecting your standing.</p>
+        <div class="row-sub" style="margin-bottom:12px;">Current Balance: <strong id="loungeCr">0 CR</strong></div>
         <div class="item-list" id="rewardList"></div>
       </section>
 
       <section class="card">
         <div class="sec-head">
-          <h2 class="sec-title">Redemption History</h2>
+          <h2 class="sec-title">Past Redemptions</h2>
           <button class="btn-sm" onclick="clearHistory()">Clear</button>
         </div>
         <div class="item-list" id="historyList"></div>
@@ -389,13 +470,13 @@
 
       <section class="card">
         <div class="sec-head">
-          <h2 class="sec-title">Backup, Audio &amp; Goodreads</h2>
+          <h2 class="sec-title">Archive &amp; Chime Tools</h2>
         </div>
         <div class="chip-row">
-          <button class="btn-sm" onclick="exportBackup()">Export Backup (.JSON)</button>
-          <button class="btn-sm" onclick="document.getElementById('restoreInput').click()">Restore Backup</button>
-          <button class="btn-sm" onclick="document.getElementById('csvInput').click()">Import Goodreads CSV</button>
-          <button class="btn-sm" onclick="downloadChimeWav()">Download Avalon Chime (.WAV)</button>
+          <button class="btn-sm" onclick="exportBackup()">Save JSON</button>
+          <button class="btn-sm" onclick="document.getElementById('restoreInput').click()">Load JSON</button>
+          <button class="btn-sm" onclick="document.getElementById('csvInput').click()">Import CSV</button>
+          <button class="btn-sm" onclick="downloadChimeWav()">Export Chime WAV</button>
         </div>
         <input type="file" id="restoreInput" accept=".json" hidden />
         <input type="file" id="csvInput" accept=".csv" hidden />
@@ -423,7 +504,7 @@
     </button>
   </nav>
 
-      <!-- MODALS -->
+     <!-- MODALS -->
   <div class="modal-backdrop" id="modalSchedule">
     <div class="modal-box">
       <h3 class="sec-title" style="margin-bottom:12px;">Daily Transit &amp; Rest</h3>
@@ -444,7 +525,17 @@
       <h3 class="sec-title" style="margin-bottom:12px;">Add Daily Habit</h3>
       <div class="field"><label>Title</label><input type="text" id="ritName" /></div>
       <div class="field"><label>Note</label><input type="text" id="ritNote" /></div>
-      <div class="field"><label>Points</label><input type="number" id="ritCr" value="15" step="5" /></div>
+      <div class="field">
+        <label>Points</label>
+        <div class="chip-row" data-target="ritCr">
+          <button type="button" class="cr-chip" data-val="10">+10 CR</button>
+          <button type="button" class="cr-chip active" data-val="15">+15 CR</button>
+          <button type="button" class="cr-chip" data-val="20">+20 CR</button>
+          <button type="button" class="cr-chip" data-val="25">+25 CR</button>
+          <button type="button" class="cr-chip" data-val="50">+50 CR</button>
+        </div>
+        <input type="number" id="ritCr" value="15" step="5" />
+      </div>
       <div class="modal-actions">
         <button class="btn-sm" onclick="closeModals()">Cancel</button>
         <button class="btn-primary" onclick="addRitual()">Add</button>
@@ -457,7 +548,16 @@
       <h3 class="sec-title" style="margin-bottom:12px;">Add Milestone Goal</h3>
       <div class="field"><label>Goal</label><input type="text" id="objTask" /></div>
       <div class="field"><label>Due Date</label><input type="date" id="objDate" /></div>
-      <div class="field"><label>Points</label><input type="number" id="objCr" value="30" step="5" /></div>
+      <div class="field">
+        <label>Points</label>
+        <div class="chip-row" data-target="objCr">
+          <button type="button" class="cr-chip" data-val="15">+15 CR</button>
+          <button type="button" class="cr-chip active" data-val="30">+30 CR</button>
+          <button type="button" class="cr-chip" data-val="50">+50 CR</button>
+          <button type="button" class="cr-chip" data-val="100">+100 CR</button>
+        </div>
+        <input type="number" id="objCr" value="30" step="5" />
+      </div>
       <div class="modal-actions">
         <button class="btn-sm" onclick="closeModals()">Cancel</button>
         <button class="btn-primary" onclick="addObjective()">Save</button>
@@ -487,9 +587,9 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="modalBookUpd">
+     <div class="modal-backdrop" id="modalBookUpd">
     <div class="modal-box">
-      <h3 class="sec-title" style="margin-bottom:12px;">Log Reading (+15 CR)</h3>
+      <h3 class="sec-title" style="margin-bottom:12px;">Update Progress (+15 CR)</h3>
       <input type="hidden" id="updBookId" />
       <div class="field"><label>Page Reached</label><input type="number" id="updCur" /></div>
       <div class="field"><label>Notes</label><input type="text" id="updNotes" /></div>
@@ -500,42 +600,50 @@
     </div>
   </div>
 
-      <div class="modal-backdrop" id="modalGoal">
+  <div class="modal-backdrop" id="modalGoal">
     <div class="modal-box">
-      <h3 class="sec-title" style="margin-bottom:12px;">Weekly Movement Goal</h3>
-      <div class="field"><label>Target Sessions Per Week</label><input type="number" id="goalInput" value="3" min="1" max="14" /></div>
+      <h3 class="sec-title" style="margin-bottom:12px;">Weekly Cadence</h3>
+      <div class="field"><label>Sessions Each Week</label><input type="number" id="goalInput" value="3" min="1" max="14" /></div>
       <div class="modal-actions">
         <button class="btn-sm" onclick="closeModals()">Cancel</button>
-        <button class="btn-primary" onclick="saveGoal()">Save Goal</button>
+        <button class="btn-primary" onclick="saveGoal()">Save</button>
       </div>
     </div>
   </div>
 
   <div class="modal-backdrop" id="modalMove">
     <div class="modal-box">
-      <h3 class="sec-title" style="margin-bottom:12px;">Log Movement / Ride</h3>
-      <div class="field"><label>Activity</label>
+      <h3 class="sec-title" style="margin-bottom:12px;">Record Movement</h3>
+      <div class="field"><label>Session Type</label>
         <select id="mvType">
-          <option value="Bike Ride">Bike Ride</option>
-          <option value="Outdoor Walk">Outdoor Walk</option>
-          <option value="Strength / Workout">Strength / Workout</option>
-          <option value="Stretching / Yoga">Stretching / Yoga</option>
+          <option value="Cycling">Cycling</option>
+          <option value="Brisk Walk">Brisk Walk</option>
+          <option value="Strength Session">Strength Session</option>
+          <option value="Mobility &amp; Stretch">Mobility &amp; Stretch</option>
         </select>
       </div>
-      <div class="field"><label>Duration / Notes</label><input type="text" id="mvNote" placeholder="e.g., 30 min Skyway loop" /></div>
-      <div class="field"><label>Credits</label><input type="number" id="mvCr" value="35" step="5" /></div>
+      <div class="field"><label>Duration or Notes</label><input type="text" id="mvNote" placeholder="30 min Skyway route" /></div>
+      <div class="field">
+        <label>Points</label>
+        <div class="chip-row" data-target="mvCr">
+          <button type="button" class="cr-chip" data-val="20">+20 CR</button>
+          <button type="button" class="cr-chip active" data-val="35">+35 CR</button>
+          <button type="button" class="cr-chip" data-val="50">+50 CR</button>
+        </div>
+        <input type="number" id="mvCr" value="35" step="5" />
+      </div>
       <div class="modal-actions">
         <button class="btn-sm" onclick="closeModals()">Cancel</button>
-        <button class="btn-primary" onclick="addMove()">Log</button>
+        <button class="btn-primary" onclick="addMove()">Save</button>
       </div>
     </div>
   </div>
 
   <div class="modal-backdrop" id="modalReward">
     <div class="modal-box">
-      <h3 class="sec-title" style="margin-bottom:12px;">Add Concourse Reward</h3>
-      <div class="field"><label>Reward Title</label><input type="text" id="rwTitle" /></div>
-      <div class="field"><label>Cost (CR)</label><input type="number" id="rwCost" value="100" step="10" /></div>
+      <h3 class="sec-title" style="margin-bottom:12px;">New Lounge Treat</h3>
+      <div class="field"><label>Treat Name</label><input type="text" id="rwTitle" /></div>
+      <div class="field"><label>Credit Cost</label><input type="number" id="rwCost" value="100" step="10" /></div>
       <div class="modal-actions">
         <button class="btn-sm" onclick="closeModals()">Cancel</button>
         <button class="btn-primary" onclick="addReward()">Save</button>
@@ -548,20 +656,28 @@
     const RANKS = [
       { min: 0, title: 'LVL 1 · PIN FINDER' },
       { min: 150, title: 'LVL 2 · SKYWAY SCOUT' },
-      { min: 400, title: 'LVL 3 · OBSERVATION FELLOW' },
-      { min: 800, title: 'LVL 4 · SPIRE ARCHITECT' },
+      { min: 400, title: 'LVL 3 · GALLERY FELLOW' },
+      { min: 800, title: 'LVL 4 · SPIRE KEEPER' },
       { min: 1500, title: 'LVL 5 · GRAND VOYAGER' }
     ];
 
     let data = JSON.parse(localStorage.getItem(KEY)) || {
       cr: 0, lifetime: 0, sound: true, bookFilter: 'all', moveGoal: 3,
-      schedule: { wake: '08:00', leave: '09:00', commute: 25, bed: '00:00', music: '' },
-      rituals: [], objectives: [], books: [], moves: [],
-      rewards: [{ id: 1, title: 'Guilt-Free Leisure Hour', cost: 100 }],
+      schedule: { wake: '08:00', leave: '09:00', commute: 25, bed: '00:00', music: 'https://apple.com' },
+      rituals: [
+        { id: 1, name: 'Morning Hydration & Quiet Air', note: 'Start calm before screens', cr: 15, done: false },
+        { id: 2, name: 'Nourishing Breakfast', note: 'Steady fuel for the day', cr: 20, done: false },
+        { id: 3, name: 'Evening Wind-Down & Reading', note: 'Prepare for restful sleep', cr: 20, done: false }
+      ],
+      objectives: [], books: [], moves: [],
+      rewards: [
+        { id: 1, title: 'Artisanal Pastry or Espresso', cost: 60 },
+        { id: 2, title: 'Uninterrupted Leisure Hour', cost: 100 }
+      ],
       history: []
     };
 
-    const save = () => { localStorage.setItem(KEY, JSON.stringify(data)); renderAll(); };
+        const save = () => { localStorage.setItem(KEY, JSON.stringify(data)); renderAll(); };
     const openModal = id => document.getElementById(id).classList.add('open');
     const closeModals = () => document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
 
@@ -570,8 +686,7 @@
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
           gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.08);
@@ -583,20 +698,46 @@
       } catch (e) {}
     }
 
-    function earn(pts) {
-      data.cr += pts;
-      data.lifetime += pts;
-      playChime();
+    const earn = pts => { data.cr += pts; data.lifetime += pts; playChime(); };
+    const minsOf = hhmm => { const [h, m] = (hhmm || '00:00').split(':').map(Number); return h * 60 + m; };
+    const fmtMins = total => {
+      const m = ((total % 1440) + 1440) % 1440;
+      return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    };
+
+    function updateScheduleBanner() {
+      const s = data.schedule, now = new Date();
+      const cur = now.getHours() * 60 + now.getMinutes();
+      const wake = minsOf(s.wake), leave = minsOf(s.leave), bed = minsOf(s.bed) || 1440;
+      const arrive = fmtMins(leave + (+s.commute || 25));
+      let status = `Out at ${s.leave} · Arrive Royal Oak ~${arrive}`;
+      if (cur < wake) status = `Rest Window · Wake at ${s.wake} (${wake - cur}m left)`;
+      else if (cur < leave) status = `Depart in ${leave - cur}m (${s.leave}) · Arrive ~${arrive}`;
+      else if (cur < bed - 45) status = `Active Day · Wind-down begins at ${fmtMins(bed - 45)}`;
+      else status = `Evening Sanctuary · Target Bedtime ${s.bed}`;
+      document.getElementById('schedStatus').textContent = status;
+      document.getElementById('schedTimes').textContent = `Wake ${s.wake} · Out ${s.leave} · Commute ${s.commute}m · Bed ${s.bed}`;
+      const link = document.getElementById('musicLaunch');
+      link.href = s.music || 'https://apple.com';
     }
 
-     // Schedule, Rituals & Objectives
+    function openScheduleModal() {
+      const s = data.schedule;
+      document.getElementById('schWake').value = s.wake;
+      document.getElementById('schLeave').value = s.leave;
+      document.getElementById('schCommute').value = s.commute;
+      document.getElementById('schBed').value = s.bed;
+      document.getElementById('schMusic').value = s.music || '';
+      openModal('modalSchedule');
+    }
+
     function saveSchedule() {
       data.schedule = {
         wake: document.getElementById('schWake').value,
         leave: document.getElementById('schLeave').value,
         commute: +document.getElementById('schCommute').value || 25,
         bed: document.getElementById('schBed').value,
-        music: document.getElementById('schMusic').value
+        music: document.getElementById('schMusic').value.trim()
       };
       closeModals(); save();
     }
@@ -604,50 +745,30 @@
     function addRitual() {
       const name = document.getElementById('ritName').value.trim();
       if (!name) return;
-      data.rituals.push({
-        id: Date.now(), name,
-        note: document.getElementById('ritNote').value.trim(),
-        cr: +document.getElementById('ritCr').value || 15, done: false
-      });
-      document.getElementById('ritName').value = '';
-      document.getElementById('ritNote').value = '';
+      data.rituals.push({ id: Date.now(), name, note: document.getElementById('ritNote').value.trim(), cr: +document.getElementById('ritCr').value || 15, done: false });
+      document.getElementById('ritName').value = ''; document.getElementById('ritNote').value = '';
       closeModals(); save();
     }
-
     function toggleRitual(id) {
-      const r = data.rituals.find(x => x.id === id);
-      if (!r) return;
-      r.done = !r.done;
-      if (r.done) earn(r.cr); else data.cr = Math.max(0, data.cr - r.cr);
-      save();
+      const r = data.rituals.find(x => x.id === id); if (!r) return;
+      r.done = !r.done; if (r.done) earn(r.cr); else data.cr = Math.max(0, data.cr - r.cr); save();
     }
-
-    function resetDailyRituals() {
-      data.rituals.forEach(r => r.done = false);
-      save();
-    }
+    const delRitual = id => { data.rituals = data.rituals.filter(x => x.id !== id); save(); };
+    const resetDailyRituals = () => { data.rituals.forEach(r => r.done = false); save(); };
 
     function addObjective() {
       const task = document.getElementById('objTask').value.trim();
       if (!task) return;
-      data.objectives.push({
-        id: Date.now(), task,
-        date: document.getElementById('objDate').value,
-        cr: +document.getElementById('objCr').value || 30, done: false
-      });
-      document.getElementById('objTask').value = '';
-      closeModals(); save();
+      data.objectives.push({ id: Date.now(), task, date: document.getElementById('objDate').value, cr: +document.getElementById('objCr').value || 30, done: false });
+      document.getElementById('objTask').value = ''; closeModals(); save();
     }
-
     function toggleObjective(id) {
-      const o = data.objectives.find(x => x.id === id);
-      if (!o) return;
-      o.done = !o.done;
-      if (o.done) earn(o.cr); else data.cr = Math.max(0, data.cr - o.cr);
-      save();
+      const o = data.objectives.find(x => x.id === id); if (!o) return;
+      o.done = !o.done; if (o.done) earn(o.cr); else data.cr = Math.max(0, data.cr - o.cr); save();
     }
+    const delObjective = id => { data.objectives = data.objectives.filter(x => x.id !== id); save(); };
 
-    // Books & Goodreads CSV
+    // Books & Header-Aware Goodreads CSV
     function addBook() {
       const title = document.getElementById('bkTitle').value.trim();
       if (!title) return;
@@ -659,58 +780,46 @@
         tot: +document.getElementById('bkTot').value || 300,
         notes: document.getElementById('bkNotes').value.trim()
       });
-      document.getElementById('bkTitle').value = '';
+      document.getElementById('bkTitle').value = ''; document.getElementById('bkAuthor').value = ''; document.getElementById('bkNotes').value = '';
       closeModals(); save();
     }
-
     function openBookUpd(id) {
-      const b = data.books.find(x => x.id === id);
-      if (!b) return;
+      const b = data.books.find(x => x.id === id); if (!b) return;
       document.getElementById('updBookId').value = id;
       document.getElementById('updCur').value = b.cur;
       document.getElementById('updNotes').value = b.notes || '';
       openModal('modalBookUpd');
     }
-
     function saveBookProgress() {
-      const id = +document.getElementById('updBookId').value;
-      const b = data.books.find(x => x.id === id);
-      if (!b) return;
+      const b = data.books.find(x => x.id === +document.getElementById('updBookId').value); if (!b) return;
       b.cur = +document.getElementById('updCur').value || b.cur;
       b.notes = document.getElementById('updNotes').value.trim();
       if (b.cur >= b.tot) { b.cur = b.tot; b.status = 'Finished'; }
       else if (b.cur > 0 && b.status === 'Unread') { b.status = 'Reading'; }
-      earn(15);
-      closeModals(); save();
+      earn(15); closeModals(); save();
     }
+    const delBook = id => { data.books = data.books.filter(x => x.id !== id); save(); };
 
-    // Movement
-    function saveGoal() {
-      data.moveGoal = Math.max(1, +document.getElementById('goalInput').value || 3);
-      closeModals(); save();
-    }
-
+    // Movement (Current Week Filtered)
+    function openGoalModal() { document.getElementById('goalInput').value = data.moveGoal; openModal('modalGoal'); }
+    function saveGoal() { data.moveGoal = Math.max(1, +document.getElementById('goalInput').value || 3); closeModals(); save(); }
     function addMove() {
-      const type = document.getElementById('mvType').value;
-      const cr = +document.getElementById('mvCr').value || 35;
-      data.moves.unshift({
-        id: Date.now(), type,
-        note: document.getElementById('mvNote').value.trim(),
-        cr, date: new Date().toLocaleDateString()
-      });
-      document.getElementById('mvNote').value = '';
-      earn(cr); closeModals(); save();
+      const type = document.getElementById('mvType').value, cr = +document.getElementById('mvCr').value || 35;
+      data.moves.unshift({ id: Date.now(), ts: Date.now(), type, note: document.getElementById('mvNote').value.trim(), cr, date: new Date().toLocaleDateString() });
+      document.getElementById('mvNote').value = ''; earn(cr); closeModals(); save();
+    }
+    const delMove = id => { data.moves = data.moves.filter(x => x.id !== id); save(); };
+    function weekMovesCount() {
+      const now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay()).getTime();
+      return data.moves.filter(m => (m.ts || 0) >= start).length;
     }
 
-      // Lounge Rewards, Backup, CSV & WAV Chime
+    // Lounge Rewards, History, Backup & WAV
     function addReward() {
-      const title = document.getElementById('rwTitle').value.trim();
-      if (!title) return;
+      const title = document.getElementById('rwTitle').value.trim(); if (!title) return;
       data.rewards.push({ id: Date.now(), title, cost: +document.getElementById('rwCost').value || 100 });
-      document.getElementById('rwTitle').value = '';
-      closeModals(); save();
+      document.getElementById('rwTitle').value = ''; closeModals(); save();
     }
-
     function redeemReward(id) {
       const rw = data.rewards.find(x => x.id === id);
       if (!rw || data.cr < rw.cost) return alert('Not enough Concourse Credits.');
@@ -718,15 +827,67 @@
       data.history.unshift({ title: rw.title, cost: rw.cost, date: new Date().toLocaleDateString() });
       playChime(); save();
     }
-
-    function clearHistory() { data.history = []; save(); }
+    const delReward = id => { data.rewards = data.rewards.filter(x => x.id !== id); save(); };
+    const clearHistory = () => { data.history = []; save(); };
 
     function exportBackup() {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-      a.download = `solaris-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
+      a.download = `solaris-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     }
+    function downloadChimeWav() {
+      const sr = 44100, len = sr * 1.2, buf = new ArrayBuffer(44 + len * 2), v = new DataView(buf);
+      const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      w(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * 2, true);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr, env = Math.exp(-t * 3.5);
+        const s = (Math.sin(2 * Math.PI * 523.25 * t) + Math.sin(2 * Math.PI * 659.25 * t) + Math.sin(2 * Math.PI * 783.99 * t)) * 0.2 * env;
+        v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 32767, true);
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })); a.download = 'avalon-chime.wav'; a.click();
+    }
+
+        // CSV Import, JSON Restore & Main Render
+    function parseCsvRow(line) {
+      const out = []; let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (c === '"') { if (inQ && line[i + 1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
+        else if (c === ',' && !inQ) { out.push(cur.trim()); cur = ''; }
+        else cur += c;
+      }
+      out.push(cur.trim()); return out;
+    }
+
+    document.getElementById('csvInput').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const lines = r.result.split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) return;
+        const hdr = parseCsvRow(lines[0]).map(h => h.toLowerCase());
+        const idx = name => hdr.indexOf(name);
+        lines.slice(1).forEach(line => {
+          const cols = parseCsvRow(line);
+          const title = cols[idx('title')] || cols[1] || '';
+          if (!title) return;
+          const shelf = (cols[idx('exclusive shelf')] || cols[18] || 'to-read').toLowerCase();
+          const status = shelf === 'currently-reading' ? 'Reading' : shelf === 'read' ? 'Finished' : 'Unread';
+          const tot = +cols[idx('number of pages')] || 300;
+          data.books.push({
+            id: Date.now() + Math.random(), title,
+            author: cols[idx('author')] || cols[2] || 'Unknown',
+            status, cur: status === 'Finished' ? tot : 0, tot,
+            notes: cols[idx('my review')] || ''
+          });
+        });
+        save();
+      };
+      r.readAsText(f);
+    });
 
     document.getElementById('restoreInput').addEventListener('change', e => {
       const f = e.target.files[0]; if (!f) return;
@@ -735,93 +896,49 @@
       r.readAsText(f);
     });
 
-    document.getElementById('csvInput').addEventListener('change', e => {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        const lines = r.result.split(/\r?\n/).slice(1);
-        lines.forEach(line => {
-          const cols = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
-          if (!cols || cols.length < 3) return;
-          const clean = s => s.replace(/^"|"$/g, '').trim();
-          const title = clean(cols[1] || '');
-          const author = clean(cols[2] || '');
-          const shelf = clean(cols[18] || 'Unread');
-          if (!title) return;
-          const status = shelf.includes('currently-reading') ? 'Reading' : shelf.includes('read') && !shelf.includes('to-read') ? 'Finished' : 'Unread';
-          data.books.push({ id: Date.now() + Math.random(), title, author, status, cur: 0, tot: +clean(cols[11] || 300) || 300, notes: '' });
-        });
-        save();
-      };
-      r.readAsText(f);
-    });
-
-    function downloadChimeWav() {
-      const sr = 44100, len = sr * 1.2, buf = new ArrayBuffer(44 + len * 2), v = new DataView(buf);
-      const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
-      w(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); w(8, 'WAVEfmt ');
-      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-      v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true);
-      v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * 2, true);
-      for (let i = 0; i < len; i++) {
-        const t = i / sr, env = Math.exp(-t * 3.5);
-        const s = (Math.sin(2 * Math.PI * 523.25 * t) + Math.sin(2 * Math.PI * 659.25 * t) + Math.sin(2 * Math.PI * 783.99 * t)) * 0.2 * env;
-        v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 32767, true);
-      }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
-      a.download = 'avalon-chime.wav'; a.click();
-    }
-
     function renderAll() {
       document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
       document.getElementById('crBalance').textContent = data.cr;
       document.getElementById('loungeCr').textContent = `${data.cr} CR`;
       document.getElementById('lifetimeCr').textContent = data.lifetime;
+      document.getElementById('btnSound').style.opacity = data.sound ? '1' : '0.45';
+      updateScheduleBanner();
 
       let curRank = RANKS[0], nextRank = RANKS[1];
-      for (let i = 0; i < RANKS.length; i++) {
-        if (data.lifetime >= RANKS[i].min) { curRank = RANKS[i]; nextRank = RANKS[i + 1] || null; }
-      }
+      for (let i = 0; i < RANKS.length; i++) if (data.lifetime >= RANKS[i].min) { curRank = RANKS[i]; nextRank = RANKS[i + 1] || null; }
       document.getElementById('rankLabel').textContent = curRank.title;
       document.getElementById('nextRankText').textContent = nextRank ? `LIFETIME CREDITS · NEXT RANK AT ${nextRank.min} CR` : 'MAX VOYAGER RANK ACHIEVED';
       document.getElementById('rankBar').style.width = nextRank ? `${Math.min(100, ((data.lifetime - curRank.min) / (nextRank.min - curRank.min)) * 100)}%` : '100%';
 
-      document.getElementById('ritualList').innerHTML = data.rituals.map(r => `<div class="row-card ${r.done ? 'done' : ''}"><div class="row-main" onclick="toggleRitual(${r.id})"><div class="row-title">${r.name}</div><div class="row-sub">${r.note || ''}</div></div><span class="badge-cr">+${r.cr} CR</span></div>`).join('');
-      document.getElementById('objectiveList').innerHTML = data.objectives.map(o => `<div class="row-card ${o.done ? 'done' : ''}"><div class="row-main" onclick="toggleObjective(${o.id})"><div class="row-title">${o.task}</div><div class="row-sub">${o.date || ''}</div></div><span class="badge-cr">+${o.cr} CR</span></div>`).join('');
+      document.getElementById('ritualList').innerHTML = data.rituals.map(r => `<div class="row-card ${r.done ? 'done' : ''}"><div class="row-main" onclick="toggleRitual(${r.id})"><div class="row-title">${r.name}</div>${r.note ? `<div class="row-sub">${r.note}</div>` : ''}</div><div class="row-actions"><span class="badge-cr">+${r.cr} CR</span><button class="del-btn" onclick="delRitual(${r.id})">×</button></div></div>`).join('');
+      document.getElementById('objectiveList').innerHTML = data.objectives.map(o => `<div class="row-card ${o.done ? 'done' : ''}"><div class="row-main" onclick="toggleObjective(${o.id})"><div class="row-title">${o.task}</div>${o.date ? `<div class="row-sub">Due ${o.date}</div>` : ''}</div><div class="row-actions"><span class="badge-cr">+${o.cr} CR</span><button class="del-btn" onclick="delObjective(${o.id})">×</button></div></div>`).join('');
 
       const counts = { all: data.books.length, Reading: 0, Unread: 0, Finished: 0 };
       data.books.forEach(b => counts[b.status] = (counts[b.status] || 0) + 1);
-      document.querySelectorAll('#bookFilters .pill-btn').forEach(btn => {
-        const f = btn.dataset.filter;
-        btn.textContent = `${f === 'all' ? 'All' : f} (${counts[f] || 0})`;
-        btn.classList.toggle('active', data.bookFilter === f);
-      });
-      const shownBooks = data.books.filter(b => data.bookFilter === 'all' || b.status === data.bookFilter);
-      document.getElementById('bookList').innerHTML = shownBooks.map(b => `<div class="row-card"><div class="row-main" onclick="openBookUpd(${b.id})"><div class="row-title">${b.title}</div><div class="row-sub">${b.author} · ${b.status} (${b.cur}/${b.tot}p)</div></div><span class="badge-cr">${Math.round((b.cur / Math.max(1, b.tot)) * 100)}%</span></div>`).join('');
+      document.querySelectorAll('#bookFilters .pill-btn').forEach(btn => { const f = btn.dataset.filter; btn.textContent = `${f === 'all' ? 'All' : f} (${counts[f] || 0})`; btn.classList.toggle('active', data.bookFilter === f); });
+      document.getElementById('bookList').innerHTML = data.books.filter(b => data.bookFilter === 'all' || b.status === data.bookFilter).map(b => {
+        const pct = Math.min(100, Math.round((b.cur / Math.max(1, b.tot)) * 100));
+        return `<div class="row-card"><div class="row-main" onclick="openBookUpd(${b.id})"><div class="row-title">${b.title}</div><div class="row-sub">${b.author} · ${b.status} (${b.cur}/${b.tot}p)${b.notes ? ' · ' + b.notes : ''}</div><div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div></div><div class="row-actions"><span class="badge-cr">${pct}%</span><button class="del-btn" onclick="delBook(${b.id})">×</button></div></div>`;
+      }).join('');
 
-      document.getElementById('moveSummary').textContent = `${data.moves.length} / ${data.moveGoal} Sessions`;
-      document.getElementById('moveBar').style.width = `${Math.min(100, (data.moves.length / data.moveGoal) * 100)}%`;
-      document.getElementById('moveList').innerHTML = data.moves.map(m => `<div class="row-card"><div class="row-main"><div class="row-title">${m.type}</div><div class="row-sub">${m.date} ${m.note ? '· ' + m.note : ''}</div></div><span class="badge-cr">+${m.cr} CR</span></div>`).join('');
+      const wk = weekMovesCount();
+      document.getElementById('moveSummary').textContent = `${wk} / ${data.moveGoal} Sessions`;
+      document.getElementById('moveBar').style.width = `${Math.min(100, (wk / data.moveGoal) * 100)}%`;
+      document.getElementById('moveList').innerHTML = data.moves.map(m => `<div class="row-card"><div class="row-main"><div class="row-title">${m.type}</div><div class="row-sub">${m.date}${m.note ? ' · ' + m.note : ''}</div></div><div class="row-actions"><span class="badge-cr">+${m.cr} CR</span><button class="del-btn" onclick="delMove(${m.id})">×</button></div></div>`).join('');
 
-      document.getElementById('rewardList').innerHTML = data.rewards.map(rw => `<div class="row-card"><div class="row-main" onclick="redeemReward(${rw.id})"><div class="row-title">${rw.title}</div></div><span class="badge-cr">${rw.cost} CR</span></div>`).join('');
+      document.getElementById('rewardList').innerHTML = data.rewards.map(rw => `<div class="row-card"><div class="row-main" onclick="redeemReward(${rw.id})"><div class="row-title">${rw.title}</div></div><div class="row-actions"><span class="badge-cr">${rw.cost} CR</span><button class="del-btn" onclick="delReward(${rw.id})">×</button></div></div>`).join('');
       document.getElementById('historyList').innerHTML = data.history.map(h => `<div class="row-card"><div class="row-main"><div class="row-title">${h.title}</div><div class="row-sub">${h.date}</div></div><span class="badge-cr">-${h.cost} CR</span></div>`).join('');
     }
 
-    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
-      document.querySelectorAll('.nav-btn, .view').forEach(el => el.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById(btn.dataset.target).classList.add('active');
-    }));
-    document.querySelectorAll('#bookFilters .pill-btn').forEach(btn => btn.addEventListener('click', () => {
-      data.bookFilter = btn.dataset.filter; save();
-    }));
-    document.getElementById('btnSound').addEventListener('click', () => { data.sound = !data.sound; save(); });
-    document.getElementById('btnNotify').addEventListener('click', () => { if ('Notification' in window) Notification.requestPermission(); });
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.nav-btn, .view').forEach(el => el.classList.remove('active')); btn.classList.add('active'); document.getElementById(btn.dataset.target).classList.add('active'); }));
+    document.querySelectorAll('#bookFilters .pill-btn').forEach(btn => btn.addEventListener('click', () => { data.bookFilter = btn.dataset.filter; save(); }));
+    document.querySelectorAll('.cr-chip').forEach(chip => chip.addEventListener('click', () => { const row = chip.parentElement; row.querySelectorAll('.cr-chip').forEach(c => c.classList.remove('active')); chip.classList.add('active'); document.getElementById(row.dataset.target).value = chip.dataset.val; }));
+    document.getElementById('btnSound').addEventListener('click', () => { data.sound = !data.sound; playChime(); save(); });
+    document.getElementById('btnNotify').addEventListener('click', () => { if ('Notification' in window) Notification.requestPermission().then(p => { if (p === 'granted') new Notification('Solaris Alerts Active'); }); });
 
+    setInterval(updateScheduleBanner, 60000);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
     renderAll();
   </script>
 </body>
 </html>
-  
