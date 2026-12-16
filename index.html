@@ -6,31 +6,28 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Solaris" />
-  <meta name="theme-color" content="#eef4f9" />
-  <title>SOLARIS // Plus Ultra Sanctuary</title>
+  <meta name="theme-color" content="#faf8f5" />
+  <title>SOLARIS // Grand Concourse Sanctuary</title>
   <link rel="preconnect" href="https://googleapis.com" />
   <link rel="preconnect" href="https://gstatic.com" crossorigin />
   <link href="https://googleapis.com" rel="stylesheet" />
 
   <style>
     :root {
-      --bg-canvas: #eaf1f8;
-      --glass: rgba(255, 255, 255, 0.78);
-      --glass-strong: rgba(255, 255, 255, 0.92);
-      --cyan: #0ea5e9;
-      --cyan-bright: #38bdf8;
-      --cyan-deep: #0369a1;
-      --cyan-border: rgba(14, 165, 233, 0.38);
-      --cyan-glow: rgba(56, 189, 248, 0.14);
-      --brass: #b47b2b;
-      --brass-soft: rgba(180, 123, 43, 0.1);
-      --brass-border: rgba(180, 123, 43, 0.3);
-      --obsidian: #07111e;
-      --text-main: #0f172a;
-      --text-dim: #475569;
-      --emerald: #059669;
-      --crimson: #e11d48;
-      --font-display: 'Grandview Display', 'Outfit', 'Avenir Next', -apple-system, sans-serif;
+      --bg-limestone: #faf8f5;
+      --surface-white: #ffffff;
+      --surface-cream: #f4f0e8;
+      --navy-deep: #141b29;
+      --navy-muted: #475569;
+      --gold: #9e742e;
+      --gold-light: #c59b4b;
+      --gold-tint: rgba(158, 116, 46, 0.08);
+      --border-gold: rgba(158, 116, 46, 0.28);
+      --border-soft: rgba(20, 27, 41, 0.08);
+      --emerald: #1b6b50;
+      --crimson: #b91c1c;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -38,1054 +35,793 @@
     html, body {
       margin: 0;
       padding: 0;
-      background-color: var(--bg-canvas);
-      color: var(--text-main);
-      font-family: var(--font-display);
+      background-color: var(--bg-limestone);
+      color: var(--navy-deep);
+      font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
     }
 
-    body {
-      padding: 28px 0 110px 0;
-      background-image:
-        radial-gradient(circle at 50% -5%, rgba(56, 189, 248, 0.24) 0%, transparent 52%),
-        radial-gradient(circle at 90% 18%, rgba(217, 119, 6, 0.09) 0%, transparent 45%),
-        linear-gradient(180deg, #e6f0fa 0%, #f5f8fc 100%);
-      min-height: 100vh;
+    body { padding: 30px 0 112px 0; min-height: 100vh; }
+    .container { max-width: 540px; margin: 0 auto; padding: 0 18px; }
+
+    /* Minimal Game-icons.net CSS Mask Helper */
+    .gi {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      background-color: currentColor;
+      -webkit-mask-image: var(--icon);
+      mask-image: var(--icon);
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      vertical-align: -2.5px;
+      flex-shrink: 0;
     }
+    .gi-lg { width: 20px; height: 20px; }
 
-    .container { max-width: 560px; margin: 0 auto; padding: 0 16px; }
-
+    /* Fairmont Editorial Header */
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      padding-bottom: 14px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--cyan-border);
+      gap: 10px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-gold);
     }
 
     .date-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
-      letter-spacing: 1.4px;
-      color: var(--cyan-deep);
+      letter-spacing: 1.8px;
+      color: var(--gold);
       text-transform: uppercase;
       white-space: nowrap;
     }
 
     .app-title {
-      font-size: 26px;
-      font-weight: 600;
-      letter-spacing: 1.5px;
+      font-family: var(--font-serif);
+      font-size: 31px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
       margin: 2px 0 0;
-      color: var(--text-main);
+      color: var(--navy-deep);
+      line-height: 1;
     }
 
-    .top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .icon-btn {
-      background: var(--glass-strong);
-      border: 1px solid var(--cyan-border);
+      background: var(--surface-white);
+      border: 1px solid var(--border-gold);
+      color: var(--navy-deep);
       border-radius: 50%;
-      width: 35px;
-      height: 35px;
-      font-size: 14px;
+      width: 36px;
+      height: 36px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 10px rgba(14, 165, 233, 0.12);
+      transition: background 0.2s;
     }
+    .icon-btn:active { background: var(--surface-cream); }
 
-    .lux-pill {
-      background: linear-gradient(135deg, rgba(224, 242, 254, 0.9), rgba(254, 243, 199, 0.85));
-      border: 1px solid var(--cyan);
-      color: var(--cyan-deep);
-      font-weight: 700;
-      font-size: 12.5px;
-      letter-spacing: 0.6px;
-      font-variant-numeric: tabular-nums;
-      padding: 7px 13px;
-      border-radius: 999px;
-      white-space: nowrap;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
-    }
-
-        /* Frosted Passengers-Style Glass Cards with Cyan Corner Brackets */
-    .card {
-      background: var(--glass);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--cyan-border);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 28px rgba(14, 165, 233, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      position: relative;
-    }
-
-    .card::before, .card::after {
-      content: '';
-      position: absolute;
-      width: 12px;
-      height: 12px;
-      border-color: var(--cyan);
-      border-style: solid;
-      pointer-events: none;
-    }
-
-    .card::before { top: 6px; left: 6px; border-width: 1.5px 0 0 1.5px; border-top-left-radius: 6px; }
-    .card::after { bottom: 6px; right: 6px; border-width: 0 1.5px 1.5px 0; border-bottom-right-radius: 6px; }
-
-    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .card-header.clickable { cursor: pointer; user-select: none; }
-
-    .card-title {
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      color: var(--cyan-deep);
-    }
-
-    .rank-badge {
-      background: var(--brass-soft);
-      border: 1px solid var(--brass-border);
-      color: #854d0e;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .quote-text {
-      font-size: 14.5px;
-      font-weight: 400;
-      line-height: 1.6;
-      color: var(--text-main);
-      margin: 12px 0 0;
-      padding-left: 14px;
-      border-left: 2px solid var(--cyan);
-    }
-
-    .monorail-board {
-      background: linear-gradient(145deg, #07111e, #0f2138);
-      color: #f8fafc;
-      border-radius: 14px;
-      padding: 16px;
-      margin-top: 12px;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      box-shadow: 0 10px 26px rgba(7, 17, 30, 0.2), inset 0 0 20px rgba(56, 189, 248, 0.08);
-    }
-
-    .board-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
+    .cr-pill {
+      background: var(--navy-deep);
+      color: #f8f3e6;
+      border: 1px solid var(--gold-light);
       font-weight: 600;
-      letter-spacing: 1.1px;
-      color: #7dd3fc;
-      margin-bottom: 4px;
-    }
-
-    .status-light { padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 10px; letter-spacing: 0.7px; white-space: nowrap; }
-    .status-green { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid #38bdf8; }
-    .status-amber { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid #f59e0b; }
-    .status-red { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 1px solid #f43f5e; }
-
-    .digital-clock {
-      font-size: 38px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 2px;
-      color: #38bdf8;
-      text-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
-      margin: 4px 0;
-    }
-
-    .weather-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      padding: 8px 12px;
-      border-radius: 10px;
       font-size: 12px;
-      color: #e0f2fe;
-      margin-top: 10px;
-    }
-
-    .telemetry-banner {
-      background: linear-gradient(135deg, rgba(224, 242, 254, 0.75), rgba(254, 243, 199, 0.55));
-      border: 1px solid var(--cyan-border);
-      border-radius: 12px;
-      padding: 11px 13px;
-      margin-top: 12px;
-      font-size: 13px;
-      line-height: 1.45;
-    }
-
-    .big-stat { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.5px; color: var(--cyan-deep); margin-top: 4px; }
-    .sub-stat { font-size: 11.5px; font-weight: 600; letter-spacing: 0.6px; color: var(--text-dim); margin-top: 2px; }
-
-    .progress-track { width: 100%; height: 7px; background: rgba(14, 165, 233, 0.14); border-radius: 999px; overflow: hidden; margin-top: 10px; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), #d97706); width: 0%; border-radius: 999px; transition: width 0.35s ease; }
-
-    .chart-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 104px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--cyan-border); }
-    .chart-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
-    .chart-bar { width: 100%; max-width: 24px; background: linear-gradient(180deg, #38bdf8, #0284c7); border-radius: 6px; min-height: 5px; }
-    .chart-val { font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-dim); margin-bottom: 4px; }
-    .chart-day { font-size: 11px; font-weight: 700; color: var(--text-main); margin-top: 5px; }
-
-    .btn {
-      font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.9px;
+      font-variant-numeric: tabular-nums;
       padding: 8px 14px;
       border-radius: 999px;
-      border: 1px solid var(--cyan-border);
-      background: var(--cyan-glow);
-      color: var(--cyan-deep);
-      cursor: pointer;
       white-space: nowrap;
     }
-    .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--cyan); color: #ffffff; border-color: var(--cyan); box-shadow: 0 3px 12px rgba(14, 165, 233, 0.25); }
-    .btn-brass { background: var(--brass-soft); border-color: var(--brass-border); color: #854d0e; }
-    .btn-ghost { background: var(--glass-strong); border-color: rgba(15, 23, 42, 0.12); color: var(--text-dim); }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    .item-row {
+    /* Rank Banner & Telemetry */
+    .rank-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-white);
+      border: 1px solid var(--border-gold);
+      border-radius: 4px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--navy-deep);
+    }
+    .rank-strip span { display: flex; align-items: center; gap: 6px; color: var(--gold); }
+
+    /* Cards & Section Headers */
+    .card {
+      background: var(--surface-white);
+      border: 1px solid var(--border-soft);
+      border-top: 2px solid var(--border-gold);
+      border-radius: 4px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 12px rgba(20, 27, 41, 0.03);
+    }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .sec-title {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-sm {
+      background: var(--bg-limestone);
+      border: 1px solid var(--border-gold);
+      color: var(--navy-deep);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .btn-sm:active { background: var(--surface-cream); }
+
+    /* Rows & Lists */
+    .item-list { display: flex; flex-direction: column; gap: 9px; }
+    .row-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       padding: 12px 14px;
-      background: var(--glass-strong);
-      border: 1px solid rgba(14, 165, 233, 0.2);
-      border-radius: 13px;
-      margin-bottom: 8px;
-      cursor: pointer;
+      background: var(--bg-limestone);
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
     }
-    .item-row.done { border-color: rgba(5, 150, 105, 0.35); background: rgba(236, 253, 245, 0.9); }
-    .item-left { display: flex; align-items: center; gap: 12px; }
-    .check-circle { width: 22px; height: 22px; border-radius: 50%; border: 1.8px solid var(--cyan); display: flex; align-items: center; justify-content: center; font-size: 12px; color: transparent; flex-shrink: 0; }
-    .item-row.done .check-circle { background: var(--emerald); border-color: var(--emerald); color: #ffffff; font-weight: 800; }
-    .item-title { font-size: 14.5px; font-weight: 600; color: var(--text-main); }
-    .item-row.done .item-title { text-decoration: line-through; color: var(--text-dim); }
-    .item-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; line-height: 1.35; }
-
-    .pts-badge {
-      font-size: 11.5px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.4px;
-      color: var(--cyan-deep);
-      background: rgba(224, 242, 254, 0.85);
-      border: 1px solid var(--cyan-border);
-      padding: 4px 10px;
+    .row-card.done { background: var(--surface-cream); border-color: var(--border-gold); opacity: 0.75; }
+    .row-main { flex: 1; min-width: 0; cursor: pointer; }
+    .row-title { font-size: 14px; font-weight: 600; color: var(--navy-deep); }
+    .row-card.done .row-title { text-decoration: line-through; color: var(--navy-muted); }
+    .row-sub { font-size: 12px; color: var(--navy-muted); margin-top: 2px; }
+    .badge-cr {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gold);
+      background: var(--gold-tint);
+      border: 1px solid var(--border-gold);
+      padding: 4px 8px;
       border-radius: 999px;
       white-space: nowrap;
-      flex-shrink: 0;
     }
 
-    .bounty-safe { border-left: 3.5px solid var(--cyan); }
-    .bounty-soon { border-left: 3.5px solid #d97706; background: #fffbeb; }
-    .bounty-urgent { border-left: 3.5px solid var(--crimson); background: #fff1f2; }
+    /* Filters, Progress & Modals */
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .pill-btn {
+      background: var(--bg-limestone);
+      border: 1px solid var(--border-soft);
+      color: var(--navy-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .pill-btn.active { background: var(--navy-deep); color: #f8f3e6; border-color: var(--gold-light); }
+    .prog-bar { height: 6px; background: var(--surface-cream); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .prog-fill { height: 100%; background: var(--gold); transition: width 0.25s; }
 
-    .filter-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 12px 0; }
-    .filter-tab { font-size: 12px; font-weight: 600; padding: 6px 13px; border-radius: 999px; background: var(--glass-strong); border: 1px solid var(--cyan-border); color: var(--text-dim); cursor: pointer; white-space: nowrap; }
-    .filter-tab.active { background: var(--cyan); color: #fff; border-color: var(--cyan); }
-
-    .book-card { background: var(--glass-strong); border: 1px solid var(--cyan-border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
-    .reading-notes-box { margin-top: 10px; padding: 9px 12px; background: #fffbeb; border-left: 3px solid var(--brass); border-radius: 8px; font-size: 12.5px; color: #78350f; white-space: pre-wrap; }
-
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--cyan-border); display: flex; justify-content: space-around; padding: 10px 0 22px; z-index: 90; }
-    .nav-btn { background: none; border: none; color: var(--text-dim); font-family: var(--font-display); font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
-    .nav-btn.active { color: var(--cyan-deep); font-weight: 700; }
-    .nav-icon { font-size: 19px; }
-
-    .view-section { display: none; }
-    .view-section.active { display: block; }
-    .collapsed-body { display: none; }
-
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(7, 17, 30, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 150; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(20, 27, 41, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 90;
+    }
     .modal-backdrop.open { display: flex; }
-    .modal-box { background: #ffffff; border: 1px solid var(--cyan); border-radius: 20px; width: 100%; max-width: 420px; padding: 20px; max-height: 88vh; overflow-y: auto; box-shadow: 0 20px 45px rgba(7, 17, 30, 0.25); }
-    .modal-title { font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--cyan-deep); margin-bottom: 14px; }
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 11px; font-weight: 700; color: var(--text-dim); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.6px; }
-    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 14.5px; font-family: var(--font-display); }
+    .modal-box {
+      background: var(--surface-white); border: 1px solid var(--border-gold);
+      border-radius: 4px; width: 100%; max-width: 420px; padding: 20px;
+      max-height: 88vh; overflow-y: auto;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+    .field label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--navy-muted); }
+    .field input, .field select {
+      padding: 10px; border: 1px solid var(--border-gold); border-radius: 3px;
+      font-family: var(--font-sans); font-size: 14px; background: var(--bg-limestone);
+    }
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .btn-primary {
+      background: var(--navy-deep); color: #f8f3e6; border: 1px solid var(--gold-light);
+      padding: 9px 14px; font-size: 11px; font-weight: 600; letter-spacing: 1px;
+      text-transform: uppercase; border-radius: 3px; cursor: pointer;
+    }
 
-    .toast { position: fixed; top: 32px; left: 50%; transform: translateX(-50%); background: #07111e; color: #e0f2fe; border: 1px solid var(--cyan); font-size: 12.5px; font-weight: 600; letter-spacing: 0.4px; padding: 10px 18px; border-radius: 999px; z-index: 250; display: none; white-space: nowrap; }
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(250, 248, 245, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-gold);
+      display: flex; justify-content: space-around;
+      padding: 9px 6px calc(9px + env(safe-area-inset-bottom)); z-index: 40;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--navy-muted);
+      font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--navy-deep); }
+    .nav-btn.active .gi { color: var(--gold); }
+    .view { display: none; }
+    .view.active { display: block; }
   </style>
 </head>
-<body>
-  <div id="toast" class="toast"></div>
 
+  <body>
   <div class="container">
-    <div class="topbar">
+    <!-- Fairmont Grand Concourse Header -->
+    <header class="topbar">
       <div>
-        <div class="date-sub" id="topDateText">WED, DEC 16, 2026</div>
-        <h1 class="app-title">✨ Solaris</h1>
+        <div class="date-sub" id="dateDisplay">WED, DEC 16, 2026</div>
+        <h1 class="app-title">SOLARIS</h1>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" id="chimeBtn" title="Play Avalon Chime">🔔</button>
-        <button class="icon-btn" id="muteBtn" title="Toggle Sound">🔊</button>
-        <div class="lux-pill" id="headerSparks">0 CR</div>
+        <button class="icon-btn" id="btnNotify" title="Schedule Alerts" aria-label="Schedule Alerts">
+          <span class="gi" style="--icon: url('https://iconify.design')"></span>
+        </button>
+        <button class="icon-btn" id="btnSound" title="Toggle Chime" aria-label="Toggle Chime">
+          <span class="gi" style="--icon: url('https://iconify.design')"></span>
+        </button>
+        <button class="icon-btn" onclick="openModal('modalSchedule')" title="Monorail &amp; Sleep Schedule" aria-label="Schedule">
+          <span class="gi" style="--icon: url('https://iconify.design')"></span>
+        </button>
+        <div class="cr-pill"><span id="crBalance">0</span> CR</div>
       </div>
+    </header>
+
+    <!-- Voyager Rank Strip -->
+    <div class="rank-strip">
+      <span><i class="gi" style="--icon: url('https://iconify.design')"></i> Observation Lounge</span>
+      <div id="rankLabel">LVL 1 · PIN FINDER</div>
     </div>
 
-    <div id="view-sanctuary" class="view-section active">
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">🔭 Observation Lounge</span>
-          <span class="rank-badge" id="rankBadge">LVL 1 · PIN FINDER</span>
-        </div>
-        <p class="quote-text" id="dailyQuoteText"></p>
-      </div>
-
-      <div id="dynamicScheduleSlots"></div>
-
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">✦ Spire Objectives</span>
-          <button class="btn btn-primary" data-open="bountyModal">+ New Objective</button>
-        </div>
-        <div id="bountyList" style="margin-top: 12px;"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">☀️ Solaris Telemetry</span>
-          <span class="sub-stat" id="streakSummary"></span>
-        </div>
-        <div class="big-stat" id="lifetimeSparksText">0 CR</div>
-        <div class="sub-stat" id="nextRankText">LIFETIME CREDITS · NEXT RANK AT 150 CR</div>
-        <div class="progress-track"><div class="progress-fill" id="rankProgressFill"></div></div>
-        <div class="chart-grid" id="cycleChart"></div>
-      </div>
-    </div>
-
-    <div id="view-archives" class="view-section">
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">📚 Great Hall of Inspiration</span>
-          <button class="btn btn-primary" data-open="bookModal">+ Log Book</button>
-        </div>
-        <div class="filter-tabs" id="bookFilterTabs">
-          <button class="filter-tab active" data-filter="all">All (0)</button>
-          <button class="filter-tab" data-filter="reading">Reading (0)</button>
-          <button class="filter-tab" data-filter="unread">Unread (0)</button>
-          <button class="filter-tab" data-filter="finished">Finished (0)</button>
-        </div>
-        <div id="bookList"></div>
-      </div>
-    </div>
-
-        <div id="view-flight" class="view-section">
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">🚲 Skyway &amp; Movement Log</span>
-          <div class="btn-row">
-            <button class="btn btn-ghost" data-open="flightGoalModal">⚙️ Goal</button>
-            <button class="btn btn-primary" data-open="flightModal">+ Log Activity</button>
+    <!-- TAB 1: SANCTUARY -->
+    <main id="view-sanctuary" class="view active">
+      <section class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">Calibration Rituals</h2>
+          <div>
+            <button class="btn-sm" onclick="resetDailyRituals()">New Day</button>
+            <button class="btn-sm" onclick="openModal('modalRitual')">+ Ritual</button>
           </div>
         </div>
-        <div class="big-stat" id="weeklyFlightText">0 / 3 Sessions</div>
-        <div class="sub-stat">WEEKLY MOVEMENT GOAL · NO PENALTY FOR REST DAYS</div>
-        <div class="progress-track" style="margin-bottom: 14px;"><div class="progress-fill" id="weeklyFlightFill"></div></div>
-        <div id="flightList"></div>
-      </div>
-    </div>
+        <div class="item-list" id="ritualList"></div>
+      </section>
 
-    <div id="view-lounge" class="view-section">
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">🏛️ Grand Concourse Lounge</span>
-          <button class="btn btn-brass" data-open="rewardModal">+ Add Reward</button>
+      <section class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">Spire Objectives</h2>
+          <button class="btn-sm" onclick="openModal('modalObjective')">+ New Objective</button>
         </div>
-        <p style="font-size: 13.5px; color: var(--text-dim); margin: 10px 0;">
-          Spend Concourse Credits on guilt-free rest and treats without lowering your Voyager rank.
-        </p>
-        <div style="font-size: 13.5px; font-weight: 600; color: #854d0e; margin-bottom: 12px;">
-          Available Balance: <strong id="availableSparksText">0 CR</strong>
-        </div>
-        <div id="rewardList"></div>
-      </div>
+        <div class="item-list" id="objectiveList"></div>
+      </section>
 
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">📜 Redemption History</span>
-          <button class="btn btn-ghost" id="clearHistoryBtn">Clear</button>
+      <section class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">Solaris Telemetry</h2>
+          <span class="badge-cr"><span id="lifetimeCr">0</span> CR</span>
         </div>
-        <div id="redemptionList" style="margin-top: 12px;"></div>
-      </div>
+        <div class="row-sub" id="nextRankText">LIFETIME CREDITS · NEXT RANK AT 150 CR</div>
+        <div class="prog-bar"><div class="prog-fill" id="rankBar" style="width:0%"></div></div>
+      </section>
+    </main>
 
-      <div class="card">
-        <div class="card-header"><span class="card-title">💾 Backup, Audio &amp; Goodreads</span></div>
-        <div class="btn-row" style="margin-top: 12px;">
-          <button class="btn" id="exportJsonBtn">Export Backup (.JSON)</button>
-          <button class="btn btn-ghost" id="triggerRestoreBtn">Restore Backup</button>
-          <button class="btn btn-brass" id="triggerCsvBtn">Import Goodreads CSV</button>
-          <button class="btn" id="downloadWavBtn">Download Avalon Chime (.WAV)</button>
+    <!-- TAB 2: ARCHIVES (GREAT HALL OF INSPIRATION) -->
+    <main id="view-archives" class="view">
+      <section class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">Great Hall of Inspiration</h2>
+          <button class="btn-sm" onclick="openModal('modalBook')">+ Log Book</button>
         </div>
-        <input type="file" id="restoreInput" accept=".json" style="display:none" />
-        <input type="file" id="csvInput" accept=".csv" style="display:none" />
-      </div>
-    </div>
+        <div class="filter-row" id="bookFilters">
+          <button class="pill-btn active" data-filter="all">All (0)</button>
+          <button class="pill-btn" data-filter="Reading">Reading (0)</button>
+          <button class="pill-btn" data-filter="Unread">Unread (0)</button>
+          <button class="pill-btn" data-filter="Finished">Finished (0)</button>
+        </div>
+        <div class="item-list" id="bookList"></div>
+      </section>
+    </main>
+
+    <!-- TAB 3: FLIGHT (SKYWAY & MOVEMENT LOG) -->
+    <main id="view-flight" class="view">
+      <section class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">Skyway &amp; Movement Log</h2>
+          <div>
+            <button class="btn-sm" onclick="openModal('modalGoal')">Goal</button>
+            <button class="btn-sm" onclick="openModal('modalMove')">+ Log Activity</button>
+          </div>
+        </div>
+        <div class="row-title" id="moveSummary">0 / 3 Sessions</div>
+        <div class="row-sub">WEEKLY MOVEMENT GOAL · NO PENALTY FOR REST DAYS</div>
+        <div class="prog-bar" style="margin-bottom:14px;"><div class="prog-fill" id="moveBar" style="width:0%"></div></div>
+        <div class="item-list" id="moveList"></div>
+      </section>
+    </main>
+
+    <!-- TAB 4: LOUNGE (GRAND CONCOURSE LOUNGE) -->
+    <main id="view-lounge" class="view">
+      <section class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">Grand Concourse Lounge</h2>
+          <button class="btn-sm" onclick="openModal('modalReward')">+ Add Reward</button>
+        </div>
+        <p class="row-sub" style="margin-top:0;">Spend credits on guilt-free rest without lowering your rank.</p>
+        <div class="row-sub" style="margin-bottom:12px;">Available Balance: <strong id="loungeCr">0 CR</strong></div>
+        <div class="item-list" id="rewardList"></div>
+      </section>
+
+      <section class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">Redemption History</h2>
+          <button class="btn-sm" onclick="clearHistory()">Clear</button>
+        </div>
+        <div class="item-list" id="historyList"></div>
+      </section>
+
+      <section class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">Backup, Audio &amp; Goodreads</h2>
+        </div>
+        <div class="chip-row">
+          <button class="btn-sm" onclick="exportBackup()">Export Backup (.JSON)</button>
+          <button class="btn-sm" onclick="document.getElementById('restoreInput').click()">Restore Backup</button>
+          <button class="btn-sm" onclick="document.getElementById('csvInput').click()">Import Goodreads CSV</button>
+          <button class="btn-sm" onclick="downloadChimeWav()">Download Avalon Chime (.WAV)</button>
+        </div>
+        <input type="file" id="restoreInput" accept=".json" hidden />
+        <input type="file" id="csvInput" accept=".csv" hidden />
+      </section>
+    </main>
   </div>
 
+  <!-- 4-TAB BOTTOM NAVIGATION -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-view="sanctuary"><span class="nav-icon">✨</span><span>Sanctuary</span></button>
-    <button class="nav-btn" data-view="archives"><span class="nav-icon">📚</span><span>Archives</span></button>
-    <button class="nav-btn" data-view="flight"><span class="nav-icon">🚲</span><span>Flight</span></button>
-    <button class="nav-btn" data-view="lounge"><span class="nav-icon">🏛️</span><span>Lounge</span></button>
+    <button class="nav-btn active" data-target="view-sanctuary">
+      <span class="gi gi-lg" style="--icon: url('https://iconify.design')"></span>
+      <span>Sanctuary</span>
+    </button>
+    <button class="nav-btn" data-target="view-archives">
+      <span class="gi gi-lg" style="--icon: url('https://iconify.design')"></span>
+      <span>Archives</span>
+    </button>
+    <button class="nav-btn" data-target="view-flight">
+      <span class="gi gi-lg" style="--icon: url('https://iconify.design')"></span>
+      <span>Flight</span>
+    </button>
+    <button class="nav-btn" data-target="view-lounge">
+      <span class="gi gi-lg" style="--icon: url('https://iconify.design')"></span>
+      <span>Lounge</span>
+    </button>
   </nav>
 
-    <div id="scheduleModal" class="modal-backdrop">
+      <!-- MODALS -->
+  <div class="modal-backdrop" id="modalSchedule">
     <div class="modal-box">
-      <div class="modal-title">⚙️ Monorail &amp; Sleep Schedule</div>
-      <div class="form-group"><label>Wake-Up Time</label><input type="time" id="cfgWakeTime" value="08:00" /></div>
-      <div class="form-group"><label>Out-the-Door Time</label><input type="time" id="cfgLeaveTime" value="09:00" /></div>
-      <div class="form-group"><label>Commute to Royal Oak (Mins)</label><input type="number" id="cfgCommuteMins" value="25" /></div>
-      <div class="form-group"><label>Target Bedtime</label><input type="time" id="cfgBedTime" value="00:00" /></div>
-      <div class="form-group"><label>Apple Music Link</label><input type="url" id="cfgMusicUrl" /></div>
-      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-ghost" data-close="scheduleModal">Cancel</button><button class="btn btn-primary" id="saveScheduleBtn">Save</button></div>
+      <h3 class="sec-title" style="margin-bottom:12px;">Daily Transit &amp; Rest</h3>
+      <div class="field"><label>Morning Wake</label><input type="time" id="schWake" value="08:00" /></div>
+      <div class="field"><label>Departure Time</label><input type="time" id="schLeave" value="09:00" /></div>
+      <div class="field"><label>Commute Minutes</label><input type="number" id="schCommute" value="25" /></div>
+      <div class="field"><label>Evening Rest</label><input type="time" id="schBed" value="00:00" /></div>
+      <div class="field"><label>Playlist URL</label><input type="url" id="schMusic" placeholder="https://" /></div>
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModals()">Cancel</button>
+        <button class="btn-primary" onclick="saveSchedule()">Save</button>
+      </div>
     </div>
   </div>
 
-  <div id="ritualModal" class="modal-backdrop">
+  <div class="modal-backdrop" id="modalRitual">
     <div class="modal-box">
-      <div class="modal-title">New Calibration Ritual</div>
-      <div class="form-group"><label>Name</label><input type="text" id="ritualName" /></div>
-      <div class="form-group"><label>Note</label><input type="text" id="ritualFlavor" /></div>
-      <div class="form-group"><label>Credits</label><select id="ritualPts"><option value="10">+10 CR</option><option value="15">+15 CR</option><option value="20">+20 CR</option><option value="25">+25 CR</option><option value="50">+50 CR</option></select></div>
-      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-ghost" data-close="ritualModal">Cancel</button><button class="btn btn-primary" id="addRitualBtn">Add</button></div>
+      <h3 class="sec-title" style="margin-bottom:12px;">Add Daily Habit</h3>
+      <div class="field"><label>Title</label><input type="text" id="ritName" /></div>
+      <div class="field"><label>Note</label><input type="text" id="ritNote" /></div>
+      <div class="field"><label>Points</label><input type="number" id="ritCr" value="15" step="5" /></div>
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModals()">Cancel</button>
+        <button class="btn-primary" onclick="addRitual()">Add</button>
+      </div>
     </div>
   </div>
 
-  <div id="bountyModal" class="modal-backdrop">
+  <div class="modal-backdrop" id="modalObjective">
     <div class="modal-box">
-      <div class="modal-title">New Spire Objective</div>
-      <div class="form-group"><label>Task</label><input type="text" id="bountyName" /></div>
-      <div class="form-group"><label>Deadline</label><input type="date" id="bountyDeadline" /></div>
-      <div class="form-group"><label>Credits</label><select id="bountyPts"><option value="15">+15 CR</option><option value="30">+30 CR</option><option value="50">+50 CR</option><option value="100">+100 CR</option></select></div>
-      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-ghost" data-close="bountyModal">Cancel</button><button class="btn btn-primary" id="addBountyBtn">Save</button></div>
+      <h3 class="sec-title" style="margin-bottom:12px;">Add Milestone Goal</h3>
+      <div class="field"><label>Goal</label><input type="text" id="objTask" /></div>
+      <div class="field"><label>Due Date</label><input type="date" id="objDate" /></div>
+      <div class="field"><label>Points</label><input type="number" id="objCr" value="30" step="5" /></div>
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModals()">Cancel</button>
+        <button class="btn-primary" onclick="addObjective()">Save</button>
+      </div>
     </div>
   </div>
 
-    <div id="bookModal" class="modal-backdrop">
+  <div class="modal-backdrop" id="modalBook">
     <div class="modal-box">
-      <div class="modal-title">Log Book</div>
-      <div class="form-group"><label>Title</label><input type="text" id="bookTitle" /></div>
-      <div class="form-group"><label>Author</label><input type="text" id="bookAuthor" /></div>
-      <div class="form-group"><label>Status</label><select id="bookStatus"><option value="unread">Unread</option><option value="reading">Reading</option><option value="finished">Finished</option></select></div>
-      <div class="form-group"><label>Current Page</label><input type="number" id="bookCurrentPage" value="0" /></div>
-      <div class="form-group"><label>Total Pages</label><input type="number" id="bookTotalPages" value="300" /></div>
-      <div class="form-group"><label>Reading Notes</label><textarea id="bookNotes" rows="2"></textarea></div>
-      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-ghost" data-close="bookModal">Cancel</button><button class="btn btn-primary" id="addBookBtn">Save</button></div>
+      <h3 class="sec-title" style="margin-bottom:12px;">Add Volume</h3>
+      <div class="field"><label>Book Title</label><input type="text" id="bkTitle" /></div>
+      <div class="field"><label>Writer</label><input type="text" id="bkAuthor" /></div>
+      <div class="field"><label>Shelf</label>
+        <select id="bkStatus">
+          <option value="Unread">Unread</option>
+          <option value="Reading">Reading</option>
+          <option value="Finished">Finished</option>
+        </select>
+      </div>
+      <div class="field"><label>Page Reached</label><input type="number" id="bkCur" value="0" /></div>
+      <div class="field"><label>Page Count</label><input type="number" id="bkTot" value="300" /></div>
+      <div class="field"><label>Notes</label><input type="text" id="bkNotes" /></div>
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModals()">Cancel</button>
+        <button class="btn-primary" onclick="addBook()">Save</button>
+      </div>
     </div>
   </div>
 
-  <div id="progressModal" class="modal-backdrop">
+  <div class="modal-backdrop" id="modalBookUpd">
     <div class="modal-box">
-      <div class="modal-title">Update Reading (+15 CR)</div>
-      <p id="progressBookTitle" style="font-size:13px;color:var(--text-dim);margin-top:0;"></p>
-      <div class="form-group"><label>Current Page</label><input type="number" id="updatePageInput" /></div>
-      <div class="form-group"><label>Reading Notes</label><textarea id="updateNotesInput" rows="3"></textarea></div>
-      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-ghost" data-close="progressModal">Cancel</button><button class="btn btn-primary" id="saveProgressBtn">Save</button></div>
+      <h3 class="sec-title" style="margin-bottom:12px;">Log Reading (+15 CR)</h3>
+      <input type="hidden" id="updBookId" />
+      <div class="field"><label>Page Reached</label><input type="number" id="updCur" /></div>
+      <div class="field"><label>Notes</label><input type="text" id="updNotes" /></div>
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModals()">Cancel</button>
+        <button class="btn-primary" onclick="saveBookProgress()">Save</button>
+      </div>
     </div>
   </div>
 
-  <div id="flightGoalModal" class="modal-backdrop">
+      <div class="modal-backdrop" id="modalGoal">
     <div class="modal-box">
-      <div class="modal-title">Weekly Movement Goal</div>
-      <div class="form-group"><label>Target Sessions Per Week</label><input type="number" id="cfgFlightGoal" value="3" min="1" max="21" /></div>
-      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-ghost" data-close="flightGoalModal">Cancel</button><button class="btn btn-primary" id="saveFlightGoalBtn">Save Goal</button></div>
+      <h3 class="sec-title" style="margin-bottom:12px;">Weekly Movement Goal</h3>
+      <div class="field"><label>Target Sessions Per Week</label><input type="number" id="goalInput" value="3" min="1" max="14" /></div>
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModals()">Cancel</button>
+        <button class="btn-primary" onclick="saveGoal()">Save Goal</button>
+      </div>
     </div>
   </div>
 
-  <div id="flightModal" class="modal-backdrop">
+  <div class="modal-backdrop" id="modalMove">
     <div class="modal-box">
-      <div class="modal-title">Log Movement / Ride</div>
-      <div class="form-group"><label>Activity</label><select id="flightType"><option value="🚲 Bike Ride">🚲 Bike Ride</option><option value="🚶 Outdoor Walk">🚶 Outdoor Walk</option><option value="⚡ Strength / Workout">⚡ Strength / Workout</option><option value="🧘 Stretching / Yoga">🧘 Stretching / Yoga</option></select></div>
-      <div class="form-group"><label>Duration / Notes</label><input type="text" id="flightNotes" placeholder="e.g., 35 min bike ride" /></div>
-      <div class="form-group"><label>Credits</label><select id="flightPts"><option value="20">+20 CR</option><option value="35">+35 CR</option><option value="50">+50 CR</option></select></div>
-      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-ghost" data-close="flightModal">Cancel</button><button class="btn btn-primary" id="addFlightBtn">Log</button></div>
+      <h3 class="sec-title" style="margin-bottom:12px;">Log Movement / Ride</h3>
+      <div class="field"><label>Activity</label>
+        <select id="mvType">
+          <option value="Bike Ride">Bike Ride</option>
+          <option value="Outdoor Walk">Outdoor Walk</option>
+          <option value="Strength / Workout">Strength / Workout</option>
+          <option value="Stretching / Yoga">Stretching / Yoga</option>
+        </select>
+      </div>
+      <div class="field"><label>Duration / Notes</label><input type="text" id="mvNote" placeholder="e.g., 30 min Skyway loop" /></div>
+      <div class="field"><label>Credits</label><input type="number" id="mvCr" value="35" step="5" /></div>
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModals()">Cancel</button>
+        <button class="btn-primary" onclick="addMove()">Log</button>
+      </div>
     </div>
   </div>
 
-  <div id="rewardModal" class="modal-backdrop">
+  <div class="modal-backdrop" id="modalReward">
     <div class="modal-box">
-      <div class="modal-title">Add Concourse Reward</div>
-      <div class="form-group"><label>Reward Title</label><input type="text" id="rewardName" /></div>
-      <div class="form-group"><label>Cost (CR)</label><input type="number" id="rewardCost" value="100" /></div>
-      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-ghost" data-close="rewardModal">Cancel</button><button class="btn btn-brass" id="addRewardBtn">Save</button></div>
+      <h3 class="sec-title" style="margin-bottom:12px;">Add Concourse Reward</h3>
+      <div class="field"><label>Reward Title</label><input type="text" id="rwTitle" /></div>
+      <div class="field"><label>Cost (CR)</label><input type="number" id="rwCost" value="100" step="10" /></div>
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModals()">Cancel</button>
+        <button class="btn-primary" onclick="addReward()">Save</button>
+      </div>
     </div>
   </div>
 
   <script>
-    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js'); }
+    const KEY = 'solaris_fairmont_full_v1';
+    const RANKS = [
+      { min: 0, title: 'LVL 1 · PIN FINDER' },
+      { min: 150, title: 'LVL 2 · SKYWAY SCOUT' },
+      { min: 400, title: 'LVL 3 · OBSERVATION FELLOW' },
+      { min: 800, title: 'LVL 4 · SPIRE ARCHITECT' },
+      { min: 1500, title: 'LVL 5 · GRAND VOYAGER' }
+    ];
 
-    const solarisQuotes = new Array(
-      '"You can\'t get so hung up on where you\'d rather be that you forget to make the most of where you are." — Starship Concourse Log',
-      '"There are two wolves inside every dreamer: despair and hope. Which one wins? The one you feed." — Plus Ultra Archive',
-      '"All systems nominal across the sunlit spires. Take today\'s calibrations one unhurried step at a time." — Solaris AI',
-      '"We are the builders of a brighter tomorrow — and building starts with taking gentle care of the architect." — Plus Ultra Archive',
-      '"Step out onto the observation terrace, breathe in the morning air, and let today unfold with optimism." — Solaris AI',
-      '"Even on a ninety-year voyage across the stars, small daily rituals turn a ship into a sanctuary." — Starship Concourse Log',
-      '"No amount of rushing ever sped up a monorail. Keep a steady pace and enjoy the scenery." — Solaris AI',
-      '"Rest is not pausing the mission — rest is what keeps the skyway lights shining." — Plus Ultra Archive',
-      '"Atmospheric sensors show clear skies ahead for anyone who drinks a glass of water and stretches." — Solaris AI',
-      '"Every small spark of kindness toward yourself feeds the hopeful wolf." — Plus Ultra Archive'
-    );
-
-    const STORAGE_KEY = 'solaris_utopia_v4';
-    const defaultRewards = new Array(
-      { id: 'rw1', title: 'Cozy Spire & Concourse Evening', cost: 100 },
-      { id: 'rw2', title: 'Monorail Cafe & Treat Run', cost: 250 },
-      { id: 'rw3', title: 'World\'s Fair Pavilion Supply Drop', cost: 500 }
-    );
-    const defaultBooks = new Array(
-      { id: 'b1', title: 'Tomorrow, and Tomorrow, and Tomorrow', author: 'Gabrielle Zevin', status: 'reading', currentPage: 94, totalPages: 397, notes: '' }
-    );
-
-    const defaultState = {
-      lifetimePts: 0, availablePts: 0, muted: false, lastResetDate: new Date().toDateString(),
-      isHomeToday: false, weeklyFlightGoal: 3,
-      onTimeMorningStreak: 0, lastMorningBonusDate: '', onTimeSleepStreak: 0, lastSleepBonusDate: '',
-      weatherCache: '10°C · Partly Cloudy (Burnaby)',
-      schedule: {
-        wakeTime: '08:00', leaveTime: '09:00', commuteMins: 25, bedTime: '00:00',
-        musicUrl: 'music://https://apple.com'
-      },
-      morningSteps: new Array(
-        { id: 'm1', title: 'Wake & Hydrate (8:00 AM)', done: false },
-        { id: 'm2', title: 'Get Dressed & Freshen Up', done: false },
-        { id: 'm3', title: 'Pack Bag, Lunch & Water Bottle', done: false },
-        { id: 'm4', title: 'Keys, Wallet, Phone & Out the Door (9:00 AM)', done: false }
-      ),
-      rituals: new Array(
-        { id: 'r1', title: 'Brush Teeth', flavor: 'Night sonic polish in your sunlit Tomorrowland spire', pts: 10, done: false },
-        { id: 'r2', title: 'Wash Face / Skincare', flavor: 'Cooling morning dew mist & botanical essence', pts: 10, done: false },
-        { id: 'r3', title: 'Drink Water / Herbal Tea', flavor: 'Fresh golden-field herbal infusion on the sky-terrace', pts: 10, done: false },
-        { id: 'r4', title: 'Eat a Real Meal', flavor: 'Nourishing meal overlooking the shimmering crystal pavilions', pts: 20, done: false },
-        { id: 'r5', title: 'Take a Shower', flavor: 'Warm cascading rain shower in your floating sanctuary', pts: 25, done: false },
-        { id: 'r6', title: 'Wash & Dry Hair', flavor: 'Full World\'s Fair spa & radiant restoration ritual', pts: 50, done: false },
-        { id: 'r7', title: 'Read a Chapter', flavor: 'Quiet pages beside the monorail garden overlook', pts: 15, done: false }
-      ),
-      bounties: new Array(), books: defaultBooks.slice(), flights: new Array(),
-      rewards: defaultRewards.slice(), redemptions: new Array(), cycleHistory: {}
+    let data = JSON.parse(localStorage.getItem(KEY)) || {
+      cr: 0, lifetime: 0, sound: true, bookFilter: 'all', moveGoal: 3,
+      schedule: { wake: '08:00', leave: '09:00', commute: 25, bed: '00:00', music: '' },
+      rituals: [], objectives: [], books: [], moves: [],
+      rewards: [{ id: 1, title: 'Guilt-Free Leisure Hour', cost: 100 }],
+      history: []
     };
 
-        let state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
-    if (!Array.isArray(state.rewards) || state.rewards.length === 0) state.rewards = defaultRewards.slice();
-    if (!Array.isArray(state.books) || state.books.length === 0) state.books = defaultBooks.slice();
+    const save = () => { localStorage.setItem(KEY, JSON.stringify(data)); renderAll(); };
+    const openModal = id => document.getElementById(id).classList.add('open');
+    const closeModals = () => document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
 
-    let bookFilter = 'all', activeBookId = null, manualCollapse = { morning: null, evening: null };
-
-    function getDateKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-    if (state.lastResetDate !== new Date().toDateString()) {
-      state.rituals.forEach(r => r.done = false);
-      state.morningSteps.forEach(m => m.done = false);
-      state.isHomeToday = false;
-      state.lastResetDate = new Date().toDateString();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll(); }
-    function awardSparks(n) {
-      state.lifetimePts = Math.max(0, state.lifetimePts + n);
-      state.availablePts = Math.max(0, state.availablePts + n);
-      const k = getDateKey(new Date());
-      state.cycleHistory[k] = Math.max(0, (state.cycleHistory[k] || 0) + n);
-    }
-    function showToast(m) {
-      const el = document.getElementById('toast'); el.textContent = m; el.style.display = 'block';
-      clearTimeout(window._tt); window._tt = setTimeout(() => el.style.display = 'none', 2500);
-    }
-    function playTone(freqs, dur) {
-      if (state.muted) return;
+    function playChime() {
+      if (!data.sound) return;
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        freqs.forEach((f, i) => {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.frequency.setValueAtTime(f, ctx.currentTime + i * 0.09);
-          g.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.09);
-          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.09 + dur);
-          o.connect(g); g.connect(ctx.destination);
-          o.start(ctx.currentTime + i * 0.09); o.stop(ctx.currentTime + i * 0.09 + dur);
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.08 + 0.6);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.08);
+          osc.stop(ctx.currentTime + i * 0.08 + 0.65);
         });
       } catch (e) {}
     }
-    const playAvalonJingle = () => playTone(new Array(349.23, 440, 523.25, 659.25, 783.99), 0.5);
-    const playSuccessChime = () => playTone(new Array(523.25, 659.25, 783.99), 0.35);
-    const playUndoChime = () => playTone(new Array(523.25, 392), 0.25);
 
-    function fetchWeather() {
-      fetch('https://open-meteo.com')
-        .then(r => r.json()).then(d => {
-          if (d && d.current_weather) {
-            const t = Math.round(d.current_weather.temperature), c = d.current_weather.weathercode;
-            const desc = c === 0 ? 'Clear Sky' : c <= 3 ? 'Partly Cloudy' : c >= 51 && c <= 67 ? 'Light Rain' : 'Overcast';
-            state.weatherCache = t + '°C · ' + desc + ' (Burnaby)';
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            const wEl = document.getElementById('weatherReadout'); if (wEl) wEl.textContent = '⛅ ' + state.weatherCache;
-          }
-        }).catch(() => {});
+    function earn(pts) {
+      data.cr += pts;
+      data.lifetime += pts;
+      playChime();
     }
 
-    function getRank(p) {
-      if (p < 150) return { label: 'LVL 1 · PIN FINDER', next: 150, prev: 0 };
-      if (p < 400) return { label: 'LVL 2 · JUNIOR INVENTOR', next: 400, prev: 150 };
-      if (p < 800) return { label: 'LVL 3 · MONORAIL ARCHITECT', next: 800, prev: 400 };
-      if (p < 1500) return { label: 'LVL 4 · PLUS ULTRA VOYAGER', next: 1500, prev: 800 };
-      return { label: 'LVL 5 · GUARDIAN OF TOMORROW', next: p, prev: 1500 };
-    }
-    function parseHHMM(s) { const p = (s || '09:00').split(':'), d = new Date(); d.setHours(+p.at(0), +p.at(1), 0, 0); return d; }
-    function fmt12(d) { return d.toLocaleTimeString(new Array(), { hour: 'numeric', minute: '2-digit' }); }
-    function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
-
-    function renderDynamicSchedule() {
-      const box = document.getElementById('dynamicScheduleSlots');
-      const now = new Date(), hr = now.getHours();
-      const isMorn = hr >= 5 && hr < 12;
-      const isAft = hr >= 12 && hr < 17;
-      const mOpen = manualCollapse.morning !== null ? !manualCollapse.morning : isMorn;
-      const eOpen = manualCollapse.evening !== null ? !manualCollapse.evening : !isMorn;
-      const dRit = state.rituals.filter(r => r.done).length, dMorn = state.morningSteps.filter(m => m.done).length;
-
-      const bed = parseHHMM(state.schedule.bedTime);
-      if (bed <= now && hr >= 12) bed.setDate(bed.getDate() + 1);
-      const t90 = new Date(bed.getTime() - 5400000), t45 = new Date(bed.getTime() - 2700000);
-      const arr = new Date(now.getTime() + (state.schedule.commuteMins || 25) * 60000);
-
-      const mHtml = '<div class="card"><div class="card-header clickable" data-toggle="morning">' +
-        '<span class="card-title">🚆 Morning Monorail Launch (' + dMorn + '/' + state.morningSteps.length + ')</span>' +
-        '<span class="rank-badge">' + (mOpen ? '▾ Open' : '▸ Streak: ' + state.onTimeMorningStreak + 'd') + '</span></div>' +
-        '<div class="' + (mOpen ? '' : 'collapsed-body') + '" style="margin-top:12px;">' +
-        '<div class="monorail-board"><div class="board-top"><span>DEPARTURE: ' + esc(state.schedule.leaveTime) + '</span>' +
-        '<span class="status-light status-green" id="monorailStatusBadge">ON SCHEDULE</span></div>' +
-        '<div class="digital-clock" id="monorailCountdown">--:--:--</div>' +
-        '<div class="weather-strip"><span id="weatherReadout">⛅ ' + esc(state.weatherCache) + '</span>' +
-        '<button class="btn" style="padding:4px 10px;font-size:11px;color:#38bdf8;border-color:rgba(56,189,248,0.4);" data-open="scheduleModal">⚙️ Edit</button></div></div>' +
-        '<div style="margin-top:12px;">' + state.morningSteps.map(m =>
-          '<div class="item-row ' + (m.done ? 'done' : '') + '" data-morning-id="' + m.id + '"><div class="item-left"><div class="check-circle">✓</div><div class="item-title">' + esc(m.title) + '</div></div></div>'
-        ).join('') + '</div>' +
-        '<div class="btn-row" style="margin-top:10px;"><button class="btn btn-primary" id="boardMonorailBtn">🚆 Board Monorail (+30 CR)</button>' +
-        '<a class="btn btn-brass" href="' + esc(state.schedule.musicUrl) + '" style="text-decoration:none;">🎵 Music App</a></div></div></div>';
-
-      const commuteLine = state.isHomeToday
-        ? '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span>🏠 <strong>Arrived Home</strong> · Royal Oak transit cleared</span><button class="btn btn-ghost" id="toggleHomeBtn" style="padding:3px 9px;font-size:11px;">Undo</button></div>'
-        : '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;"><span>🚉 <strong>Royal Oak Arrival:</strong> ' + fmt12(arr) + ' (' + state.schedule.commuteMins + 'm)</span><button class="btn btn-primary" id="toggleHomeBtn" style="padding:4px 10px;font-size:11px;">🏠 I\'m Home!</button></div>';
-
-      const bannerBody = isAft
-        ? '☀️ <strong>Midday Concourse Break:</strong> Refuel with lunch &amp; water.<br/>' + commuteLine
-        : commuteLine + '🌙 <strong>Lights-Out (' + esc(state.schedule.bedTime) + '):</strong> Hair/shower by <strong>' + fmt12(t90) + '</strong> · Skincare/reading by <strong>' + fmt12(t45) + '</strong>';
-
-      const eHtml = '<div class="card"><div class="card-header clickable" data-toggle="evening">' +
-        '<span class="card-title">✨ Daily &amp; Evening Rituals (' + dRit + '/' + state.rituals.length + ')</span>' +
-        '<span class="rank-badge">' + (eOpen ? '▾ Open' : '▸ Expand') + '</span></div>' +
-        '<div class="' + (eOpen ? '' : 'collapsed-body') + '">' +
-        '<div class="telemetry-banner">' + bannerBody + '</div>' +
-        '<div class="btn-row" style="margin:12px 0;"><button class="btn btn-primary" data-open="ritualModal">+ Custom Ritual</button>' +
-        '<button class="btn" id="nextSolBtn">↻ Next Sol Cycle</button><button class="btn btn-brass" id="enterRestBtn">🌙 In Bed On Time (+25 CR)</button></div>' +
-        state.rituals.map(r =>
-          '<div class="item-row ' + (r.done ? 'done' : '') + '" data-ritual-id="' + r.id + '"><div class="item-left"><div class="check-circle">✓</div><div><div class="item-title">' + esc(r.title) + '</div><div class="item-sub">' + esc(r.flavor || '') + '</div></div></div><div class="pts-badge">+' + r.pts + ' CR</div></div>'
-        ).join('') + '</div></div>';
-
-      box.innerHTML = isMorn ? (mHtml + eHtml) : (eHtml + mHtml);
-      updateClocks();
+     // Schedule, Rituals & Objectives
+    function saveSchedule() {
+      data.schedule = {
+        wake: document.getElementById('schWake').value,
+        leave: document.getElementById('schLeave').value,
+        commute: +document.getElementById('schCommute').value || 25,
+        bed: document.getElementById('schBed').value,
+        music: document.getElementById('schMusic').value
+      };
+      closeModals(); save();
     }
 
-    function updateClocks() {
-      const c = document.getElementById('monorailCountdown'), b = document.getElementById('monorailStatusBadge');
-      if (!c || !b) return;
-      const diff = parseHHMM(state.schedule.leaveTime) - new Date();
-      if (diff <= 0) { c.textContent = '00:00:00'; c.style.color = '#fb7185'; b.className = 'status-light status-red'; b.textContent = 'DEPARTED'; return; }
-      const s = Math.floor(diff / 1000);
-      c.textContent = String(Math.floor(s / 3600)).padStart(2, '0') + ':' + String(Math.floor((s % 3600) / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-      if (s <= 600) { c.style.color = '#fb7185'; b.className = 'status-light status-red'; b.textContent = 'DOORS CLOSING'; }
-      else if (s <= 1200) { c.style.color = '#fbbf24'; b.className = 'status-light status-amber'; b.textContent = 'FINAL CALL'; }
-      else { c.style.color = '#38bdf8'; b.className = 'status-light status-green'; b.textContent = 'BOARDING ON SCHEDULE'; }
+    function addRitual() {
+      const name = document.getElementById('ritName').value.trim();
+      if (!name) return;
+      data.rituals.push({
+        id: Date.now(), name,
+        note: document.getElementById('ritNote').value.trim(),
+        cr: +document.getElementById('ritCr').value || 15, done: false
+      });
+      document.getElementById('ritName').value = '';
+      document.getElementById('ritNote').value = '';
+      closeModals(); save();
     }
 
-        function renderAll() {
-      const now = new Date(), rk = getRank(state.lifetimePts);
-      document.getElementById('topDateText').textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
-      document.getElementById('headerSparks').textContent = state.availablePts + ' CR';
-      document.getElementById('lifetimeSparksText').textContent = state.lifetimePts + ' CR';
-      document.getElementById('availableSparksText').textContent = state.availablePts + ' CR';
-      document.getElementById('muteBtn').textContent = state.muted ? '🔇' : '🔊';
-      document.getElementById('streakSummary').textContent = '🚆 ' + state.onTimeMorningStreak + 'd · 🌙 ' + state.onTimeSleepStreak + 'd';
-      document.getElementById('rankBadge').textContent = rk.label;
-      document.getElementById('rankProgressFill').style.width = (rk.next === rk.prev ? 100 : Math.min(100, Math.round(((state.lifetimePts - rk.prev) / (rk.next - rk.prev)) * 100))) + '%';
-      document.getElementById('nextRankText').textContent = rk.label.indexOf('LVL 5') === 0 ? 'MAX UTOPIAN CLEARANCE ACHIEVED' : 'LIFETIME CREDITS · NEXT RANK AT ' + rk.next + ' CR';
-      const doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
-      document.getElementById('dailyQuoteText').textContent = solarisQuotes.at(doy % solarisQuotes.length);
-
-      renderDynamicSchedule();
-      renderBounties();
-      renderChart();
-      renderBooks();
-      renderFlights();
-      renderRewards();
+    function toggleRitual(id) {
+      const r = data.rituals.find(x => x.id === id);
+      if (!r) return;
+      r.done = !r.done;
+      if (r.done) earn(r.cr); else data.cr = Math.max(0, data.cr - r.cr);
+      save();
     }
 
-    function renderBounties() {
-      const list = document.getElementById('bountyList');
-      if (!state.bounties.length) { list.innerHTML = '<div class="sub-stat" style="text-align:center;padding:8px 0;">No active Spire Objectives.</div>'; return; }
-      const today = new Date(); today.setHours(0, 0, 0, 0);
-      list.innerHTML = state.bounties.slice().sort((a, b) => (!a.deadline ? 1 : !b.deadline ? -1 : a.deadline.localeCompare(b.deadline))).map(b => {
-        let cls = 'bounty-safe', tag = 'NO DEADLINE';
-        if (b.deadline) {
-          const days = Math.round((new Date(b.deadline + 'T00:00:00') - today) / 86400000);
-          if (days <= 0) { cls = 'bounty-urgent'; tag = days < 0 ? 'OVERDUE' : 'DUE TODAY'; }
-          else if (days <= 2) { cls = 'bounty-soon'; tag = 'DUE IN ' + days + 'D'; }
-          else tag = 'DUE ' + b.deadline;
-        }
-        return '<div class="item-row ' + cls + '" data-complete-bounty="' + b.id + '"><div class="item-left"><div class="check-circle">✓</div><div><div class="item-title">' + esc(b.title) + '</div><div class="item-sub">' + tag + '</div></div></div><div class="pts-badge">+' + b.pts + ' CR</div></div>';
-      }).join('');
+    function resetDailyRituals() {
+      data.rituals.forEach(r => r.done = false);
+      save();
     }
 
-    function renderChart() {
-      const chart = document.getElementById('cycleChart'), days = new Array(); let max = 50;
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date(); d.setDate(d.getDate() - i);
-        const v = state.cycleHistory[getDateKey(d)] || 0; if (v > max) max = v;
-        days.push({ l: d.toLocaleDateString('en-US', { weekday: 'narrow' }), v: v });
-      }
-      chart.innerHTML = days.map(x => '<div class="chart-col"><div class="chart-val">' + x.v + '</div><div class="chart-bar" style="height:' + Math.max(6, Math.round((x.v / max) * 70)) + 'px;"></div><div class="chart-day">' + x.l + '</div></div>').join('');
+    function addObjective() {
+      const task = document.getElementById('objTask').value.trim();
+      if (!task) return;
+      data.objectives.push({
+        id: Date.now(), task,
+        date: document.getElementById('objDate').value,
+        cr: +document.getElementById('objCr').value || 30, done: false
+      });
+      document.getElementById('objTask').value = '';
+      closeModals(); save();
     }
 
-    function renderBooks() {
-      const tabs = document.querySelectorAll('#bookFilterTabs .filter-tab');
-      const cnt = { all: state.books.length, reading: state.books.filter(b => b.status === 'reading').length, unread: state.books.filter(b => b.status === 'unread').length, finished: state.books.filter(b => b.status === 'finished').length };
-      if (tabs.length === 4) { tabs.at(0).textContent = 'All (' + cnt.all + ')'; tabs.at(1).textContent = 'Reading (' + cnt.reading + ')'; tabs.at(2).textContent = 'Unread (' + cnt.unread + ')'; tabs.at(3).textContent = 'Finished (' + cnt.finished + ')'; }
-      const list = document.getElementById('bookList');
-      const shown = bookFilter === 'all' ? state.books : state.books.filter(b => b.status === bookFilter);
-      if (!shown.length) { list.innerHTML = '<div class="sub-stat" style="text-align:center;padding:12px 0;">No volumes in this shelf.</div>'; return; }
-      list.innerHTML = shown.map(b => {
-        const pct = b.totalPages > 0 ? Math.min(100, Math.round((b.currentPage / b.totalPages) * 100)) : 0;
-        return '<div class="book-card"><div class="card-header"><div><div class="item-title">' + esc(b.title) + '</div><div class="item-sub">' + esc(b.author || '') + '</div></div>' +
-          '<button class="btn" data-edit-book="' + b.id + '">Log Pages</button></div>' +
-          '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
-          '<div class="sub-stat" style="margin-top:6px;">PAGE ' + b.currentPage + ' / ' + b.totalPages + ' (' + pct + '%) · ' + b.status.toUpperCase() + '</div>' +
-          (b.notes ? '<div class="reading-notes-box">📝 ' + esc(b.notes) + '</div>' : '') + '</div>';
-      }).join('');
+    function toggleObjective(id) {
+      const o = data.objectives.find(x => x.id === id);
+      if (!o) return;
+      o.done = !o.done;
+      if (o.done) earn(o.cr); else data.cr = Math.max(0, data.cr - o.cr);
+      save();
     }
 
-    function renderFlights() {
-      const weekAgo = Date.now() - 604800000;
-      const cnt = state.flights.filter(f => f.ts >= weekAgo).length;
-      const goal = state.weeklyFlightGoal || 3;
-      document.getElementById('weeklyFlightText').textContent = cnt + ' / ' + goal + ' Sessions';
-      document.getElementById('weeklyFlightFill').style.width = Math.min(100, Math.round((cnt / goal) * 100)) + '%';
-      const list = document.getElementById('flightList');
-      if (!state.flights.length) { list.innerHTML = '<div class="sub-stat" style="text-align:center;padding:10px 0;">No movement sessions logged yet. Tap + Log Activity after your next ride or workout!</div>'; return; }
-      list.innerHTML = state.flights.map(f =>
-        '<div class="item-row done" style="cursor:default;"><div><div class="item-title">' + esc(f.type) + '</div><div class="item-sub">' + esc(f.notes || '') + ' · ' + esc(f.dateStr) + '</div></div><div class="pts-badge">+' + f.pts + ' CR</div></div>'
-      ).join('');
+    // Books & Goodreads CSV
+    function addBook() {
+      const title = document.getElementById('bkTitle').value.trim();
+      if (!title) return;
+      data.books.push({
+        id: Date.now(), title,
+        author: document.getElementById('bkAuthor').value.trim() || 'Unknown',
+        status: document.getElementById('bkStatus').value,
+        cur: +document.getElementById('bkCur').value || 0,
+        tot: +document.getElementById('bkTot').value || 300,
+        notes: document.getElementById('bkNotes').value.trim()
+      });
+      document.getElementById('bkTitle').value = '';
+      closeModals(); save();
     }
 
-    function renderRewards() {
-      document.getElementById('rewardList').innerHTML = state.rewards.map(r =>
-        '<div class="item-row" style="cursor:default;"><div><div class="item-title">' + esc(r.title) + '</div><div class="item-sub">' + r.cost + ' CR</div></div><button class="btn btn-brass" data-redeem-id="' + r.id + '">Redeem</button></div>'
-      ).join('');
-      const hist = document.getElementById('redemptionList');
-      if (!state.redemptions.length) { hist.innerHTML = '<div class="sub-stat" style="text-align:center;padding:8px 0;">No rewards redeemed yet.</div>'; return; }
-      hist.innerHTML = state.redemptions.map(x =>
-        '<div class="item-row" style="cursor:default;"><div><div class="item-title">' + esc(x.title) + ' (-' + x.cost + ' CR)</div><div class="item-sub">' + esc(x.timeStr) + '</div></div><button class="btn btn-ghost" data-undo-redemption="' + x.id + '">Undo</button></div>'
-      ).join('');
+    function openBookUpd(id) {
+      const b = data.books.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('updBookId').value = id;
+      document.getElementById('updCur').value = b.cur;
+      document.getElementById('updNotes').value = b.notes || '';
+      openModal('modalBookUpd');
     }
 
-    function generateAvalonWav() {
-      const sr = 22050, samples = Math.floor(sr * 1.6), buf = new ArrayBuffer(44 + samples * 2), v = new DataView(buf);
-      const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-      ws(0, 'RIFF'); v.setUint32(4, 36 + samples * 2, true); ws(8, 'WAVE'); ws(12, 'fmt '); v.setUint32(16, 16, true);
-      v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
-      v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, samples * 2, true);
-      const notes = new Array(349.23, 440, 523.25, 659.25, 783.99);
-      for (let i = 0; i < samples; i++) {
-        const t = i / sr; let s = 0;
-        notes.forEach((f, idx) => { const st = idx * 0.14; if (t >= st) s += Math.sin(2 * Math.PI * f * (t - st)) * Math.exp(-(t - st) * 3.8) * 0.22; });
-        v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 32767, true);
-      }
-      const url = URL.createObjectURL(new Blob(new Array(buf), { type: 'audio/wav' }));
-      const a = document.createElement('a'); a.href = url; a.download = 'avalon-chime.wav'; a.click(); URL.revokeObjectURL(url);
-      showToast('Downloaded avalon-chime.wav!');
+    function saveBookProgress() {
+      const id = +document.getElementById('updBookId').value;
+      const b = data.books.find(x => x.id === id);
+      if (!b) return;
+      b.cur = +document.getElementById('updCur').value || b.cur;
+      b.notes = document.getElementById('updNotes').value.trim();
+      if (b.cur >= b.tot) { b.cur = b.tot; b.status = 'Finished'; }
+      else if (b.cur > 0 && b.status === 'Unread') { b.status = 'Reading'; }
+      earn(15);
+      closeModals(); save();
     }
 
-    document.addEventListener('click', function(e) {
-      const nav = e.target.closest('.nav-btn');
-      if (nav) {
-        document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-        document.getElementById('view-' + nav.dataset.view).classList.add('active');
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        nav.classList.add('active');
-        return;
-      }
+    // Movement
+    function saveGoal() {
+      data.moveGoal = Math.max(1, +document.getElementById('goalInput').value || 3);
+      closeModals(); save();
+    }
 
-      const open = e.target.closest('[data-open]');
-      if (open) {
-        if (open.dataset.open === 'scheduleModal') {
-          document.getElementById('cfgWakeTime').value = state.schedule.wakeTime;
-          document.getElementById('cfgLeaveTime').value = state.schedule.leaveTime;
-          document.getElementById('cfgCommuteMins').value = state.schedule.commuteMins;
-          document.getElementById('cfgBedTime').value = state.schedule.bedTime;
-          document.getElementById('cfgMusicUrl').value = state.schedule.musicUrl;
-        } else if (open.dataset.open === 'flightGoalModal') {
-          document.getElementById('cfgFlightGoal').value = state.weeklyFlightGoal || 3;
-        }
-        document.getElementById(open.dataset.open).classList.add('open');
-        return;
-      }
+    function addMove() {
+      const type = document.getElementById('mvType').value;
+      const cr = +document.getElementById('mvCr').value || 35;
+      data.moves.unshift({
+        id: Date.now(), type,
+        note: document.getElementById('mvNote').value.trim(),
+        cr, date: new Date().toLocaleDateString()
+      });
+      document.getElementById('mvNote').value = '';
+      earn(cr); closeModals(); save();
+    }
 
-      const close = e.target.closest('[data-close]');
-      if (close) { document.getElementById(close.dataset.close).classList.remove('open'); return; }
+      // Lounge Rewards, Backup, CSV & WAV Chime
+    function addReward() {
+      const title = document.getElementById('rwTitle').value.trim();
+      if (!title) return;
+      data.rewards.push({ id: Date.now(), title, cost: +document.getElementById('rwCost').value || 100 });
+      document.getElementById('rwTitle').value = '';
+      closeModals(); save();
+    }
 
-      const tog = e.target.closest('[data-toggle]');
-      if (tog) {
-        const k = tog.dataset.toggle, hr = new Date().getHours(), isM = hr >= 5 && hr < 12;
-        const cur = manualCollapse[k] !== null ? !manualCollapse[k] : (k === 'morning' ? isM : !isM);
-        manualCollapse[k] = cur;
-        renderDynamicSchedule();
-        return;
-      }
+    function redeemReward(id) {
+      const rw = data.rewards.find(x => x.id === id);
+      if (!rw || data.cr < rw.cost) return alert('Not enough Concourse Credits.');
+      data.cr -= rw.cost;
+      data.history.unshift({ title: rw.title, cost: rw.cost, date: new Date().toLocaleDateString() });
+      playChime(); save();
+    }
 
-      const mRow = e.target.closest('[data-morning-id]');
-      if (mRow) {
-        const x = state.morningSteps.find(i => i.id === mRow.dataset.morningId);
-        if (x) { x.done = !x.done; if (x.done) playSuccessChime(); saveState(); }
-        return;
-      }
+    function clearHistory() { data.history = []; save(); }
 
-      const rRow = e.target.closest('[data-ritual-id]');
-      if (rRow) {
-        const x = state.rituals.find(i => i.id === rRow.dataset.ritualId);
-        if (x) {
-          x.done = !x.done; awardSparks(x.done ? x.pts : -x.pts);
-          if (x.done) { playSuccessChime(); showToast('+' + x.pts + ' CR earned!'); } else playUndoChime();
-          saveState();
-        }
-        return;
-      }
+    function exportBackup() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      a.download = `solaris-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
 
-      const bRow = e.target.closest('[data-complete-bounty]');
-      if (bRow) {
-        const idx = state.bounties.findIndex(i => i.id === bRow.dataset.completeBounty);
-        if (idx > -1) {
-          const b = state.bounties.at(idx); state.bounties.splice(idx, 1);
-          awardSparks(b.pts); playAvalonJingle(); showToast('Objective complete: +' + b.pts + ' CR!'); saveState();
-        }
-        return;
-      }
-
-      const fTab = e.target.closest('[data-filter]');
-      if (fTab) {
-        bookFilter = fTab.dataset.filter;
-        document.querySelectorAll('#bookFilterTabs .filter-tab').forEach(t => t.classList.remove('active'));
-        fTab.classList.add('active'); renderBooks(); return;
-      }
-
-      const edBk = e.target.closest('[data-edit-book]');
-      if (edBk) {
-        const b = state.books.find(i => i.id === edBk.dataset.editBook);
-        if (b) {
-          activeBookId = b.id;
-          document.getElementById('progressBookTitle').textContent = b.title + ' (of ' + b.totalPages + ' pages)';
-          document.getElementById('updatePageInput').value = b.currentPage;
-          document.getElementById('updateNotesInput').value = b.notes || '';
-          document.getElementById('progressModal').classList.add('open');
-        }
-        return;
-      }
-
-      const red = e.target.closest('[data-redeem-id]');
-      if (red) {
-        const r = state.rewards.find(i => i.id === red.dataset.redeemId);
-        if (r) {
-          if (state.availablePts < r.cost) { showToast('Need ' + r.cost + ' CR.'); return; }
-          state.availablePts -= r.cost;
-          const timeStr = new Date().toLocaleString(new Array(), { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-          state.redemptions.unshift({ id: 'red_' + Date.now(), title: r.title, cost: r.cost, timeStr });
-          playAvalonJingle(); showToast('Redeemed: ' + r.title + '!'); saveState();
-        }
-        return;
-      }
-
-      const undo = e.target.closest('[data-undo-redemption]');
-      if (undo) {
-        const idx = state.redemptions.findIndex(i => i.id === undo.dataset.undoRedemption);
-        if (idx > -1) {
-          const item = state.redemptions.at(idx); state.availablePts += item.cost; state.redemptions.splice(idx, 1);
-          playUndoChime(); showToast('Refunded +' + item.cost + ' CR!'); saveState();
-        }
-        return;
-      }
-
-      if (e.target.id === 'toggleHomeBtn') {
-        state.isHomeToday = !state.isHomeToday;
-        if (state.isHomeToday) { playSuccessChime(); showToast('Welcome home! Transit alert cleared.'); }
-        saveState();
-      } else if (e.target.id === 'boardMonorailBtn') {
-        const k = getDateKey(new Date());
-        if (state.lastMorningBonusDate === k) { showToast('Already boarded today!'); return; }
-        state.lastMorningBonusDate = k; state.onTimeMorningStreak += 1; awardSparks(30); playAvalonJingle(); saveState();
-        showToast('On-time launch! +30 CR!');
-      } else if (e.target.id === 'enterRestBtn') {
-        const k = getDateKey(new Date());
-        if (state.lastSleepBonusDate === k) { showToast('Rest cycle already logged!'); return; }
-        state.lastSleepBonusDate = k; state.onTimeSleepStreak += 1; awardSparks(25); playAvalonJingle(); saveState();
-        showToast('Rest cycle started! +25 CR!');
-      } else if (e.target.id === 'nextSolBtn') {
-        state.rituals.forEach(r => r.done = false); state.morningSteps.forEach(m => m.done = false);
-        state.isHomeToday = false; state.lastResetDate = new Date().toDateString(); playUndoChime(); saveState();
-        showToast('Next Sol Cycle ready!');
-      }
+    document.getElementById('restoreInput').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { data = JSON.parse(r.result); save(); };
+      r.readAsText(f);
     });
 
-    document.getElementById('chimeBtn').onclick = playAvalonJingle;
-    document.getElementById('muteBtn').onclick = () => { state.muted = !state.muted; saveState(); };
-
-    document.getElementById('saveScheduleBtn').onclick = () => {
-      state.schedule.wakeTime = document.getElementById('cfgWakeTime').value || '08:00';
-      state.schedule.leaveTime = document.getElementById('cfgLeaveTime').value || '09:00';
-      state.schedule.commuteMins = parseInt(document.getElementById('cfgCommuteMins').value, 10) || 25;
-      state.schedule.bedTime = document.getElementById('cfgBedTime').value || '00:00';
-      let url = document.getElementById('cfgMusicUrl').value.trim();
-      if (url.startsWith('https://apple.com')) url = url.replace('https://', 'music://');
-      if (url) state.schedule.musicUrl = url;
-      document.getElementById('scheduleModal').classList.remove('open');
-      saveState(); showToast('Schedule updated!');
-    };
-
-    document.getElementById('saveFlightGoalBtn').onclick = () => {
-      state.weeklyFlightGoal = Math.max(1, parseInt(document.getElementById('cfgFlightGoal').value, 10) || 3);
-      document.getElementById('flightGoalModal').classList.remove('open');
-      saveState(); showToast('Weekly movement goal updated!');
-    };
-
-    document.getElementById('addRitualBtn').onclick = () => {
-      const title = document.getElementById('ritualName').value.trim(), flavor = document.getElementById('ritualFlavor').value.trim();
-      const pts = parseInt(document.getElementById('ritualPts').value, 10) || 10;
-      if (!title) return;
-      state.rituals.push({ id: 'r_' + Date.now(), title, flavor, pts, done: false });
-      document.getElementById('ritualName').value = ''; document.getElementById('ritualFlavor').value = '';
-      document.getElementById('ritualModal').classList.remove('open');
-      saveState(); showToast('Ritual added!');
-    };
-
-    document.getElementById('addBountyBtn').onclick = () => {
-      const title = document.getElementById('bountyName').value.trim(), deadline = document.getElementById('bountyDeadline').value;
-      const pts = parseInt(document.getElementById('bountyPts').value, 10) || 15;
-      if (!title) return;
-      state.bounties.push({ id: 'bty_' + Date.now(), title, deadline, pts });
-      document.getElementById('bountyName').value = ''; document.getElementById('bountyDeadline').value = '';
-      document.getElementById('bountyModal').classList.remove('open');
-      saveState(); showToast('Spire objective added!');
-    };
-
-    document.getElementById('addBookBtn').onclick = () => {
-      const title = document.getElementById('bookTitle').value.trim(), author = document.getElementById('bookAuthor').value.trim();
-      const status = document.getElementById('bookStatus').value;
-      const currentPage = parseInt(document.getElementById('bookCurrentPage').value, 10) || 0;
-      const totalPages = parseInt(document.getElementById('bookTotalPages').value, 10) || 300;
-      const notes = document.getElementById('bookNotes').value.trim();
-      if (!title) return;
-      state.books.unshift({ id: 'bk_' + Date.now(), title, author, status, currentPage, totalPages, notes });
-      document.getElementById('bookTitle').value = ''; document.getElementById('bookAuthor').value = ''; document.getElementById('bookNotes').value = '';
-      document.getElementById('bookModal').classList.remove('open');
-      saveState(); showToast('Book saved to Great Hall!');
-    };
-
-    document.getElementById('saveProgressBtn').onclick = () => {
-      const b = state.books.find(x => x.id === activeBookId); if (!b) return;
-      b.currentPage = Math.min(b.totalPages, Math.max(0, parseInt(document.getElementById('updatePageInput').value, 10) || 0));
-      b.notes = document.getElementById('updateNotesInput').value.trim();
-      b.status = b.currentPage >= b.totalPages ? 'finished' : 'reading';
-      awardSparks(15); playSuccessChime();
-      document.getElementById('progressModal').classList.remove('open');
-      saveState(); showToast('+15 CR earned!');
-    };
-
-    document.getElementById('addFlightBtn').onclick = () => {
-      const type = document.getElementById('flightType').value;
-      const notes = document.getElementById('flightNotes').value.trim();
-      const pts = parseInt(document.getElementById('flightPts').value, 10) || 35;
-      const dateStr = new Date().toLocaleDateString(new Array(), { month: 'short', day: 'numeric', year: 'numeric' });
-      state.flights.unshift({ id: 'fl_' + Date.now(), type, notes, pts, dateStr, ts: Date.now() });
-      awardSparks(pts); playSuccessChime();
-      document.getElementById('flightNotes').value = '';
-      document.getElementById('flightModal').classList.remove('open');
-      saveState(); showToast('Activity logged: +' + pts + ' CR!');
-    };
-
-    document.getElementById('addRewardBtn').onclick = () => {
-      const title = document.getElementById('rewardName').value.trim();
-      const cost = parseInt(document.getElementById('rewardCost').value, 10) || 100;
-      if (!title) return;
-      state.rewards.push({ id: 'rw_' + Date.now(), title, cost });
-      document.getElementById('rewardName').value = '';
-      document.getElementById('rewardModal').classList.remove('open');
-      saveState(); showToast('Reward added!');
-    };
-
-    document.getElementById('clearHistoryBtn').onclick = () => { state.redemptions = new Array(); saveState(); showToast('History cleared.'); };
-    document.getElementById('exportJsonBtn').onclick = () => {
-      const url = URL.createObjectURL(new Blob(new Array(JSON.stringify(state, null, 2)), { type: 'application/json' }));
-      const a = document.createElement('a'); a.href = url; a.download = 'solaris-backup-' + getDateKey(new Date()) + '.json'; a.click(); URL.revokeObjectURL(url);
-    };
-
-    document.getElementById('triggerRestoreBtn').onclick = () => document.getElementById('restoreInput').click();
-    document.getElementById('restoreInput').onchange = e => {
-      const f = e.target.files.item(0); if (!f) return;
+    document.getElementById('csvInput').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = ev => {
-        try { const p = JSON.parse(ev.target.result); if (typeof p.lifetimePts === 'number') { state = Object.assign({}, defaultState, p); saveState(); showToast('Backup restored!'); } }
-        catch (err) { showToast('Invalid JSON backup.'); }
+      r.onload = () => {
+        const lines = r.result.split(/\r?\n/).slice(1);
+        lines.forEach(line => {
+          const cols = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
+          if (!cols || cols.length < 3) return;
+          const clean = s => s.replace(/^"|"$/g, '').trim();
+          const title = clean(cols[1] || '');
+          const author = clean(cols[2] || '');
+          const shelf = clean(cols[18] || 'Unread');
+          if (!title) return;
+          const status = shelf.includes('currently-reading') ? 'Reading' : shelf.includes('read') && !shelf.includes('to-read') ? 'Finished' : 'Unread';
+          data.books.push({ id: Date.now() + Math.random(), title, author, status, cur: 0, tot: +clean(cols[11] || 300) || 300, notes: '' });
+        });
+        save();
       };
       r.readAsText(f);
-    };
+    });
 
-    document.getElementById('triggerCsvBtn').onclick = () => document.getElementById('csvInput').click();
-    document.getElementById('csvInput').onchange = e => {
-      const f = e.target.files.item(0); if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        const lines = ev.target.result.split(/\r?\n/); if (lines.length < 2) return;
-        const h = lines.at(0).split(',').map(x => x.replace(/"/g, '').trim().toLowerCase());
-        const tI = h.indexOf('title'), aI = h.indexOf('author'), pI = h.indexOf('number of pages'), sI = h.indexOf('exclusive shelf');
-        let c = 0;
-        for (let i = 1; i < lines.length; i++) {
-          if (!lines.at(i).trim()) continue;
-          const cols = lines.at(i).match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || new Array();
-          const cl = idx => (cols.at(idx) || '').replace(/^"|"$/g, '').trim();
-          const title = cl(tI); if (!title) continue;
-          const sh = cl(sI).toLowerCase(), status = sh === 'currently-reading' ? 'reading' : sh === 'read' ? 'finished' : 'unread';
-          const totalPages = parseInt(cl(pI), 10) || 300;
-          state.books.push({ id: 'gd_' + Date.now() + i, title, author: cl(aI), status, currentPage: status === 'finished' ? totalPages : 0, totalPages, notes: '' });
-          c++;
-        }
-        saveState(); showToast('Imported ' + c + ' books!');
-      };
-      r.readAsText(f);
-    };
+    function downloadChimeWav() {
+      const sr = 44100, len = sr * 1.2, buf = new ArrayBuffer(44 + len * 2), v = new DataView(buf);
+      const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      w(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); w(8, 'WAVEfmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true);
+      v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * 2, true);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr, env = Math.exp(-t * 3.5);
+        const s = (Math.sin(2 * Math.PI * 523.25 * t) + Math.sin(2 * Math.PI * 659.25 * t) + Math.sin(2 * Math.PI * 783.99 * t)) * 0.2 * env;
+        v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 32767, true);
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+      a.download = 'avalon-chime.wav'; a.click();
+    }
 
-    document.getElementById('downloadWavBtn').onclick = generateAvalonWav;
+    function renderAll() {
+      document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+      document.getElementById('crBalance').textContent = data.cr;
+      document.getElementById('loungeCr').textContent = `${data.cr} CR`;
+      document.getElementById('lifetimeCr').textContent = data.lifetime;
 
-    setInterval(updateClocks, 1000);
-    fetchWeather();
+      let curRank = RANKS[0], nextRank = RANKS[1];
+      for (let i = 0; i < RANKS.length; i++) {
+        if (data.lifetime >= RANKS[i].min) { curRank = RANKS[i]; nextRank = RANKS[i + 1] || null; }
+      }
+      document.getElementById('rankLabel').textContent = curRank.title;
+      document.getElementById('nextRankText').textContent = nextRank ? `LIFETIME CREDITS · NEXT RANK AT ${nextRank.min} CR` : 'MAX VOYAGER RANK ACHIEVED';
+      document.getElementById('rankBar').style.width = nextRank ? `${Math.min(100, ((data.lifetime - curRank.min) / (nextRank.min - curRank.min)) * 100)}%` : '100%';
+
+      document.getElementById('ritualList').innerHTML = data.rituals.map(r => `<div class="row-card ${r.done ? 'done' : ''}"><div class="row-main" onclick="toggleRitual(${r.id})"><div class="row-title">${r.name}</div><div class="row-sub">${r.note || ''}</div></div><span class="badge-cr">+${r.cr} CR</span></div>`).join('');
+      document.getElementById('objectiveList').innerHTML = data.objectives.map(o => `<div class="row-card ${o.done ? 'done' : ''}"><div class="row-main" onclick="toggleObjective(${o.id})"><div class="row-title">${o.task}</div><div class="row-sub">${o.date || ''}</div></div><span class="badge-cr">+${o.cr} CR</span></div>`).join('');
+
+      const counts = { all: data.books.length, Reading: 0, Unread: 0, Finished: 0 };
+      data.books.forEach(b => counts[b.status] = (counts[b.status] || 0) + 1);
+      document.querySelectorAll('#bookFilters .pill-btn').forEach(btn => {
+        const f = btn.dataset.filter;
+        btn.textContent = `${f === 'all' ? 'All' : f} (${counts[f] || 0})`;
+        btn.classList.toggle('active', data.bookFilter === f);
+      });
+      const shownBooks = data.books.filter(b => data.bookFilter === 'all' || b.status === data.bookFilter);
+      document.getElementById('bookList').innerHTML = shownBooks.map(b => `<div class="row-card"><div class="row-main" onclick="openBookUpd(${b.id})"><div class="row-title">${b.title}</div><div class="row-sub">${b.author} · ${b.status} (${b.cur}/${b.tot}p)</div></div><span class="badge-cr">${Math.round((b.cur / Math.max(1, b.tot)) * 100)}%</span></div>`).join('');
+
+      document.getElementById('moveSummary').textContent = `${data.moves.length} / ${data.moveGoal} Sessions`;
+      document.getElementById('moveBar').style.width = `${Math.min(100, (data.moves.length / data.moveGoal) * 100)}%`;
+      document.getElementById('moveList').innerHTML = data.moves.map(m => `<div class="row-card"><div class="row-main"><div class="row-title">${m.type}</div><div class="row-sub">${m.date} ${m.note ? '· ' + m.note : ''}</div></div><span class="badge-cr">+${m.cr} CR</span></div>`).join('');
+
+      document.getElementById('rewardList').innerHTML = data.rewards.map(rw => `<div class="row-card"><div class="row-main" onclick="redeemReward(${rw.id})"><div class="row-title">${rw.title}</div></div><span class="badge-cr">${rw.cost} CR</span></div>`).join('');
+      document.getElementById('historyList').innerHTML = data.history.map(h => `<div class="row-card"><div class="row-main"><div class="row-title">${h.title}</div><div class="row-sub">${h.date}</div></div><span class="badge-cr">-${h.cost} CR</span></div>`).join('');
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn, .view').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.target).classList.add('active');
+    }));
+    document.querySelectorAll('#bookFilters .pill-btn').forEach(btn => btn.addEventListener('click', () => {
+      data.bookFilter = btn.dataset.filter; save();
+    }));
+    document.getElementById('btnSound').addEventListener('click', () => { data.sound = !data.sound; save(); });
+    document.getElementById('btnNotify').addEventListener('click', () => { if ('Notification' in window) Notification.requestPermission(); });
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
     renderAll();
   </script>
 </body>
 </html>
+  
