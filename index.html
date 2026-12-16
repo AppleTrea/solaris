@@ -6,30 +6,31 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Solaris" />
-  <meta name="theme-color" content="#f6f8fc" />
+  <meta name="theme-color" content="#eef4f9" />
   <title>SOLARIS // Plus Ultra Sanctuary</title>
-
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fef3c7'/%3E%3Cstop offset='100%25' stop-color='%23e0f2fe'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='38' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='90' r='62' fill='none' stroke='%23d97706' stroke-width='6'/%3E%3Ccircle cx='90' cy='90' r='44' fill='none' stroke='%230284c7' stroke-width='3' stroke-dasharray='12 6'/%3E%3Cpolygon points='90,46 101,79 135,90 101,101 90,134 79,101 45,90 79,79' fill='%23d97706'/%3E%3Ccircle cx='90' cy='90' r='10' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
 
   <style>
     :root {
-      --bg-canvas: #f2f5f9;
-      --surface: rgba(255, 255, 255, 0.88);
-      --surface-solid: #ffffff;
-      --surface-tint: #f8fafc;
-      --azure: #0284c7;
-      --azure-deep: #0369a1;
-      --azure-glow: rgba(2, 132, 199, 0.12);
-      --champagne: #b47b2b;
-      --champagne-soft: rgba(180, 123, 43, 0.09);
-      --border-hairline: rgba(180, 123, 43, 0.24);
-      --border-subtle: rgba(15, 23, 42, 0.08);
-      --obsidian: #0b1120;
-      --text-primary: #0f172a;
-      --text-secondary: #64748b;
+      --bg-canvas: #eaf1f8;
+      --glass: rgba(255, 255, 255, 0.78);
+      --glass-strong: rgba(255, 255, 255, 0.92);
+      --cyan: #0ea5e9;
+      --cyan-bright: #38bdf8;
+      --cyan-deep: #0369a1;
+      --cyan-border: rgba(14, 165, 233, 0.38);
+      --cyan-glow: rgba(56, 189, 248, 0.14);
+      --brass: #b47b2b;
+      --brass-soft: rgba(180, 123, 43, 0.1);
+      --brass-border: rgba(180, 123, 43, 0.3);
+      --obsidian: #07111e;
+      --text-main: #0f172a;
+      --text-dim: #475569;
       --emerald: #059669;
       --crimson: #e11d48;
-      --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+      --font-display: 'Grandview Display', 'Outfit', 'Avenir Next', -apple-system, sans-serif;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -38,117 +39,125 @@
       margin: 0;
       padding: 0;
       background-color: var(--bg-canvas);
-      color: var(--text-primary);
-      font-family: var(--font-ui);
+      color: var(--text-main);
+      font-family: var(--font-display);
       -webkit-font-smoothing: antialiased;
     }
 
     body {
       padding: 28px 0 110px 0;
       background-image:
-        radial-gradient(ellipse at 50% -10%, rgba(56, 189, 248, 0.16) 0%, transparent 55%),
-        radial-gradient(ellipse at 90% 15%, rgba(217, 119, 6, 0.08) 0%, transparent 45%);
+        radial-gradient(circle at 50% -5%, rgba(56, 189, 248, 0.24) 0%, transparent 52%),
+        radial-gradient(circle at 90% 18%, rgba(217, 119, 6, 0.09) 0%, transparent 45%),
+        linear-gradient(180deg, #e6f0fa 0%, #f5f8fc 100%);
       min-height: 100vh;
     }
 
-    .container { max-width: 560px; margin: 0 auto; padding: 0 18px; }
+    .container { max-width: 560px; margin: 0 auto; padding: 0 16px; }
 
-    /* Sleek Top Header */
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       padding-bottom: 14px;
       margin-bottom: 16px;
-      border-bottom: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--cyan-border);
     }
 
     .date-sub {
       font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.9px;
-      color: var(--champagne);
+      letter-spacing: 1.4px;
+      color: var(--cyan-deep);
       text-transform: uppercase;
       white-space: nowrap;
     }
 
     .app-title {
-      font-size: 25px;
-      font-weight: 700;
-      letter-spacing: -0.4px;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
       margin: 2px 0 0;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      color: var(--text-main);
     }
 
-    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
 
     .icon-btn {
-      background: var(--surface-solid);
-      border: 1px solid var(--border-subtle);
+      background: var(--glass-strong);
+      border: 1px solid var(--cyan-border);
       border-radius: 50%;
-      width: 36px;
-      height: 36px;
-      font-size: 15px;
+      width: 35px;
+      height: 35px;
+      font-size: 14px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 2px 10px rgba(14, 165, 233, 0.12);
     }
 
     .lux-pill {
-      background: linear-gradient(135deg, #fffbeb, #f0f9ff);
-      border: 1px solid var(--border-hairline);
-      color: #854d0e;
+      background: linear-gradient(135deg, rgba(224, 242, 254, 0.9), rgba(254, 243, 199, 0.85));
+      border: 1px solid var(--cyan);
+      color: var(--cyan-deep);
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
+      letter-spacing: 0.6px;
       font-variant-numeric: tabular-nums;
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
       white-space: nowrap;
-      box-shadow: 0 2px 10px rgba(180, 123, 43, 0.1);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
     }
 
-    /* Glass Cards */
+        /* Frosted Passengers-Style Glass Cards with Cyan Corner Brackets */
     .card {
-      background: var(--surface);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border-hairline);
-      border-radius: 20px;
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--cyan-border);
+      border-radius: 18px;
       padding: 18px;
       margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 8px 28px rgba(14, 165, 233, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      position: relative;
     }
 
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+    .card::before, .card::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: var(--cyan);
+      border-style: solid;
+      pointer-events: none;
     }
 
+    .card::before { top: 6px; left: 6px; border-width: 1.5px 0 0 1.5px; border-top-left-radius: 6px; }
+    .card::after { bottom: 6px; right: 6px; border-width: 0 1.5px 1.5px 0; border-bottom-right-radius: 6px; }
+
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .card-header.clickable { cursor: pointer; user-select: none; }
 
     .card-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      letter-spacing: 0.4px;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
-      color: var(--azure-deep);
+      color: var(--cyan-deep);
     }
 
     .rank-badge {
-      background: var(--champagne-soft);
-      border: 1px solid var(--border-hairline);
+      background: var(--brass-soft);
+      border: 1px solid var(--brass-border);
       color: #854d0e;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
       padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
@@ -156,22 +165,22 @@
 
     .quote-text {
       font-size: 14.5px;
-      line-height: 1.55;
-      color: var(--text-primary);
+      font-weight: 400;
+      line-height: 1.6;
+      color: var(--text-main);
       margin: 12px 0 0;
       padding-left: 14px;
-      border-left: 2.5px solid var(--champagne);
+      border-left: 2px solid var(--cyan);
     }
 
-    /* Sleek Monorail Departure Display */
     .monorail-board {
-      background: linear-gradient(145deg, #0f172a, #1e293b);
+      background: linear-gradient(145deg, #07111e, #0f2138);
       color: #f8fafc;
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 16px;
       margin-top: 12px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 10px 26px rgba(7, 17, 30, 0.2), inset 0 0 20px rgba(56, 189, 248, 0.08);
     }
 
     .board-top {
@@ -180,29 +189,23 @@
       align-items: center;
       font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.6px;
-      color: #94a3b8;
+      letter-spacing: 1.1px;
+      color: #7dd3fc;
       margin-bottom: 4px;
     }
 
-    .status-light {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 10.5px;
-      white-space: nowrap;
-    }
-
-    .status-green { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.5); }
-    .status-amber { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.5); }
-    .status-red { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.5); }
+    .status-light { padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 10px; letter-spacing: 0.7px; white-space: nowrap; }
+    .status-green { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid #38bdf8; }
+    .status-amber { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid #f59e0b; }
+    .status-red { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 1px solid #f43f5e; }
 
     .digital-clock {
-      font-size: 36px;
-      font-weight: 700;
+      font-size: 38px;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 1px;
+      letter-spacing: 2px;
       color: #38bdf8;
+      text-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
       margin: 4px 0;
     }
 
@@ -210,96 +213,54 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.2);
       padding: 8px 12px;
       border-radius: 10px;
       font-size: 12px;
-      color: #e2e8f0;
+      color: #e0f2fe;
       margin-top: 10px;
     }
 
-    /* Telemetry Banners */
     .telemetry-banner {
-      background: linear-gradient(135deg, #f0f9ff, #fffbeb);
-      border: 1px solid rgba(2, 132, 199, 0.18);
+      background: linear-gradient(135deg, rgba(224, 242, 254, 0.75), rgba(254, 243, 199, 0.55));
+      border: 1px solid var(--cyan-border);
       border-radius: 12px;
       padding: 11px 13px;
       margin-top: 12px;
       font-size: 13px;
       line-height: 1.45;
-      color: var(--text-primary);
     }
 
-    .telemetry-banner strong { color: var(--azure-deep); font-weight: 700; }
+    .big-stat { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.5px; color: var(--cyan-deep); margin-top: 4px; }
+    .sub-stat { font-size: 11.5px; font-weight: 600; letter-spacing: 0.6px; color: var(--text-dim); margin-top: 2px; }
 
-    /* Stats & 7-Day Chart */
-    .big-stat {
-      font-size: 28px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.5px;
-      color: var(--azure-deep);
-      margin-top: 4px;
-    }
+    .progress-track { width: 100%; height: 7px; background: rgba(14, 165, 233, 0.14); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), #d97706); width: 0%; border-radius: 999px; transition: width 0.35s ease; }
 
-    .sub-stat {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 7px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 10px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--azure), #d97706);
-      width: 0%;
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
-
-    .chart-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-      align-items: end;
-      height: 104px;
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border-subtle);
-    }
-
+    .chart-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 104px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--cyan-border); }
     .chart-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
-    .chart-bar { width: 100%; max-width: 24px; background: linear-gradient(180deg, #38bdf8, #0284c7); border-radius: 6px; min-height: 5px; transition: height 0.3s ease; }
-    .chart-val { font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-secondary); margin-bottom: 4px; }
-    .chart-day { font-size: 11px; font-weight: 700; color: var(--text-primary); margin-top: 5px; }
+    .chart-bar { width: 100%; max-width: 24px; background: linear-gradient(180deg, #38bdf8, #0284c7); border-radius: 6px; min-height: 5px; }
+    .chart-val { font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-dim); margin-bottom: 4px; }
+    .chart-day { font-size: 11px; font-weight: 700; color: var(--text-main); margin-top: 5px; }
 
-    /* Buttons & Interactive Rows */
     .btn {
-      font-family: var(--font-ui);
-      font-size: 12.5px;
+      font-family: var(--font-display);
+      font-size: 12px;
       font-weight: 600;
+      letter-spacing: 0.4px;
       padding: 8px 14px;
       border-radius: 999px;
-      border: 1px solid rgba(2, 132, 199, 0.25);
-      background: var(--azure-glow);
-      color: var(--azure-deep);
+      border: 1px solid var(--cyan-border);
+      background: var(--cyan-glow);
+      color: var(--cyan-deep);
       cursor: pointer;
       white-space: nowrap;
     }
-
     .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--azure); color: #ffffff; border-color: var(--azure); box-shadow: 0 3px 10px rgba(2, 132, 199, 0.22); }
-    .btn-brass { background: var(--champagne-soft); border-color: var(--border-hairline); color: #854d0e; }
-    .btn-ghost { background: var(--surface-solid); border-color: var(--border-subtle); color: var(--text-secondary); }
+    .btn-primary { background: var(--cyan); color: #ffffff; border-color: var(--cyan); box-shadow: 0 3px 12px rgba(14, 165, 233, 0.25); }
+    .btn-brass { background: var(--brass-soft); border-color: var(--brass-border); color: #854d0e; }
+    .btn-ghost { background: var(--glass-strong); border-color: rgba(15, 23, 42, 0.12); color: var(--text-dim); }
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     .item-row {
@@ -308,200 +269,72 @@
       justify-content: space-between;
       gap: 10px;
       padding: 12px 14px;
-      background: var(--surface-tint);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
+      background: var(--glass-strong);
+      border: 1px solid rgba(14, 165, 233, 0.2);
+      border-radius: 13px;
       margin-bottom: 8px;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
-
-    .item-row.done {
-      border-color: rgba(5, 150, 105, 0.25);
-      background: #f0fdf4;
-    }
-
+    .item-row.done { border-color: rgba(5, 150, 105, 0.35); background: rgba(236, 253, 245, 0.9); }
     .item-left { display: flex; align-items: center; gap: 12px; }
-
-    .check-circle {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 2px solid var(--azure);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      color: transparent;
-      flex-shrink: 0;
-    }
-
+    .check-circle { width: 22px; height: 22px; border-radius: 50%; border: 1.8px solid var(--cyan); display: flex; align-items: center; justify-content: center; font-size: 12px; color: transparent; flex-shrink: 0; }
     .item-row.done .check-circle { background: var(--emerald); border-color: var(--emerald); color: #ffffff; font-weight: 800; }
-
-    .item-title { font-size: 14.5px; font-weight: 600; color: var(--text-primary); }
-    .item-row.done .item-title { text-decoration: line-through; color: var(--text-secondary); }
-    .item-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; line-height: 1.35; }
+    .item-title { font-size: 14.5px; font-weight: 600; color: var(--text-main); }
+    .item-row.done .item-title { text-decoration: line-through; color: var(--text-dim); }
+    .item-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; line-height: 1.35; }
 
     .pts-badge {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      color: #854d0e;
-      background: #fef3c7;
-      border: 1px solid rgba(217, 119, 6, 0.25);
+      letter-spacing: 0.4px;
+      color: var(--cyan-deep);
+      background: rgba(224, 242, 254, 0.85);
+      border: 1px solid var(--cyan-border);
       padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
-    .bounty-safe { border-left: 3.5px solid var(--azure); }
+    .bounty-safe { border-left: 3.5px solid var(--cyan); }
     .bounty-soon { border-left: 3.5px solid #d97706; background: #fffbeb; }
     .bounty-urgent { border-left: 3.5px solid var(--crimson); background: #fff1f2; }
 
-    /* Library & Notes */
     .filter-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 12px 0; }
-    .filter-tab {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: var(--surface-tint);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .filter-tab.active { background: var(--azure); color: #fff; border-color: var(--azure); }
+    .filter-tab { font-size: 12px; font-weight: 600; padding: 6px 13px; border-radius: 999px; background: var(--glass-strong); border: 1px solid var(--cyan-border); color: var(--text-dim); cursor: pointer; white-space: nowrap; }
+    .filter-tab.active { background: var(--cyan); color: #fff; border-color: var(--cyan); }
 
-    .book-card {
-      background: var(--surface-tint);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 10px;
-    }
+    .book-card { background: var(--glass-strong); border: 1px solid var(--cyan-border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .reading-notes-box { margin-top: 10px; padding: 9px 12px; background: #fffbeb; border-left: 3px solid var(--brass); border-radius: 8px; font-size: 12.5px; color: #78350f; white-space: pre-wrap; }
 
-    .reading-notes-box {
-      margin-top: 10px;
-      padding: 9px 12px;
-      background: #fffbeb;
-      border-left: 3px solid var(--champagne);
-      border-radius: 8px;
-      font-size: 12.5px;
-      color: #78350f;
-      white-space: pre-wrap;
-    }
-
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border-hairline);
-      display: flex;
-      justify-content: space-around;
-      padding: 10px 0 22px;
-      z-index: 90;
-    }
-
-    .nav-btn {
-      background: none;
-      border: none;
-      color: var(--text-secondary);
-      font-family: var(--font-ui);
-      font-size: 11px;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-    }
-
-    .nav-btn.active { color: var(--azure-deep); font-weight: 700; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--cyan-border); display: flex; justify-content: space-around; padding: 10px 0 22px; z-index: 90; }
+    .nav-btn { background: none; border: none; color: var(--text-dim); font-family: var(--font-display); font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .nav-btn.active { color: var(--cyan-deep); font-weight: 700; }
     .nav-icon { font-size: 19px; }
 
-    /* Views & Modals */
     .view-section { display: none; }
     .view-section.active { display: block; }
     .collapsed-body { display: none; }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 150;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(7, 17, 30, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 150; }
     .modal-backdrop.open { display: flex; }
-
-    .modal-box {
-      background: #ffffff;
-      border: 1px solid var(--border-hairline);
-      border-radius: 20px;
-      width: 100%;
-      max-width: 420px;
-      padding: 20px;
-      max-height: 88vh;
-      overflow-y: auto;
-      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
-    }
-
-    .modal-title { font-size: 15px; font-weight: 700; color: var(--azure-deep); margin-bottom: 14px; }
+    .modal-box { background: #ffffff; border: 1px solid var(--cyan); border-radius: 20px; width: 100%; max-width: 420px; padding: 20px; max-height: 88vh; overflow-y: auto; box-shadow: 0 20px 45px rgba(7, 17, 30, 0.25); }
+    .modal-title { font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--cyan-deep); margin-bottom: 14px; }
     .form-group { margin-bottom: 12px; }
-    .form-group label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 5px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    .form-group input, .form-group select, .form-group textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 14.5px;
-      font-family: var(--font-ui);
-    }
+    .form-group label { display: block; font-size: 11px; font-weight: 700; color: var(--text-dim); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.6px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 14.5px; font-family: var(--font-display); }
 
-    .toast {
-      position: fixed;
-      top: 32px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 10px 18px;
-      border-radius: 999px;
-      z-index: 250;
-      display: none;
-      white-space: nowrap;
-    }
+    .toast { position: fixed; top: 32px; left: 50%; transform: translateX(-50%); background: #07111e; color: #e0f2fe; border: 1px solid var(--cyan); font-size: 12.5px; font-weight: 600; letter-spacing: 0.4px; padding: 10px 18px; border-radius: 999px; z-index: 250; display: none; white-space: nowrap; }
   </style>
 </head>
-
 <body>
   <div id="toast" class="toast"></div>
 
   <div class="container">
     <div class="topbar">
       <div>
-        <div class="date-sub" id="topDateText">TUE, DEC 15, 2026</div>
+        <div class="date-sub" id="topDateText">WED, DEC 16, 2026</div>
         <h1 class="app-title">✨ Solaris</h1>
       </div>
       <div class="top-actions">
@@ -511,7 +344,6 @@
       </div>
     </div>
 
-    <!-- TAB 1: SANCTUARY -->
     <div id="view-sanctuary" class="view-section active">
       <div class="card">
         <div class="card-header">
@@ -521,10 +353,8 @@
         <p class="quote-text" id="dailyQuoteText"></p>
       </div>
 
-      <!-- Dynamic Slot Container (Swaps Morning vs Evening Automatically) -->
       <div id="dynamicScheduleSlots"></div>
 
-      <!-- Deadline-Aware Spire Objectives -->
       <div class="card">
         <div class="card-header">
           <span class="card-title">✦ Spire Objectives</span>
@@ -533,7 +363,6 @@
         <div id="bountyList" style="margin-top: 12px;"></div>
       </div>
 
-      <!-- Lifetime Output & 7-Day Sol Cycle Chart -->
       <div class="card">
         <div class="card-header">
           <span class="card-title">☀️ Solaris Telemetry</span>
@@ -541,14 +370,11 @@
         </div>
         <div class="big-stat" id="lifetimeSparksText">0 CR</div>
         <div class="sub-stat" id="nextRankText">LIFETIME CREDITS · NEXT RANK AT 150 CR</div>
-        <div class="progress-track">
-          <div class="progress-fill" id="rankProgressFill"></div>
-        </div>
+        <div class="progress-track"><div class="progress-fill" id="rankProgressFill"></div></div>
         <div class="chart-grid" id="cycleChart"></div>
       </div>
     </div>
 
-    <!-- TAB 2: ARCHIVES -->
     <div id="view-archives" class="view-section">
       <div class="card">
         <div class="card-header">
@@ -565,31 +391,30 @@
       </div>
     </div>
 
-    <!-- TAB 3: FLIGHT -->
-    <div id="view-flight" class="view-section">
+        <div id="view-flight" class="view-section">
       <div class="card">
         <div class="card-header">
-          <span class="card-title">🚲 Skyway &amp; Monorail Flight Log</span>
-          <button class="btn btn-primary" data-open="flightModal">+ Log Flight</button>
+          <span class="card-title">🚲 Skyway &amp; Movement Log</span>
+          <div class="btn-row">
+            <button class="btn btn-ghost" data-open="flightGoalModal">⚙️ Goal</button>
+            <button class="btn btn-primary" data-open="flightModal">+ Log Activity</button>
+          </div>
         </div>
-        <div class="big-stat" id="weeklyFlightText">0 / 3 Flights</div>
+        <div class="big-stat" id="weeklyFlightText">0 / 3 Sessions</div>
         <div class="sub-stat">WEEKLY MOVEMENT GOAL · NO PENALTY FOR REST DAYS</div>
-        <div class="progress-track" style="margin-bottom: 14px;">
-          <div class="progress-fill" id="weeklyFlightFill"></div>
-        </div>
+        <div class="progress-track" style="margin-bottom: 14px;"><div class="progress-fill" id="weeklyFlightFill"></div></div>
         <div id="flightList"></div>
       </div>
     </div>
 
-    <!-- TAB 4: LOUNGE -->
     <div id="view-lounge" class="view-section">
       <div class="card">
         <div class="card-header">
           <span class="card-title">🏛️ Grand Concourse Lounge</span>
           <button class="btn btn-brass" data-open="rewardModal">+ Add Reward</button>
         </div>
-        <p style="font-size: 13.5px; color: var(--text-secondary); margin: 10px 0;">
-          Spend Concourse Credits on guilt-free rest and treats without ever lowering your Voyager rank.
+        <p style="font-size: 13.5px; color: var(--text-dim); margin: 10px 0;">
+          Spend Concourse Credits on guilt-free rest and treats without lowering your Voyager rank.
         </p>
         <div style="font-size: 13.5px; font-weight: 600; color: #854d0e; margin-bottom: 12px;">
           Available Balance: <strong id="availableSparksText">0 CR</strong>
@@ -606,9 +431,7 @@
       </div>
 
       <div class="card">
-        <div class="card-header">
-          <span class="card-title">💾 Backup, Audio &amp; Goodreads</span>
-        </div>
+        <div class="card-header"><span class="card-title">💾 Backup, Audio &amp; Goodreads</span></div>
         <div class="btn-row" style="margin-top: 12px;">
           <button class="btn" id="exportJsonBtn">Export Backup (.JSON)</button>
           <button class="btn btn-ghost" id="triggerRestoreBtn">Restore Backup</button>
@@ -621,167 +444,95 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-view="sanctuary">
-      <span class="nav-icon">✨</span>
-      <span>Sanctuary</span>
-    </button>
-    <button class="nav-btn" data-view="archives">
-      <span class="nav-icon">📚</span>
-      <span>Archives</span>
-    </button>
-    <button class="nav-btn" data-view="flight">
-      <span class="nav-icon">🚲</span>
-      <span>Flight</span>
-    </button>
-    <button class="nav-btn" data-view="lounge">
-      <span class="nav-icon">🏛️</span>
-      <span>Lounge</span>
-    </button>
+    <button class="nav-btn active" data-view="sanctuary"><span class="nav-icon">✨</span><span>Sanctuary</span></button>
+    <button class="nav-btn" data-view="archives"><span class="nav-icon">📚</span><span>Archives</span></button>
+    <button class="nav-btn" data-view="flight"><span class="nav-icon">🚲</span><span>Flight</span></button>
+    <button class="nav-btn" data-view="lounge"><span class="nav-icon">🏛️</span><span>Lounge</span></button>
   </nav>
 
-  <!-- Modal: Schedule Settings -->
-  <div id="scheduleModal" class="modal-backdrop">
+    <div id="scheduleModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-title">⚙️ Monorail &amp; Sleep Schedule</div>
-      <div class="form-group"><label>Target Wake-Up Time</label><input type="time" id="cfgWakeTime" value="08:00" /></div>
-      <div class="form-group"><label>Morning Out-the-Door Time</label><input type="time" id="cfgLeaveTime" value="09:00" /></div>
-      <div class="form-group"><label>Commute to Royal Oak Station (Minutes)</label><input type="number" id="cfgCommuteMins" value="25" min="1" max="180" /></div>
-      <div class="form-group"><label>Target Bedtime / Lights-Out</label><input type="time" id="cfgBedTime" value="00:00" /></div>
-      <div class="form-group"><label>Apple Music Playlist Link (Paste your playlist link here)</label><input type="url" id="cfgMusicUrl" placeholder="https://apple.com..." /></div>
-      <div class="btn-row" style="justify-content: flex-end;">
-        <button class="btn btn-ghost" data-close="scheduleModal">Cancel</button>
-        <button class="btn btn-primary" id="saveScheduleBtn">Save Schedule</button>
-      </div>
+      <div class="form-group"><label>Wake-Up Time</label><input type="time" id="cfgWakeTime" value="08:00" /></div>
+      <div class="form-group"><label>Out-the-Door Time</label><input type="time" id="cfgLeaveTime" value="09:00" /></div>
+      <div class="form-group"><label>Commute to Royal Oak (Mins)</label><input type="number" id="cfgCommuteMins" value="25" /></div>
+      <div class="form-group"><label>Target Bedtime</label><input type="time" id="cfgBedTime" value="00:00" /></div>
+      <div class="form-group"><label>Apple Music Link</label><input type="url" id="cfgMusicUrl" /></div>
+      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-ghost" data-close="scheduleModal">Cancel</button><button class="btn btn-primary" id="saveScheduleBtn">Save</button></div>
     </div>
   </div>
 
-  <!-- Modal: Custom Ritual -->
   <div id="ritualModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-title">New Calibration Ritual</div>
-      <div class="form-group"><label>Ritual Name</label><input type="text" id="ritualName" placeholder="e.g., Morning stretch on sky-terrace" /></div>
-      <div class="form-group"><label>Sanctuary Note</label><input type="text" id="ritualFlavor" placeholder="e.g., Fresh air overlooking the Grand Concourse" /></div>
-      <div class="form-group">
-        <label>Concourse Credits (CR)</label>
-        <select id="ritualPts">
-          <option value="10">+10 CR</option>
-          <option value="15">+15 CR</option>
-          <option value="20">+20 CR</option>
-          <option value="25">+25 CR</option>
-          <option value="50">+50 CR</option>
-        </select>
-      </div>
-      <div class="btn-row" style="justify-content: flex-end;">
-        <button class="btn btn-ghost" data-close="ritualModal">Cancel</button>
-        <button class="btn btn-primary" id="addRitualBtn">Add Ritual</button>
-      </div>
+      <div class="form-group"><label>Name</label><input type="text" id="ritualName" /></div>
+      <div class="form-group"><label>Note</label><input type="text" id="ritualFlavor" /></div>
+      <div class="form-group"><label>Credits</label><select id="ritualPts"><option value="10">+10 CR</option><option value="15">+15 CR</option><option value="20">+20 CR</option><option value="25">+25 CR</option><option value="50">+50 CR</option></select></div>
+      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-ghost" data-close="ritualModal">Cancel</button><button class="btn btn-primary" id="addRitualBtn">Add</button></div>
     </div>
   </div>
 
-  <!-- Modal: Spire Objective -->
   <div id="bountyModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-title">New Spire Objective</div>
-      <div class="form-group"><label>One-Time Task</label><input type="text" id="bountyName" placeholder="e.g., Organize desk &amp; cables" /></div>
-      <div class="form-group"><label>Deadline (Optional)</label><input type="date" id="bountyDeadline" /></div>
-      <div class="form-group">
-        <label>Credit Reward</label>
-        <select id="bountyPts">
-          <option value="15">+15 CR (Quick Task)</option>
-          <option value="30">+30 CR (Concourse Errand)</option>
-          <option value="50">+50 CR (Major Objective)</option>
-          <option value="100">+100 CR (Plus Ultra Milestone)</option>
-        </select>
-      </div>
-      <div class="btn-row" style="justify-content: flex-end;">
-        <button class="btn btn-ghost" data-close="bountyModal">Cancel</button>
-        <button class="btn btn-primary" id="addBountyBtn">Add Objective</button>
-      </div>
+      <div class="form-group"><label>Task</label><input type="text" id="bountyName" /></div>
+      <div class="form-group"><label>Deadline</label><input type="date" id="bountyDeadline" /></div>
+      <div class="form-group"><label>Credits</label><select id="bountyPts"><option value="15">+15 CR</option><option value="30">+30 CR</option><option value="50">+50 CR</option><option value="100">+100 CR</option></select></div>
+      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-ghost" data-close="bountyModal">Cancel</button><button class="btn btn-primary" id="addBountyBtn">Save</button></div>
     </div>
   </div>
 
-  <!-- Modal: New Book -->
-  <div id="bookModal" class="modal-backdrop">
+    <div id="bookModal" class="modal-backdrop">
     <div class="modal-box">
-      <div class="modal-title">Log Book to Great Hall</div>
+      <div class="modal-title">Log Book</div>
       <div class="form-group"><label>Title</label><input type="text" id="bookTitle" /></div>
       <div class="form-group"><label>Author</label><input type="text" id="bookAuthor" /></div>
-      <div class="form-group">
-        <label>Status</label>
-        <select id="bookStatus">
-          <option value="unread">Unread</option>
-          <option value="reading">Reading</option>
-          <option value="finished">Finished</option>
-        </select>
-      </div>
+      <div class="form-group"><label>Status</label><select id="bookStatus"><option value="unread">Unread</option><option value="reading">Reading</option><option value="finished">Finished</option></select></div>
       <div class="form-group"><label>Current Page</label><input type="number" id="bookCurrentPage" value="0" /></div>
       <div class="form-group"><label>Total Pages</label><input type="number" id="bookTotalPages" value="300" /></div>
-      <div class="form-group"><label>Reading Notes (Optional)</label><textarea id="bookNotes" rows="3" placeholder="Reflections, quotes, or thoughts..."></textarea></div>
-      <div class="btn-row" style="justify-content: flex-end;">
-        <button class="btn btn-ghost" data-close="bookModal">Cancel</button>
-        <button class="btn btn-primary" id="addBookBtn">Save Book</button>
-      </div>
+      <div class="form-group"><label>Reading Notes</label><textarea id="bookNotes" rows="2"></textarea></div>
+      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-ghost" data-close="bookModal">Cancel</button><button class="btn btn-primary" id="addBookBtn">Save</button></div>
     </div>
   </div>
 
-  <!-- Modal: Update Book Progress & Notes -->
   <div id="progressModal" class="modal-backdrop">
     <div class="modal-box">
-      <div class="modal-title">Update Reading Progress (+15 CR)</div>
-      <p id="progressBookTitle" style="font-size: 13px; color: var(--text-secondary); margin-top: 0;"></p>
+      <div class="modal-title">Update Reading (+15 CR)</div>
+      <p id="progressBookTitle" style="font-size:13px;color:var(--text-dim);margin-top:0;"></p>
       <div class="form-group"><label>Current Page</label><input type="number" id="updatePageInput" /></div>
-      <div class="form-group"><label>Reading Notes</label><textarea id="updateNotesInput" rows="3" placeholder="Add or edit your reading notes..."></textarea></div>
-      <div class="btn-row" style="justify-content: flex-end;">
-        <button class="btn btn-ghost" data-close="progressModal">Cancel</button>
-        <button class="btn btn-primary" id="saveProgressBtn">Save &amp; Claim +15 CR</button>
-      </div>
+      <div class="form-group"><label>Reading Notes</label><textarea id="updateNotesInput" rows="3"></textarea></div>
+      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-ghost" data-close="progressModal">Cancel</button><button class="btn btn-primary" id="saveProgressBtn">Save</button></div>
     </div>
   </div>
 
-  <!-- Modal: Log Flight / Bike Ride -->
+  <div id="flightGoalModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">Weekly Movement Goal</div>
+      <div class="form-group"><label>Target Sessions Per Week</label><input type="number" id="cfgFlightGoal" value="3" min="1" max="21" /></div>
+      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-ghost" data-close="flightGoalModal">Cancel</button><button class="btn btn-primary" id="saveFlightGoalBtn">Save Goal</button></div>
+    </div>
+  </div>
+
   <div id="flightModal" class="modal-backdrop">
     <div class="modal-box">
-      <div class="modal-title">Log Skyway / Bike Flight</div>
-      <div class="form-group">
-        <label>Activity Type</label>
-        <select id="flightType">
-          <option value="🚲 Bike Ride (Skyway Flight)">🚲 Bike Ride (Skyway Flight)</option>
-          <option value="🚶 Concourse Walk / Patrol">🚶 Concourse Walk / Patrol</option>
-          <option value="⚡ Strength / Gravity Training">⚡ Strength / Gravity Training</option>
-          <option value="🧘 Stretching / Mobility">🧘 Stretching / Mobility</option>
-        </select>
-      </div>
-      <div class="form-group"><label>Duration / Notes</label><input type="text" id="flightNotes" placeholder="e.g., 35 min ride around the lake" /></div>
-      <div class="form-group">
-        <label>Credit Reward</label>
-        <select id="flightPts">
-          <option value="20">+20 CR (Light Patrol)</option>
-          <option value="35">+35 CR (Standard Flight)</option>
-          <option value="50">+50 CR (Long-Range Expedition)</option>
-        </select>
-      </div>
-      <div class="btn-row" style="justify-content: flex-end;">
-        <button class="btn btn-ghost" data-close="flightModal">Cancel</button>
-        <button class="btn btn-primary" id="addFlightBtn">Log Flight</button>
-      </div>
+      <div class="modal-title">Log Movement / Ride</div>
+      <div class="form-group"><label>Activity</label><select id="flightType"><option value="🚲 Bike Ride">🚲 Bike Ride</option><option value="🚶 Outdoor Walk">🚶 Outdoor Walk</option><option value="⚡ Strength / Workout">⚡ Strength / Workout</option><option value="🧘 Stretching / Yoga">🧘 Stretching / Yoga</option></select></div>
+      <div class="form-group"><label>Duration / Notes</label><input type="text" id="flightNotes" placeholder="e.g., 35 min bike ride" /></div>
+      <div class="form-group"><label>Credits</label><select id="flightPts"><option value="20">+20 CR</option><option value="35">+35 CR</option><option value="50">+50 CR</option></select></div>
+      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-ghost" data-close="flightModal">Cancel</button><button class="btn btn-primary" id="addFlightBtn">Log</button></div>
     </div>
   </div>
 
-  <!-- Modal: New Reward -->
   <div id="rewardModal" class="modal-backdrop">
     <div class="modal-box">
-      <div class="modal-title">Add Grand Concourse Reward</div>
-      <div class="form-group"><label>Reward Title</label><input type="text" id="rewardName" placeholder="e.g., Iced Matcha &amp; Pastry" /></div>
-      <div class="form-group"><label>Credit Cost (CR)</label><input type="number" id="rewardCost" value="100" /></div>
-      <div class="btn-row" style="justify-content: flex-end;">
-        <button class="btn btn-ghost" data-close="rewardModal">Cancel</button>
-        <button class="btn btn-brass" id="addRewardBtn">Save Reward</button>
-      </div>
+      <div class="modal-title">Add Concourse Reward</div>
+      <div class="form-group"><label>Reward Title</label><input type="text" id="rewardName" /></div>
+      <div class="form-group"><label>Cost (CR)</label><input type="number" id="rewardCost" value="100" /></div>
+      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-ghost" data-close="rewardModal">Cancel</button><button class="btn btn-brass" id="addRewardBtn">Save</button></div>
     </div>
   </div>
-  
+
   <script>
     if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js'); }
 
@@ -798,17 +549,20 @@
       '"Every small spark of kindness toward yourself feeds the hopeful wolf." — Plus Ultra Archive'
     );
 
-    const STORAGE_KEY = 'solaris_utopia_v3';
+    const STORAGE_KEY = 'solaris_utopia_v4';
     const defaultRewards = new Array(
       { id: 'rw1', title: 'Cozy Spire & Concourse Evening', cost: 100 },
       { id: 'rw2', title: 'Monorail Cafe & Treat Run', cost: 250 },
       { id: 'rw3', title: 'World\'s Fair Pavilion Supply Drop', cost: 500 }
     );
+    const defaultBooks = new Array(
+      { id: 'b1', title: 'Tomorrow, and Tomorrow, and Tomorrow', author: 'Gabrielle Zevin', status: 'reading', currentPage: 94, totalPages: 397, notes: '' }
+    );
 
     const defaultState = {
       lifetimePts: 0, availablePts: 0, muted: false, lastResetDate: new Date().toDateString(),
-      isHomeToday: false, onTimeMorningStreak: 0, lastMorningBonusDate: '',
-      onTimeSleepStreak: 0, lastSleepBonusDate: '',
+      isHomeToday: false, weeklyFlightGoal: 3,
+      onTimeMorningStreak: 0, lastMorningBonusDate: '', onTimeSleepStreak: 0, lastSleepBonusDate: '',
       weatherCache: '10°C · Partly Cloudy (Burnaby)',
       schedule: {
         wakeTime: '08:00', leaveTime: '09:00', commuteMins: 25, bedTime: '00:00',
@@ -829,18 +583,13 @@
         { id: 'r6', title: 'Wash & Dry Hair', flavor: 'Full World\'s Fair spa & radiant restoration ritual', pts: 50, done: false },
         { id: 'r7', title: 'Read a Chapter', flavor: 'Quiet pages beside the monorail garden overlook', pts: 15, done: false }
       ),
-      bounties: new Array(),
-      books: new Array({ id: 'b1', title: 'Tomorrow, and Tomorrow, and Tomorrow', author: 'Gabrielle Zevin', status: 'reading', currentPage: 94, totalPages: 397, notes: '' }),
-      flights: new Array(),
-      rewards: defaultRewards.slice(),
-      redemptions: new Array(),
-      cycleHistory: {}
+      bounties: new Array(), books: defaultBooks.slice(), flights: new Array(),
+      rewards: defaultRewards.slice(), redemptions: new Array(), cycleHistory: {}
     };
 
-    let state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
-    if (!Array.isArray(state.rewards) || state.rewards.length === 0) {
-      state.rewards = defaultRewards.slice();
-    }
+        let state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
+    if (!Array.isArray(state.rewards) || state.rewards.length === 0) state.rewards = defaultRewards.slice();
+    if (!Array.isArray(state.books) || state.books.length === 0) state.books = defaultBooks.slice();
 
     let bookFilter = 'all', activeBookId = null, manualCollapse = { morning: null, evening: null };
 
@@ -906,9 +655,11 @@
     function fmt12(d) { return d.toLocaleTimeString(new Array(), { hour: 'numeric', minute: '2-digit' }); }
     function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
 
-     function renderDynamicSchedule() {
+    function renderDynamicSchedule() {
       const box = document.getElementById('dynamicScheduleSlots');
-      const now = new Date(), hr = now.getHours(), isMorn = hr < 12, isAft = hr >= 12 && hr < 17;
+      const now = new Date(), hr = now.getHours();
+      const isMorn = hr >= 5 && hr < 12;
+      const isAft = hr >= 12 && hr < 17;
       const mOpen = manualCollapse.morning !== null ? !manualCollapse.morning : isMorn;
       const eOpen = manualCollapse.evening !== null ? !manualCollapse.evening : !isMorn;
       const dRit = state.rituals.filter(r => r.done).length, dMorn = state.morningSteps.filter(m => m.done).length;
@@ -1018,18 +769,8 @@
 
     function renderBooks() {
       const tabs = document.querySelectorAll('#bookFilterTabs .filter-tab');
-      const cnt = {
-        all: state.books.length,
-        reading: state.books.filter(b => b.status === 'reading').length,
-        unread: state.books.filter(b => b.status === 'unread').length,
-        finished: state.books.filter(b => b.status === 'finished').length
-      };
-      if (tabs.length === 4) {
-        tabs.at(0).textContent = 'All (' + cnt.all + ')';
-        tabs.at(1).textContent = 'Reading (' + cnt.reading + ')';
-        tabs.at(2).textContent = 'Unread (' + cnt.unread + ')';
-        tabs.at(3).textContent = 'Finished (' + cnt.finished + ')';
-      }
+      const cnt = { all: state.books.length, reading: state.books.filter(b => b.status === 'reading').length, unread: state.books.filter(b => b.status === 'unread').length, finished: state.books.filter(b => b.status === 'finished').length };
+      if (tabs.length === 4) { tabs.at(0).textContent = 'All (' + cnt.all + ')'; tabs.at(1).textContent = 'Reading (' + cnt.reading + ')'; tabs.at(2).textContent = 'Unread (' + cnt.unread + ')'; tabs.at(3).textContent = 'Finished (' + cnt.finished + ')'; }
       const list = document.getElementById('bookList');
       const shown = bookFilter === 'all' ? state.books : state.books.filter(b => b.status === bookFilter);
       if (!shown.length) { list.innerHTML = '<div class="sub-stat" style="text-align:center;padding:12px 0;">No volumes in this shelf.</div>'; return; }
@@ -1046,10 +787,11 @@
     function renderFlights() {
       const weekAgo = Date.now() - 604800000;
       const cnt = state.flights.filter(f => f.ts >= weekAgo).length;
-      document.getElementById('weeklyFlightText').textContent = cnt + ' / 3 Flights';
-      document.getElementById('weeklyFlightFill').style.width = Math.min(100, Math.round((cnt / 3) * 100)) + '%';
+      const goal = state.weeklyFlightGoal || 3;
+      document.getElementById('weeklyFlightText').textContent = cnt + ' / ' + goal + ' Sessions';
+      document.getElementById('weeklyFlightFill').style.width = Math.min(100, Math.round((cnt / goal) * 100)) + '%';
       const list = document.getElementById('flightList');
-      if (!state.flights.length) { list.innerHTML = '<div class="sub-stat" style="text-align:center;padding:10px 0;">No flights logged yet.</div>'; return; }
+      if (!state.flights.length) { list.innerHTML = '<div class="sub-stat" style="text-align:center;padding:10px 0;">No movement sessions logged yet. Tap + Log Activity after your next ride or workout!</div>'; return; }
       list.innerHTML = state.flights.map(f =>
         '<div class="item-row done" style="cursor:default;"><div><div class="item-title">' + esc(f.type) + '</div><div class="item-sub">' + esc(f.notes || '') + ' · ' + esc(f.dateStr) + '</div></div><div class="pts-badge">+' + f.pts + ' CR</div></div>'
       ).join('');
@@ -1066,7 +808,7 @@
       ).join('');
     }
 
-      function generateAvalonWav() {
+    function generateAvalonWav() {
       const sr = 22050, samples = Math.floor(sr * 1.6), buf = new ArrayBuffer(44 + samples * 2), v = new DataView(buf);
       const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
       ws(0, 'RIFF'); v.setUint32(4, 36 + samples * 2, true); ws(8, 'WAVE'); ws(12, 'fmt '); v.setUint32(16, 16, true);
@@ -1101,6 +843,8 @@
           document.getElementById('cfgCommuteMins').value = state.schedule.commuteMins;
           document.getElementById('cfgBedTime').value = state.schedule.bedTime;
           document.getElementById('cfgMusicUrl').value = state.schedule.musicUrl;
+        } else if (open.dataset.open === 'flightGoalModal') {
+          document.getElementById('cfgFlightGoal').value = state.weeklyFlightGoal || 3;
         }
         document.getElementById(open.dataset.open).classList.add('open');
         return;
@@ -1111,7 +855,7 @@
 
       const tog = e.target.closest('[data-toggle]');
       if (tog) {
-        const k = tog.dataset.toggle, isM = new Date().getHours() < 12;
+        const k = tog.dataset.toggle, hr = new Date().getHours(), isM = hr >= 5 && hr < 12;
         const cur = manualCollapse[k] !== null ? !manualCollapse[k] : (k === 'morning' ? isM : !isM);
         manualCollapse[k] = cur;
         renderDynamicSchedule();
@@ -1158,8 +902,7 @@
         const b = state.books.find(i => i.id === edBk.dataset.editBook);
         if (b) {
           activeBookId = b.id;
-          const lbl = document.getElementById('progressBookTitle') || document.getElementById('progressBookLabel');
-          if (lbl) lbl.textContent = b.title + ' (of ' + b.totalPages + ' pages)';
+          document.getElementById('progressBookTitle').textContent = b.title + ' (of ' + b.totalPages + ' pages)';
           document.getElementById('updatePageInput').value = b.currentPage;
           document.getElementById('updateNotesInput').value = b.notes || '';
           document.getElementById('progressModal').classList.add('open');
@@ -1211,7 +954,7 @@
       }
     });
 
-      document.getElementById('chimeBtn').onclick = playAvalonJingle;
+    document.getElementById('chimeBtn').onclick = playAvalonJingle;
     document.getElementById('muteBtn').onclick = () => { state.muted = !state.muted; saveState(); };
 
     document.getElementById('saveScheduleBtn').onclick = () => {
@@ -1224,6 +967,12 @@
       if (url) state.schedule.musicUrl = url;
       document.getElementById('scheduleModal').classList.remove('open');
       saveState(); showToast('Schedule updated!');
+    };
+
+    document.getElementById('saveFlightGoalBtn').onclick = () => {
+      state.weeklyFlightGoal = Math.max(1, parseInt(document.getElementById('cfgFlightGoal').value, 10) || 3);
+      document.getElementById('flightGoalModal').classList.remove('open');
+      saveState(); showToast('Weekly movement goal updated!');
     };
 
     document.getElementById('addRitualBtn').onclick = () => {
@@ -1271,15 +1020,14 @@
 
     document.getElementById('addFlightBtn').onclick = () => {
       const type = document.getElementById('flightType').value;
-      const noteEl = document.getElementById('flightNotes') || document.getElementById('flightNote');
-      const notes = noteEl ? noteEl.value.trim() : '';
+      const notes = document.getElementById('flightNotes').value.trim();
       const pts = parseInt(document.getElementById('flightPts').value, 10) || 35;
       const dateStr = new Date().toLocaleDateString(new Array(), { month: 'short', day: 'numeric', year: 'numeric' });
       state.flights.unshift({ id: 'fl_' + Date.now(), type, notes, pts, dateStr, ts: Date.now() });
       awardSparks(pts); playSuccessChime();
-      if (noteEl) noteEl.value = '';
+      document.getElementById('flightNotes').value = '';
       document.getElementById('flightModal').classList.remove('open');
-      saveState(); showToast('Flight logged: +' + pts + ' CR!');
+      saveState(); showToast('Activity logged: +' + pts + ' CR!');
     };
 
     document.getElementById('addRewardBtn').onclick = () => {
