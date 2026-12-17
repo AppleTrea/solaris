@@ -809,20 +809,21 @@
     }
     
     function loadLocalWeather() {
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          async pos => {
-            const lat = pos.coords.latitude.toFixed(4);
-            const lon = pos.coords.longitude.toFixed(4);
-            const city = await getCityLabel(lat, lon);
-            fetchWxAt(lat, lon, city);
-          },
-          () => fetchWxAt('49.2488', '-122.9805', 'BURNABY'),
-          { timeout: 5000 }
-        );
-      } else {
-        fetchWxAt('49.2488', '-122.9805', 'BURNABY');
+      if (!navigator.geolocation) {
+        localWx.text = 'GPS UNAVAILABLE';
+        renderTimeSections();
+        return;
       }
+      navigator.geolocation.getCurrentPosition(
+        async pos => {
+          const lat = pos.coords.latitude.toFixed(4);
+          const lon = pos.coords.longitude.toFixed(4);
+          const city = await getCityLabel(lat, lon);
+          fetchWxAt(lat, lon, city);
+        },
+        () => { localWx.text = 'LOCATION ACCESS REQUIRED'; renderTimeSections(); },
+        { timeout: 5000 }
+      );
     }
     loadLocalWeather();
     
