@@ -618,13 +618,21 @@
 
     function renderTimeSections() {
       const now = new Date(), hr = now.getHours(), day = now.getDay();
-      const todayKey = now.toISOString().slice(0, 10), isWeekday = day >= 1 && day <= 5;
+      const localDateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const todayKey = localDateKey, isWeekday = day >= 1 && day <= 5;
       const nowSecs = hr * 3600 + now.getMinutes() * 60 + now.getSeconds();
       const s = data.schedule, leaveM = minsOf(s.leave), bedM = minsOf(s.bed) || 1440;
       const arriveWork = fmt12(leaveM + (+s.workMins || 40));
+      if (hr >= 7 && hr < 17 && isWeekday && data.homeUntilNextWorkday) {
+        data.homeUntilNextWorkday = false;
+        localStorage.setItem(KEY, JSON.stringify(data));
+      }
+      if (hr >= 17 && data.eveningDateKey !== todayKey) {
+        data.eveningDateKey = todayKey;
+        data.eveningDepartMins = hr * 60 + now.getMinutes();
+        localStorage.setItem(KEY, JSON.stringify(data));
+      }
 
-      if (hr >= 7 && hr < 17 && isWeekday && data.homeUntilNextWorkday) data.homeUntilNextWorkday = false;
-      if (hr >= 17 && data.eveningDateKey !== todayKey) { data.eveningDateKey = todayKey; data.eveningDepartMins = hr * 60 + now.getMinutes(); }
 
       const activeBand = getActiveBand(hr);
       const order = [activeBand, ...['morning', 'midday', 'night'].filter(b => b !== activeBand)];
@@ -1051,8 +1059,48 @@
     document.getElementById('btnSound').addEventListener('click', () => { data.sound = !data.sound; playChime(); save(); });
 
     setInterval(renderTimeSections, 1000);
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+
+    // Add a controllerchange listener and reg.update() check so that whenever you push an update to GitHub, Chrome detects it and seamlessly refreshes the tab on its own:
+    if ('serviceWorker' in navigator) {
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
+
+      // Note: { updateViaCache: 'none' } tells Chrome never to serve sw.js itself from the HTTP cache either, so it spots your GitHub edits within seconds.
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+          reg.update();
+        });
+      });
+    }
+
     renderAll();
+
+    // Force Solaris to recalculate time-of-day cards, transit ETAs, and date header when waking on iOS
+    function syncSolarisClock() {
+      if (typeof renderAll === 'function') {
+        renderAll();
+      } else {
+        renderTimeSections();
+      }
+    }
+    
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncSolarisClock();
+      }
+    });
+    
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) {
+        syncSolarisClock();
+      }
+    });
+
   </script>
 </body>
 </html>
