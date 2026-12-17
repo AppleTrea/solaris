@@ -288,9 +288,16 @@
           <summary class="sec-head">
             <h2 class="sec-title">
             <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            Deck Archives<span class="fold-arrow"></span></h2>
-            <button class="btn-sm" onclick="openModal('modalBook')">+ Add Book</button>
+            Deck Archives<span class="fold-arrow"></span></h2>            
+            <div style="display:flex;gap:6px;">
+              <button class="btn-sm" id="btnUndoBook" onclick="undoDeleteBook()" style="display:none;">↺ Undo</button>
+              <button class="btn-sm" onclick="openModal('modalBook')">+ Add Book</button>
+            </div>
           </summary>
+          <div style="position:relative;margin-bottom:10px;">
+            <input type="text" id="bookSearch" oninput="renderAll()" placeholder="Search title, author, or reading notes..." style="width:100%;padding:9px 32px 9px 11px;border:1px solid var(--border-gold);border-radius:3px;font-family:var(--font-sans);font-size:13px;background:var(--bg-limestone);color:var(--navy-deep);" />
+            <button type="button" onclick="document.getElementById('bookSearch').value='';renderAll();" title="Clear search" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--navy-muted);font-size:15px;cursor:pointer;padding:2px 5px;">×</button>
+          </div>
           <div class="filter-row" id="bookFilters">
             <button class="pill-btn active" data-filter="all">All (0)</button>
             <button class="pill-btn" data-filter="Reading">Reading (0)</button>
@@ -518,17 +525,40 @@
 
   <div class="modal-backdrop" id="modalBookUpd">
     <div class="modal-box">
-      <h3 class="sec-title" style="margin-bottom:12px;">Update Pages (+15 CR)</h3>
+      <h3 class="sec-title" style="margin-bottom:12px;">Edit Archive Entry</h3>
       <input type="hidden" id="updBookId" />
+      <div class="field"><label>Title</label><input type="text" id="updTitle" /></div>
+      <div class="field"><label>Writer</label><input type="text" id="updAuthor" /></div>
+      <div class="field"><label>Status</label>
+        <select id="updStatus">
+          <option value="Unread">Unread</option>
+          <option value="Reading">Reading</option>
+          <option value="Finished">Finished</option>
+        </select>
+      </div>
+      <div class="field"><label>Started Date</label><input type="date" id="updStart" /></div>
       <div class="field"><label>Current Page</label><input type="number" id="updCur" /></div>
-      <div class="field"><label>Total Pages</label><input type="number" id="updTot" /></div>
-      <div class="field"><label>Reading Notes</label><textarea id="updNotes" rows="3"></textarea></div>
-      <div class="modal-actions">
-        <button class="btn-sm" onclick="closeModals()">Cancel</button>
-        <button class="btn-primary" onclick="saveBookProgress()">Save</button>
+      <div class="field"><label>Page Count</label><input type="number" id="updTot" /></div>
+      <div class="field"><label>Notes</label><textarea id="updNotes" rows="3"></textarea></div>
+      <div class="modal-actions" style="justify-content:space-between;">
+        <button type="button" class="btn-sm" style="color:var(--crimson);border-color:var(--crimson);" onclick="askPurgeBook()">Purge Entry</button>
+        <div style="display:flex;gap:8px;"><button class="btn-sm" onclick="closeModals()">Cancel</button><button class="btn-primary" onclick="saveBookProgress()">Save</button></div>
       </div>
     </div>
   </div>
+
+    <div class="modal-backdrop" id="modalConfirmPurge">
+      <div class="modal-box" style="text-align:center;">
+        <div class="date-sub" style="margin-bottom:4px;">DECK ARCHIVES PROTOCOL</div>
+        <h3 class="sec-title" style="justify-content:center;margin-bottom:8px;">Purge Entry from Archives?</h3>
+        <p class="row-sub" id="purgeBookName" style="margin:0 0 16px;"></p>
+        <div class="modal-actions" style="justify-content:center;">
+          <button class="btn-sm" onclick="closeModals()">Cancel</button>
+          <button class="btn-primary" style="background:var(--crimson);border-color:var(--crimson);" onclick="executePurgeBook()">Confirm Purge</button>
+        </div>
+      </div>
+    </div>
+
 
   <div class="modal-backdrop" id="modalGoal">
     <div class="modal-box">
@@ -1025,25 +1055,65 @@
       document.getElementById('bkTitle').value = ''; document.getElementById('bkAuthor').value = ''; document.getElementById('bkNotes').value = '';
       closeModals(); save();
     }
+    
     function openBookUpd(id) {
-      const b = data.books.find(x => x.id === id); if (!b) return;
-      document.getElementById('updBookId').value = id;
-      document.getElementById('updCur').value = b.cur;
+      const b = data.books.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('updBookId').value = b.id;
+      document.getElementById('updTitle').value = b.title || '';
+      document.getElementById('updAuthor').value = b.author || '';
+      document.getElementById('updStatus').value = b.status || 'Unread';
+      document.getElementById('updStart').value = b.start || '';
+      document.getElementById('updCur').value = b.cur || 0;
+      document.getElementById('updTot').value = b.tot || 300;
       document.getElementById('updNotes').value = b.notes || '';
-      document.getElementById('updTot').value = b.tot;
       openModal('modalBookUpd');
     }
+
     function saveBookProgress() {
-      const b = data.books.find(x => x.id === +document.getElementById('updBookId').value); if (!b) return;
-      b.cur = +document.getElementById('updCur').value || b.cur;
-      b.notes = document.getElementById('updNotes').value.trim();
-      b.updated = new Date().toISOString().slice(0, 10);
+      const id = +document.getElementById('updBookId').value;
+      const b = data.books.find(x => x.id === id);
+      if (!b) return;
+      b.title = document.getElementById('updTitle').value.trim() || b.title;
+      b.author = document.getElementById('updAuthor').value.trim();
+      b.status = document.getElementById('updStatus').value;
+      b.start = document.getElementById('updStart').value;
+      b.cur = +document.getElementById('updCur').value || 0;
       b.tot = +document.getElementById('updTot').value || b.tot;
-      if (b.cur >= b.tot) { b.cur = b.tot; b.status = 'Finished'; }
-      else if (b.cur > 0 && b.status === 'Unread') { b.status = 'Reading'; }
-      earn(15); closeModals(); save();
+      b.notes = document.getElementById('updNotes').value.trim();
+      if (b.cur >= b.tot) b.status = 'Finished';
+      closeModals(); save();
     }
-    const delBook = id => { data.books = data.books.filter(x => x.id !== id); save(); };
+
+    function askPurgeBook() {
+      const id = +document.getElementById('updBookId').value;
+      const b = data.books.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('purgeBookName').textContent = `"${b.title}" will be removed from Deck Archives.`;
+      closeModals(); openModal('modalConfirmPurge');
+    }
+    
+    function executePurgeBook() {
+      const id = +document.getElementById('updBookId').value;
+      closeModals(); delBook(id);
+    }
+    
+    let bookTrash = [];
+
+    function delBook(id) {
+      const pos = data.books.findIndex(item => item.id === id);
+      if (pos === -1) return;
+      const [entry] = data.books.splice(pos, 1);
+      bookTrash.push({ entry, pos });
+      save();
+    }
+    
+    function undoDeleteBook() {
+      if (!bookTrash.length) return;
+      const { entry, pos } = bookTrash.pop();
+      data.books.splice(Math.min(pos, data.books.length), 0, entry);
+      save();
+    }
 
     function openGoalModal() { document.getElementById('goalInput').value = data.moveGoal; openModal('modalGoal'); }
     function saveGoal() { data.moveGoal = Math.max(1, +document.getElementById('goalInput').value || 3); closeModals(); save(); }
@@ -1265,11 +1335,22 @@
       const counts = { all: data.books.length, Reading: 0, Unread: 0, Finished: 0 };
       data.books.forEach(b => counts[b.status] = (counts[b.status] || 0) + 1);
       document.querySelectorAll('#bookFilters .pill-btn').forEach(btn => { const f = btn.dataset.filter; btn.textContent = `${f === 'all' ? 'All' : f} (${counts[f] || 0})`; btn.classList.toggle('active', data.bookFilter === f); });
-      document.getElementById('bookList').innerHTML = data.books.filter(b => data.bookFilter === 'all' || b.status === data.bookFilter).map(b => {
+      
+      const q = (document.getElementById('bookSearch')?.value || '').trim().toLowerCase();
+      const filteredBooks = data.books.filter(b => {
+        const matchTab = data.bookFilter === 'all' || b.status === data.bookFilter;
+        const matchSearch = !q ||
+          (b.title || '').toLowerCase().includes(q) ||
+          (b.author || '').toLowerCase().includes(q) ||
+          (b.notes || '').toLowerCase().includes(q);
+        return matchTab && matchSearch;
+      });
+
+      document.getElementById('bookList').innerHTML = filteredBooks.length ? filteredBooks.map(b => {
         const pct = Math.min(100, Math.round((b.cur / Math.max(1, b.tot)) * 100));
         const dates = [b.start ? `Started ${b.start}` : '', b.updated ? `Updated ${b.updated}` : ''].filter(Boolean).join(' · ');
-        return `<div class="book-card"><div class="book-top"><div><div class="book-title">${b.title}</div><div class="book-author">${b.author}</div>${dates ? `<div class="row-sub">${dates}</div>` : ''}</div><div style="display:flex;gap:5px;align-items:center;"><button class="btn-sm" onclick="openBookUpd(${b.id})">Log Pages</button><button class="mini-btn del" onclick="delBook(${b.id})">×</button></div></div><div class="prog-bar" style="margin-top:11px;"><div class="prog-fill" style="width:${pct}%"></div></div><div class="book-foot"><span>PAGE ${b.cur} / ${b.tot} (${pct}%)</span><span>${b.status}</span></div><div class="note-box" onclick="openBookUpd(${b.id})">${b.notes || 'Tap to add reading notes...'}</div></div>`;
-      }).join('');
+        return `<div class="book-card"><div class="book-top"><div><div class="book-title">${b.title}</div><div class="book-author">${b.author}</div>${dates ? `<div class="row-sub">${dates}</div>` : ''}</div><div style="display:flex;gap:5px;align-items:center;"><button class="btn-sm" onclick="openBookUpd(${b.id})">Edit</button></div></div><div class="prog-bar" style="margin-top:11px;"><div class="prog-fill" style="width:${pct}%"></div></div><div class="book-foot"><span>PAGE ${b.cur} / ${b.tot} (${pct}%)</span><span>${b.status}</span></div><div class="note-box" onclick="openBookUpd(${b.id})">${b.notes || 'Tap to add reading notes...'}</div></div>`;
+      }).join('') : `<div class="row-sub">${q ? 'No matching books found.' : 'No books in this shelf yet.'}</div>`;
 
       const wk = weekMovesCount();
       document.getElementById('moveSummary').textContent = `${wk} / ${data.moveGoal} Sessions`;
