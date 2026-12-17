@@ -945,6 +945,7 @@
         setTimeout(() => {
           item.done = true;
           item.completedAt = getSolarisTimestamp();
+          item.completedTime = Date.now();
           save();
         }, 500);
         return;
@@ -952,10 +953,10 @@
     
       item.done = !item.done;
       item.completedAt = item.done ? getSolarisTimestamp() : null;
+      item.completedTime = item.done ? Date.now() : null;
       if (item.done) playChime();
       save();
     }
-
                   
     function togglePinObjective(id) {
       const o = data.objectives.find(x => x.id === id); if (!o) return;
@@ -1211,7 +1212,9 @@
 
     function renderArchives() {
       const activeEng = data.engineeringLog.filter(x => !x.done);
-      const doneEng = data.engineeringLog.filter(x => x.done);
+      const doneEng = data.engineeringLog
+        .filter(x => x.done)
+        .sort((a, b) => (b.completedTime || b.id) - (a.completedTime || a.id));
       const doneObj = data.objectives.filter(x => x.done);
     
       document.getElementById('engActiveList').innerHTML = activeEng.length
