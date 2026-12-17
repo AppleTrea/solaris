@@ -611,7 +611,7 @@
         RANKS.map((rk, i) => `<div class="rank-tier ${i === curIdx ? 'cur' : i > curIdx ? 'locked' : ''}"><span>${rk.title}</span><span>${rk.min} CR</span></div>`).join('');
     }
 
-    const getActiveBand = hr => (hr >= 7 && hr < 12) ? 'morning' : (hr >= 12 && hr < 17) ? 'midday' : 'night';
+    const getActiveBand = hr => (hr >= 7 && hr < 10) ? 'morning' : (hr >= 10 && hr < 17) ? 'midday' : 'night';
     const isPanelOpen = (band, activeBand) => (data.openPanels && typeof data.openPanels[band] === 'boolean') ? data.openPanels[band] : band === activeBand;
     function toggleBand(band) { const activeBand = getActiveBand(new Date().getHours()); data.openPanels[band] = !isPanelOpen(band, activeBand); save(); }
     function markImHome() { data.homeUntilNextWorkday = true; save(); }
@@ -646,7 +646,7 @@
             <div class="tod-head" onclick="toggleBand('morning')">
               <div>
                 <div class="tod-title"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg> Airlock Departure · Skyway Transit</div>
-                <div class="tod-meta">7:00 am – 12:00 pm · Out ${fmt12(leaveM)} · Studio ${arriveWork}</div>
+                <div class="tod-meta">7:00 am – 10:00 am · Out ${ fmt12( leaveM)} · Studio ${ arriveWork}</div>
               </div>
               <span class="tod-arrow">${open ? '▴' : '▾'}</span>
             </div>
@@ -672,12 +672,12 @@
           return `<div class="tod-card ${activeBand === 'midday' ? 'featured' : ''}">
             <div class="tod-head" onclick="toggleBand('midday')">
               <div>
-                <div class="tod-title"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> Studio Shift · Coalition Deck</div>
-                <div class="tod-meta">12:00 pm – 5:00 pm · Studio Operations</div></div>
+                <div class="tod-title"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> World-Forge Spire · Coalition Bridge</div>
+                <div class="tod-meta">10:00 am – 5:00 pm · Active World-Building</div>
               <span class="tod-arrow">${open ? '▴' : '▾'}</span>
             </div>
             <div class="tod-body ${open ? 'open' : ''}">
-              <div class="row-sub">Active shift at The Coalition Studio · Custom telemetry module standing by.</div>
+              <div class="row-sub">Level design operations at The Coalition Studio · Custom telemetry module standing by.</div>
             </div>
           </div>`;
         },
@@ -692,7 +692,7 @@
             <div class="tod-head" onclick="toggleBand('night')">
               <div>
                 <div class="tod-title"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg> Hibernation Pod · Homestead Rest</div>
-                <div class="tod-meta">5:00 pm – 5:00 am · Target Bedtime ${fmt12(bedM)}</div>
+                <div class="tod-meta">5:00 pm – 7:00 am · Target Bedtime ${ fmt12( bedM)}</div>
               </div>
               <span class="tod-arrow">${open ? '▴' : '▾'}</span>
             </div>
