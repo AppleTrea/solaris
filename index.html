@@ -655,7 +655,7 @@
               <div class="transit-box">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
                   <div><div class="row-title">Depart by ${fmt12(leaveM)}</div><div class="row-sub">Arrive at The Coalition Studio ~${arriveWork} (${s.workMins} min)</div></div>
-                  <div class="cd-clock">${diff > 0 ? fmtSecs(diff) : 'DEPARTED'}</div>
+                  <div class="cd-clock">${hr < 7 ? 'STANDBY' : diff > 0 ? fmtSecs(diff) : 'DEPARTED'}</div>
                 </div>
                 <div style="margin-top:8px;"><a class="btn-sm" href="${toWorkMaps}" target="_blank" rel="noopener">Google Maps Live Transit</a></div>
               </div>
