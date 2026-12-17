@@ -196,10 +196,9 @@
     details.card-fold[open] .fold-arrow::after { content: '▴'; }
     details.card-fold:not([open]) .fold-arrow::after { content: '▾'; }
 
-    .drag-grip { cursor: grab; color: var(--gold); font-size: 16px; padding: 8px 10px 8px 2px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-    #objectiveList.sorting, #objectiveList.sorting * { user-select: none; -webkit-user-select: none; }
+    #objectiveList .row-card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .row-card.dragging { opacity: 0.94; background: var(--surface-white); border-color: var(--gold); transform: scale(1.02); box-shadow: 0 10px 24px rgba(20, 27, 41, 0.18); z-index: 20; position: relative; transition: none; }
 
-    .row-card.dragging { opacity: 0.92; background: var(--surface-white); border-color: var(--gold); box-shadow: 0 6px 18px rgba(20, 27, 41, 0.14); z-index: 20; position: relative; }
     
   </style>
 </head>
@@ -944,31 +943,50 @@
       save();
     }
 
-    function startDragObj(e, id) {
-      e.preventDefault();
-      window.getSelection()?.removeAllRanges();
-      const list = document.getElementById('objectiveList');
+    function prepDragObj(e, id) {
+      if (e.target.closest('button')) return;
       const card = e.target.closest('.row-card');
-      if (!card) return;
-      list.classList.add('sorting');
-      card.classList.add('dragging');
+      const list = document.getElementById('objectiveList');
+      if (!card || !list) return;
+      const pt = e.touches ? e.touches[0] : e;
+      const startY = pt.clientY;
+      let dragging = false;
+      const timer = setTimeout(() => {
+        dragging = true;
+        window.getSelection()?.removeAllRanges();
+        card.classList.add('dragging');
+        if (navigator.vibrate) navigator.vibrate(15);
+      }, 200);
       const onMove = ev => {
+        const curY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        if (!dragging) {
+          if (Math.abs(curY - startY) > 8) { clearTimeout(timer); cleanup(); }
+          return;
+        }
+        ev.preventDefault();
         const cards = [...list.querySelectorAll('.row-card:not(.dragging)')];
-        const next = cards.find(c => ev.clientY < c.getBoundingClientRect().top + c.offsetHeight / 2);
+        const next = cards.find(c => curY < c.getBoundingClientRect().top + c.offsetHeight / 2);
         list.insertBefore(card, next || null);
       };
+      const cleanup = () => {
+        window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('touchend', onUp);
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+      };
       const onUp = () => {
+        clearTimeout(timer); cleanup();
+        if (!dragging) return;
         card.classList.remove('dragging');
-        list.classList.remove('sorting');
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
         const ids = [...list.querySelectorAll('.row-card')].map(c => +c.dataset.id);
         const done = data.objectives.filter(o => o.done);
         data.objectives = [...ids.map(i => data.objectives.find(o => o.id === i)).filter(Boolean), ...done];
         save();
       };
-      window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onUp);
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
     }
         
     function addObjective() {
@@ -1438,7 +1456,7 @@
       document.getElementById('rankBar').style.width = nextRank ? `${Math.min(100, ((data.lifetime - curRank.min) / (nextRank.min - curRank.min)) * 100)}%` : '100%';
       renderTelemetry();
 
-      document.getElementById('objectiveList').innerHTML = data.objectives.filter(o => !o.done).map((o, idx) => `<div class="row-card ${o.done ? 'done' : ''} ${o.pinned ? 'pinned' : ''}" data-id="${o.id}"><span class="drag-grip" onpointerdown="startDragObj(event, ${o.id})">⋮⋮</span><div class="row-main" onclick="toggleObjective(${o.id}, this)"><div class="row-title">${o.pinned ? '★ ' : ''}${o.task}</div>${o.date ? `<div class="row-sub">Due ${o.date}</div>` : ''}</div><div class="row-actions"><button class="mini-btn ${o.pinned ? 'on' : ''}" onclick="togglePinObjective(${o.id})" title="Priority Pin">★</button><span class="badge-cr">+${o.cr} CR</span><button class="btn-sm" onclick="openEditObj(${o.id})">Edit</button></div></div>`).join('');
+      document.getElementById('objectiveList').innerHTML = data.objectives.filter(o => !o.done).map((o, idx) => `<div class="row-card ${o.done ? 'done' : ''} ${o.pinned ? 'pinned' : ''}" data-id="${o.id}">ontouchstart="prepDragObj(event, ${o.id})" onmousedown="prepDragObj(event, ${o.id})"><div class="row-main" onclick="toggleObjective(${o.id}, this)"><div class="row-title">${o.pinned ? '★ ' : ''}${o.task}</div>${o.date ? `<div class="row-sub">Due ${o.date}</div>` : ''}</div><div class="row-actions"><button class="mini-btn ${o.pinned ? 'on' : ''}" onclick="togglePinObjective(${o.id})" title="Priority Pin">★</button><span class="badge-cr">+${o.cr} CR</span><button class="btn-sm" onclick="openEditObj(${o.id})">Edit</button></div></div>`).join('');
 
       const counts = { all: data.books.length, Reading: 0, Unread: 0, Finished: 0 };
       data.books.forEach(b => counts[b.status] = (counts[b.status] || 0) + 1);
