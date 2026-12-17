@@ -175,6 +175,26 @@
       color: var(--gold);
     }
 
+    details.card-fold > summary {
+      list-style: none;
+      cursor: pointer;
+    }
+    details.card-fold > summary::-webkit-details-marker {
+      display: none;
+    }
+    details.card-fold:not([open]) > summary {
+      border-bottom: none;
+      padding-bottom: 0;
+      margin-bottom: 0;
+    }
+    .fold-arrow {
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+    details.card-fold[open] .fold-arrow::after { content: '▴'; }
+    details.card-fold:not([open]) .fold-arrow::after { content: '▾'; }
     
   </style>
 </head>
@@ -224,70 +244,78 @@
       <!-- Dynamic Time-of-Day Priority Cards (7am-12pm | 12pm-5pm | 5pm-5am Hibernation Pod) -->
       <div id="timePrioritySlot"></div>
 
+      <!-- Plus Ultra Directives -->
       <section class="card">
-        <div class="sec-head">
-          <h2 class="sec-title">
+        <details class="card-fold" open>
+          <summary class="sec-head">
+            <h2 class="sec-title">
             <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            Plus Ultra Directives
-          </h2>
-          <button class="btn-sm" id="btnUndoObj" onclick="undoDeleteObj()" style="display:none;">↺ Undo</button>
-          <div style="display:flex;gap:6px;">
-            <button class="btn-sm" onclick="sortDirectivesByDate()" title="Sort by Due Date">Sort Date</button>            
-            <button class="btn-sm" onclick="openModal('modalObjective')">+ Directive</button>            
-          </div>
-        </div>
-        <div class="item-list" id="objectiveList"></div>
-      </section>
+            Plus Ultra Directives<span class="fold-arrow"></span></h2>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-sm" onclick="sortDirectivesByDate()" title="Sort by Due Date">Sort Date</button>            
+              <button class="btn-sm" onclick="openModal('modalObjective')">+ Directive</button>
+              <button class="btn-sm" id="btnUndoObj" onclick="undoDeleteObj()" style="display:none;">↺ Undo</button>
+            </div>
+          </summary>
+          <div class="item-list" id="objectiveList"></div>
+        </details>
+      </section>     
 
       <!-- Graphical Solaris Telemetry & CSV Export -->
       <section class="card">
-        <div class="sec-head">
-          <h2 class="sec-title">
+        <details class="card-fold" open>
+          <summary class="sec-head">
+            <h2 class="sec-title">
             <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            Solaris Telemetry
-          </h2>
-          <button class="btn-sm" onclick="exportTelemetryCsv()">Export CSV</button>
-        </div>
-        <div class="row-sub" id="nextRankText">LIFETIME CREDITS: 0 CR · NEXT RANK AT 150 CR</div>
-        <div class="prog-bar"><div class="prog-fill" id="rankBar" style="width:0%"></div></div>
-        <div class="telem-grid" id="telemStats"></div>
-        <div id="telemChart"></div>
-      </section>
+            Solaris Telemetry<span class="fold-arrow"></span></h2>
+            <button class="btn-sm" onclick="exportTelemetryCsv()">Export CSV</button>
+          </summary>
+          <div class="row-sub" id="nextRankText">LIFETIME CREDITS: 0 CR · NEXT RANK AT 150 CR</div>
+          <div class="prog-bar"><div class="prog-fill" id="rankBar" style="width:0%"></div></div>
+          <div class="telem-grid" id="telemStats"></div>
+          <div id="telemChart"></div>
+        </details>
+      </section>     
+      
     </main>
 
     <!-- TAB 2: ARCHIVES -->
     <main id="view-archives" class="view">
+      
+      <!-- Deck Archives -->
       <section class="card">
-        <div class="sec-head">
-          <h2 class="sec-title">
+        <details class="card-fold" open>
+          <summary class="sec-head">
+            <h2 class="sec-title">
             <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            Deck Archives
-          </h2>
-          <button class="btn-sm" onclick="openModal('modalBook')">+ Add Book</button>
-        </div>
-        <div class="filter-row" id="bookFilters">
-          <button class="pill-btn active" data-filter="all">All (0)</button>
-          <button class="pill-btn" data-filter="Reading">Reading (0)</button>
-          <button class="pill-btn" data-filter="Unread">Unread (0)</button>
-          <button class="pill-btn" data-filter="Finished">Finished (0)</button>
-        </div>
-        <div class="item-list" id="bookList"></div>
+            Deck Archives<span class="fold-arrow"></span></h2>
+            <button class="btn-sm" onclick="openModal('modalBook')">+ Add Book</button>
+          </summary>
+          <div class="filter-row" id="bookFilters">
+            <button class="pill-btn active" data-filter="all">All (0)</button>
+            <button class="pill-btn" data-filter="Reading">Reading (0)</button>
+            <button class="pill-btn" data-filter="Unread">Unread (0)</button>
+            <button class="pill-btn" data-filter="Finished">Finished (0)</button>
+          </div>
+          <div class="item-list" id="bookList"></div>
+        </details>
       </section>
       
       <!-- SOLARIS ENGINEERING LOG -->
       <section class="card">
-        <div class="sec-head">
-          <h2 class="sec-title">
+        <details class="card-fold" open>
+          <summary class="sec-head">
+            <h2 class="sec-title">
             <svg class="ico" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-            Solaris Engineering Log
-          </h2>
-          <button class="btn-sm" id="btnUndoEng" onclick="undoDeleteEng()" style="display:none;">↺ Undo</button>
-        </div>
-        <div style="display:flex;gap:8px;margin-bottom:12px;">
-          <input type="text" id="engInput" placeholder="Log future app update or fix..." style="flex:1;padding:9px 10px;border:1px solid var(--border-gold);border-radius:3px;font-family:var(--font-sans);font-size:13px;background:var(--bg-limestone);" />
-          <button class="btn-primary" onclick="addEngineeringTask()">+ Log</button>
-        </div>
-        <div class="item-list" id="engActiveList"></div>
+            Solaris Engineering Log<span class="fold-arrow"></span></h2>
+            <button class="btn-sm" id="btnUndoEng" onclick="undoDeleteEng()" style="display:none;">↺ Undo</button>
+          </summary>
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <input type="text" id="engInput" placeholder="Log future app update or fix..." style="flex:1;padding:9px 10px;border:1px solid var(--border-gold);border-radius:3px;font-family:var(--font-sans);font-size:13px;background:var(--bg-limestone);" />
+            <button class="btn-primary" onclick="addEngineeringTask()">+ Log</button>
+          </div>
+          <div class="item-list" id="engActiveList"></div>
+        </details>
       </section>
 
       <!-- COMPLETED ENGINEERING ARCHIVE -->
@@ -316,6 +344,8 @@
 
     <!-- TAB 3: REC DECK -->
     <main id="view-recdeck" class="view">
+      
+      <!-- Zero-G Athletics -->
       <section class="card">
         <div class="sec-head">
           <h2 class="sec-title">
@@ -336,27 +366,34 @@
 
     <!-- TAB 4: LOUNGE -->
     <main id="view-lounge" class="view">
+      
+      <!-- Concourse Lounge -->
       <section class="card">
-        <div class="sec-head">
-          <h2 class="sec-title">
+        <details class="card-fold" open>
+          <summary class="sec-head">
+            <h2 class="sec-title">
             <svg class="ico" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
-            Concourse Lounge
-          </h2>
-          <button class="btn-sm" onclick="openModal('modalReward')">+ New Reward</button>
-        </div>
-        <p class="row-sub" style="margin-top:0;">Spend earned credits on guilt-free leisure without affecting your Voyager rank.</p>
-        <div class="row-sub" style="margin-bottom:8px;">Current Balance: <strong id="loungeCr">0 CR</strong></div>
-        <div id="rewardTiers"></div>
+            Concourse Lounge<span class="fold-arrow"></span></h2>
+            <button class="btn-sm" onclick="openModal('modalReward')">+ New Reward</button>
+          </summary>
+          <p class="row-sub" style="margin-top:0;">Spend earned credits on guilt-free leisure without affecting your Voyager rank.</p>
+          <div class="row-sub" style="margin-bottom:8px;">Current Balance: <strong id="loungeCr">0 CR</strong></div>
+          <div id="rewardTiers"></div>
+        </details>
       </section>
-
+     
+      <!-- Past Redemptions -->
       <section class="card">
-        <div class="sec-head">
-          <h2 class="sec-title">Past Redemptions</h2>
-          <button class="btn-sm" onclick="clearHistory()">Clear</button>
-        </div>
-        <div class="item-list" id="historyList"></div>
+        <details class="card-fold" open>
+          <summary class="sec-head">
+            <h2 class="sec-title">Past Redemptions<span class="fold-arrow"></span></h2>
+            <button class="btn-sm" onclick="clearHistory()">Clear</button>
+          </summary>
+          <div class="item-list" id="historyList"></div>
+        </details>
       </section>
 
+      <!-- Homestead Data Core & Passenger Manifest -->
       <section class="card">
         <div class="sec-head">
           <h2 class="sec-title">Homestead Data Core &amp; Passenger Manifest</h2>
