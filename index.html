@@ -672,8 +672,9 @@
           return `<div class="tod-card ${activeBand === 'midday' ? 'featured' : ''}">
             <div class="tod-head" onclick="toggleBand('midday')">
               <div>
-                <div class="tod-title"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> World-Forge Spire · Coalition Bridge</div>
+                <div class="tod-title"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> World-Forge Spire · Coalition Bridge</div>
                 <div class="tod-meta">10:00 am – 5:00 pm · Active World-Building</div>
+              </div>
               <span class="tod-arrow">${open ? '▴' : '▾'}</span>
             </div>
             <div class="tod-body ${open ? 'open' : ''}">
@@ -681,6 +682,7 @@
             </div>
           </div>`;
         },
+
 
         night: () => {
           const open = isPanelOpen('night', activeBand);
