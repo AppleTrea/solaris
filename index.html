@@ -547,18 +547,46 @@
     </div>
   </div>
 
-    <div class="modal-backdrop" id="modalConfirmPurge">
-      <div class="modal-box" style="text-align:center;">
-        <div class="date-sub" style="margin-bottom:4px;">DECK ARCHIVES PROTOCOL</div>
-        <h3 class="sec-title" style="justify-content:center;margin-bottom:8px;">Purge Entry from Archives?</h3>
-        <p class="row-sub" id="purgeBookName" style="margin:0 0 16px;"></p>
-        <div class="modal-actions" style="justify-content:center;">
-          <button class="btn-sm" onclick="closeModals()">Cancel</button>
-          <button class="btn-primary" style="background:var(--crimson);border-color:var(--crimson);" onclick="executePurgeBook()">Confirm Purge</button>
-        </div>
+  <div class="modal-backdrop" id="modalConfirmPurge">
+    <div class="modal-box" style="text-align:center;">
+      <div class="date-sub" style="margin-bottom:4px;">DECK ARCHIVES PROTOCOL</div>
+      <h3 class="sec-title" style="justify-content:center;margin-bottom:8px;">Purge Entry from Archives?</h3>
+      <p class="row-sub" id="purgeBookName" style="margin:0 0 16px;"></p>
+      <div class="modal-actions" style="justify-content:center;">
+        <button class="btn-sm" onclick="closeModals()">Cancel</button>
+        <button class="btn-primary" style="background:var(--crimson);border-color:var(--crimson);" onclick="executePurgeBook()">Confirm Purge</button>
       </div>
     </div>
+  </div>
 
+  <div class="modal-backdrop" id="modalEditObj">
+    <div class="modal-box">
+      <h3 class="sec-title" style="margin-bottom:12px;">Edit Directive</h3>
+      <input type="hidden" id="editObjId" />
+      <div class="field"><label>Directive</label><input type="text" id="editObjTask" /></div>
+      <div class="field"><label>Due Date (Optional)</label><input type="date" id="editObjDate" /></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-bottom:12px;cursor:pointer;">
+        <input type="checkbox" id="editObjPin" /> Pin as High Priority
+      </label>
+      <div class="field"><label>Credits</label><input type="number" id="editObjCr" step="5" /></div>
+      <div class="modal-actions" style="justify-content:space-between;">
+        <button type="button" class="btn-sm" style="color:var(--crimson);border-color:var(--crimson);" onclick="deleteEditedObj()">Delete</button>
+        <div style="display:flex;gap:8px;"><button class="btn-sm" onclick="closeModals()">Cancel</button><button class="btn-primary" onclick="saveEditedObj()">Save</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalEditEng">
+    <div class="modal-box">
+      <h3 class="sec-title" style="margin-bottom:12px;">Edit Engineering Log</h3>
+      <input type="hidden" id="editEngId" />
+      <div class="field"><label>Update / Fix</label><input type="text" id="editEngTask" /></div>
+      <div class="modal-actions" style="justify-content:space-between;">
+        <button type="button" class="btn-sm" style="color:var(--crimson);border-color:var(--crimson);" onclick="deleteEditedEng()">Delete</button>
+        <div style="display:flex;gap:8px;"><button class="btn-sm" onclick="closeModals()">Cancel</button><button class="btn-primary" onclick="saveEditedEng()">Save</button></div>
+      </div>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="modalGoal">
     <div class="modal-box">
@@ -920,6 +948,33 @@
       document.getElementById('objTask').value = ''; document.getElementById('objDate').value = ''; document.getElementById('objPin').checked = false;
       closeModals(); sortDirectivesByDate();
     }
+
+    function openEditObj(id) {
+      const o = data.objectives.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById('editObjId').value = o.id;
+      document.getElementById('editObjTask').value = o.task || '';
+      document.getElementById('editObjDate').value = o.date || '';
+      document.getElementById('editObjPin').checked = !!o.pinned;
+      document.getElementById('editObjCr').value = o.cr || 30;
+      openModal('modalEditObj');
+    }
+
+    function saveEditedObj() {
+      const id = +document.getElementById('editObjId').value;
+      const o = data.objectives.find(x => x.id === id);
+      if (!o) return;
+      o.task = document.getElementById('editObjTask').value.trim() || o.task;
+      o.date = document.getElementById('editObjDate').value;
+      o.pinned = document.getElementById('editObjPin').checked;
+      o.cr = +document.getElementById('editObjCr').value || o.cr;
+      closeModals(); sortDirectivesByDate();
+    }
+    
+    function deleteEditedObj() {
+      const id = +document.getElementById('editObjId').value;
+      closeModals(); delObjective(id);
+    }
         
     function getSolarisTimestamp() {
       const d = new Date();
@@ -968,6 +1023,27 @@
       });
       input.value = '';
       save();
+    }
+
+    function openEditEng(id) {
+      const e = data.engineeringLog.find(x => x.id === id);
+      if (!e) return;
+      document.getElementById('editEngId').value = e.id;
+      document.getElementById('editEngTask').value = e.text || '';
+      openModal('modalEditEng');
+    }
+    
+    function saveEditedEng() {
+      const id = +document.getElementById('editEngId').value;
+      const e = data.engineeringLog.find(x => x.id === id);
+      if (!e) return;
+      e.text = document.getElementById('editEngTask').value.trim() || e.text;
+      closeModals(); save();
+    }
+    
+    function deleteEditedEng() {
+      const id = +document.getElementById('editEngId').value;
+      closeModals(); delEngineeringTask(id);
     }
     
     function toggleEngineeringTask(id, el) {
@@ -1297,7 +1373,7 @@
       const doneObj = data.objectives.filter(x => x.done);
     
       document.getElementById('engActiveList').innerHTML = activeEng.length
-        ? activeEng.map(e => `<div class="row-card"><div class="row-main" onclick="toggleEngineeringTask(${e.id}, this)"><div class="row-title">${e.text}</div></div><button class="mini-btn del" onclick="delEngineeringTask(${e.id})">×</button></div>`).join('')
+        ? activeEng.map(e => `<div class="row-card"><div class="row-main" onclick="toggleEngineeringTask(${e.id}, this)"><div class="row-title">${e.text}</div></div><button class="btn-sm" onclick="openEditEng(${e.id})">Edit</button></div>`).join('')
         : '<div class="row-sub">No pending updates logged.</div>';
 
       document.getElementById('engArchiveCount').textContent = doneEng.length;
@@ -1330,7 +1406,7 @@
       document.getElementById('rankBar').style.width = nextRank ? `${Math.min(100, ((data.lifetime - curRank.min) / (nextRank.min - curRank.min)) * 100)}%` : '100%';
       renderTelemetry();
 
-      document.getElementById('objectiveList').innerHTML = data.objectives.filter(o => !o.done).map((o, idx) => `<div class="row-card ${o.done ? 'done' : ''} ${o.pinned ? 'pinned' : ''}"><div class="row-main" onclick="toggleObjective(${o.id}, this)"><div class="row-title">${o.pinned ? '★ ' : ''}${o.task}</div>${o.date ? `<div class="row-sub">Due ${o.date}</div>` : ''}</div><div class="row-actions"><button class="mini-btn ${o.pinned ? 'on' : ''}" onclick="togglePinObjective(${o.id})" title="Priority Pin">★</button><button class="mini-btn" onclick="moveObjective(${idx},-1)" title="Move Up">↑</button><button class="mini-btn" onclick="moveObjective(${idx},1)" title="Move Down">↓</button><span class="badge-cr">+${o.cr} CR</span><button class="mini-btn del" onclick="delObjective(${o.id})">×</button></div></div>`).join('');
+      document.getElementById('objectiveList').innerHTML = data.objectives.filter(o => !o.done).map((o, idx) => `<div class="row-card ${o.done ? 'done' : ''} ${o.pinned ? 'pinned' : ''}"><div class="row-main" onclick="toggleObjective(${o.id}, this)"><div class="row-title">${o.pinned ? '★ ' : ''}${o.task}</div>${o.date ? `<div class="row-sub">Due ${o.date}</div>` : ''}</div><div class="row-actions"><button class="mini-btn ${o.pinned ? 'on' : ''}" onclick="togglePinObjective(${o.id})" title="Priority Pin">★</button><button class="mini-btn" onclick="moveObjective(${idx},-1)" title="Move Up">↑</button><button class="mini-btn" onclick="moveObjective(${idx},1)" title="Move Down">↓</button><span class="badge-cr">+${o.cr} CR</span><button class="btn-sm" onclick="openEditObj(${o.id})">Edit</button></div></div>`).join('');
 
       const counts = { all: data.books.length, Reading: 0, Unread: 0, Finished: 0 };
       data.books.forEach(b => counts[b.status] = (counts[b.status] || 0) + 1);
