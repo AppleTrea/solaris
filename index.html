@@ -164,6 +164,17 @@
     .tod-card:not(.featured) .row-title { color: var(--navy-deep); }
     .tod-card:not(.featured) .row-sub { color: var(--navy-muted); }
     .tod-card:not(.featured) .transit-box { background: var(--bg-limestone); border-color: var(--border-gold); }
+
+    .row-card.completing {
+      opacity: 0.45;
+      transform: translateX(6px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .row-card.completing .row-title {
+      text-decoration: line-through;
+      color: var(--gold);
+    }
+
     
   </style>
 </head>
@@ -871,14 +882,29 @@
       save();
     }
     
-    function toggleEngineeringTask(id) {
+    function toggleEngineeringTask(id, el) {
       const item = data.engineeringLog.find(x => x.id === id);
       if (!item) return;
+    
+      if (!item.done && el) {
+        const card = el.closest('.row-card');
+        if (card.classList.contains('completing')) return;
+        card.classList.add('completing');
+        playChime();
+        setTimeout(() => {
+          item.done = true;
+          item.completedAt = getSolarisTimestamp();
+          save();
+        }, 500);
+        return;
+      }
+    
       item.done = !item.done;
       item.completedAt = item.done ? getSolarisTimestamp() : null;
       if (item.done) playChime();
       save();
     }
+
                   
     function togglePinObjective(id) {
       const o = data.objectives.find(x => x.id === id); if (!o) return;
@@ -1138,8 +1164,9 @@
       const doneObj = data.objectives.filter(x => x.done);
     
       document.getElementById('engActiveList').innerHTML = activeEng.length
-        ? activeEng.map(e => `<div class="row-card"><div class="row-main" onclick="toggleEngineeringTask(${e.id})"><div class="row-title">${e.text}</div></div><button class="mini-btn del" onclick="delEngineeringTask(${e.id})">×</button></div>`).join('')
+        ? activeEng.map(e => `<div class="row-card"><div class="row-main" onclick="toggleEngineeringTask(${e.id}, this)"><div class="row-title">${e.text}</div></div><button class="mini-btn del" onclick="delEngineeringTask(${e.id})">×</button></div>`).join('')
         : '<div class="row-sub">No pending updates logged.</div>';
+
       document.getElementById('engArchiveCount').textContent = doneEng.length;
       document.getElementById('engArchiveList').innerHTML = doneEng.length
         ? doneEng.map(e => `<div class="row-card done"><div class="row-main"><div class="row-title">${e.text}</div><div class="row-sub">Done: ${e.completedAt || 'Recorded'}</div></div><button class="btn-sm" onclick="toggleEngineeringTask(${e.id})">Restore</button></div>`).join('')
