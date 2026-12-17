@@ -1030,6 +1030,7 @@
       document.getElementById('updBookId').value = id;
       document.getElementById('updCur').value = b.cur;
       document.getElementById('updNotes').value = b.notes || '';
+      document.getElementById('updTot').value = b.tot;
       openModal('modalBookUpd');
     }
     function saveBookProgress() {
@@ -1037,6 +1038,7 @@
       b.cur = +document.getElementById('updCur').value || b.cur;
       b.notes = document.getElementById('updNotes').value.trim();
       b.updated = new Date().toISOString().slice(0, 10);
+      b.tot = +document.getElementById('updTot').value || b.tot;
       if (b.cur >= b.tot) { b.cur = b.tot; b.status = 'Finished'; }
       else if (b.cur > 0 && b.status === 'Unread') { b.status = 'Reading'; }
       earn(15); closeModals(); save();
