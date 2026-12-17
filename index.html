@@ -777,6 +777,55 @@
     function toggleBand(band) { const activeBand = getActiveBand(new Date().getHours()); data.openPanels[band] = !isPanelOpen(band, activeBand); save(); }
     function markImHome() { data.homeUntilNextWorkday = true; save(); }
 
+    let localWx = { text: 'Scanning local atmosphere...' };
+
+    async function getCityLabel(lat, lon) {
+      try {
+        const host = ['api', 'bigdatacloud', 'net'].join('.');
+        const r = await fetch(`https://${host}/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+        const g = await r.json();
+        return (g.city || g.locality || 'LOCAL').toUpperCase();
+      } catch (e) { return 'LOCAL'; }
+    }
+    
+    async function fetchWxAt(lat, lon, label) {
+      const params = new URLSearchParams({
+        latitude: lat,
+        longitude: lon,
+        current: 'temperature_2m,weather_code',
+        daily: 'temperature_2m_max,temperature_2m_min',
+        timezone: 'auto'
+      });
+      const host = ['api', 'open-meteo', 'com'].join('.');
+      const r = await fetch(`https://${host}/v1/forecast?${params}`);
+      const d = await r.json();
+      const codes = { 0: 'Clear', 1: 'Mainly Clear', 2: 'Partly Cloudy', 3: 'Overcast', 45: 'Fog', 51: 'Drizzle', 61: 'Rain', 63: 'Moderate Rain', 71: 'Snow', 80: 'Showers', 95: 'Thunderstorm' };
+      const cur = Math.round(d.current.temperature_2m);
+      const hi = Math.round(d.daily.temperature_2m_max[0]);
+      const lo = Math.round(d.daily.temperature_2m_min[0]);
+      const cond = codes[d.current.weather_code] || 'Cloudy';
+      localWx.text = `${label} · ${cur}°C (${cond}) · H ${hi}° / L ${lo}°`;
+      renderTimeSections();
+    }
+    
+    function loadLocalWeather() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          async pos => {
+            const lat = pos.coords.latitude.toFixed(4);
+            const lon = pos.coords.longitude.toFixed(4);
+            const city = await getCityLabel(lat, lon);
+            fetchWxAt(lat, lon, city);
+          },
+          () => fetchWxAt('49.2488', '-122.9805', 'BURNABY'),
+          { timeout: 5000 }
+        );
+      } else {
+        fetchWxAt('49.2488', '-122.9805', 'BURNABY');
+      }
+    }
+    loadLocalWeather();
+    
     function renderTimeSections() {
       const now = new Date(), hr = now.getHours(), day = now.getDay();
       const localDateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -812,7 +861,7 @@
               <span class="tod-arrow">${open ? '▴' : '▾'}</span>
             </div>
             <div class="tod-body ${open ? 'open' : ''}">
-
+            <div class="tod-meta" style="margin-bottom:8px;color:var(--gold);">${localWx.text}</div>
               <div class="transit-box">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
                   <div><div class="row-title">Depart by ${fmt12(leaveM)}</div><div class="row-sub">Arrive at The Coalition Studio ~${arriveWork} (${s.workMins} min)</div></div>
