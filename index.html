@@ -521,6 +521,7 @@
       <h3 class="sec-title" style="margin-bottom:12px;">Update Pages (+15 CR)</h3>
       <input type="hidden" id="updBookId" />
       <div class="field"><label>Current Page</label><input type="number" id="updCur" /></div>
+      <div class="field"><label>Total Pages</label><input type="number" id="updTot" /></div>
       <div class="field"><label>Reading Notes</label><textarea id="updNotes" rows="3"></textarea></div>
       <div class="modal-actions">
         <button class="btn-sm" onclick="closeModals()">Cancel</button>
@@ -652,6 +653,12 @@
 
     if (!data.engineeringLog) {
       data.engineeringLog = [];
+    }
+
+    const tttBook = data.books.find(b => b.title === 'Tomorrow, and Tomorrow, and Tomorrow');
+    if (tttBook && tttBook.tot !== 397) {
+      tttBook.tot = 397;
+      localStorage.setItem(KEY, JSON.stringify(data));
     }
         
     const save = () => { localStorage.setItem(KEY, JSON.stringify(data)); renderAll(); };
