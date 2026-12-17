@@ -1,4 +1,4 @@
-const CACHE_NAME = 'solaris_fairmont_v12';
+const CACHE_NAME = 'solaris_fairmont_v13';
 const ASSETS = ['./', './index.html', './solaris-icon.png'];
 
 self.addEventListener('install', (e) => {
