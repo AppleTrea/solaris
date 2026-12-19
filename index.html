@@ -186,16 +186,21 @@
       margin-bottom: 0;
     }
     .fold-arrow {
-      color: var(--gold);
-      font-size: 13px;
-      line-height: 1;
-      width: 14px;
       display: inline-block;
-      text-align: center;
-      margin-left: 4px;
+      width: 0;
+      height: 0;
+      margin-left: 6px;
+      vertical-align: middle;
+      border-left: 4.5px solid transparent;
+      border-right: 4.5px solid transparent;
+      border-top: 5.5px solid var(--gold);
+      transition: transform 0.2s ease;
     }
-    details.card-fold[open] .fold-arrow::after { content: '▴'; }
-    details.card-fold:not([open]) .fold-arrow::after { content: '▾'; }
+    details.card-fold[open] .fold-arrow { transform: rotate(180deg); }
+
+    .card.archive-card { background: var(--surface-cream); }
+    .archive-card .sec-head { flex-wrap: nowrap; }
+    .archive-card .sec-title { font-size: 17px; white-space: nowrap; }
 
     #objectiveList .row-card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform 0.15s ease, box-shadow 0.15s ease; }
     .row-card.dragging { opacity: 0.94; background: var(--surface-white); border-color: var(--gold); transform: scale(1.02); box-shadow: 0 10px 24px rgba(20, 27, 41, 0.18); z-index: 20; position: relative; transition: none; }
@@ -395,7 +400,7 @@
       </section>
 
       <!-- COMPLETED ENGINEERING ARCHIVE -->
-      <section class="card">
+      <section class="card archive-card">
         <details class="card-fold">
           <summary class="sec-head">
             <h2 class="sec-title">
@@ -431,7 +436,7 @@
       </section>
       
       <!-- PLUS ULTRA DIRECTIVES ARCHIVE -->
-      <section class="card">
+      <section class="card archive-card">
         <details class="card-fold">
           <summary class="sec-head">
             <h2 class="sec-title">
