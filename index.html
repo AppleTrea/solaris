@@ -1982,9 +1982,8 @@
       const nowM = hr * 60 + now.getMinutes();
       const nowStr = fmt12(nowM);
       const plan = getSleepPlan();
-      const pendingNight = [...data.rituals]
-        .filter(r => !r.done)
-        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0))
+      const pendingNight = data.rituals
+        .filter(r => r.pinned && !r.done)
         .map(r => r.note || r.name);
       const pendingMorning = (data.morningTasks || []).filter(m => !m.done).map(m => m.name);
 
@@ -2005,7 +2004,7 @@
           msg += `Pod closure passed <strong>${fmtDur(Math.abs(minsToBed))}</strong> ago — leaving <strong>${fmtDur(sleepLeftMins)}</strong> of sleep before wake-up.`;
         }
         if (pendingNight.length) {
-          msg += ` Remaining tonight: <strong>${pendingNight.slice(0, 3).join(', ')}</strong>.`;
+          msg += ` Remaining essentials tonight: <strong>${pendingNight.join(', ')}</strong>.`;
         }
       } else if (hr >= 4 && hr < 11) {
         if (pendingMorning.length) {
@@ -2150,7 +2149,7 @@
       const hr = new Date().getHours();
       const isMorning = hr >= 4 && hr < 11;
 
-      // Build ordered queue of starred (essential) uncompleted items
+      // Build ordered queue of daily essential uncompleted items only
       const queue = [];
       if (isMorning) {
         (data.morningTasks || []).filter(m => !m.done).forEach(m =>
@@ -2159,9 +2158,6 @@
       }
       data.rituals.filter(r => r.pinned && !r.done).forEach(r =>
         queue.push({ kind: 'ritual', id: r.id, title: r.note || r.name, sub: r.name, cr: r.cr })
-      );
-      data.objectives.filter(o => o.pinned && !o.done).forEach(o =>
-        queue.push({ kind: 'directive', id: o.id, title: o.task, sub: o.date ? `Due ${o.date}` : 'Priority Directive', cr: o.cr })
       );
 
       const panel = document.getElementById('lowBatteryPanel');
