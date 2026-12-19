@@ -314,6 +314,62 @@
       line-height: 1.5;
       color: var(--navy-deep);
     }
+
+    /* Overwhelm / Low-Battery Mode */
+    body.low-battery .rank-card,
+    body.low-battery .quote-card,
+    body.low-battery #timePrioritySlot,
+    body.low-battery .card,
+    body.low-battery .bottom-nav {
+      display: none !important;
+    }
+    .icon-btn.low-bat-on {
+      background: var(--gold);
+      color: #ffffff;
+      border-color: var(--gold-light);
+    }
+    .low-bat-panel {
+      display: none;
+      background: var(--surface-white);
+      border: 1px solid var(--border-gold);
+      border-top: 3px solid var(--gold);
+      border-radius: 4px;
+      padding: 22px 18px;
+      margin-top: 8px;
+      text-align: center;
+    }
+    body.low-battery .low-bat-panel {
+      display: block;
+    }
+    .low-bat-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .low-bat-title {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--navy-deep);
+      line-height: 1.2;
+      margin: 0 0 6px;
+    }
+    .low-bat-sub {
+      font-size: 13.5px;
+      color: var(--navy-muted);
+      margin-bottom: 18px;
+    }
+    .low-bat-timer {
+      font-family: var(--font-serif);
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      margin: 10px 0 16px;
+    }
     
   </style>
 </head>
@@ -343,6 +399,9 @@
         <button class="icon-btn" onclick="forceSolarisSync()" title="Sync Clock &amp; Transit" aria-label="Sync">
           <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
         </button>
+        <button class="icon-btn" id="btnLowBat" onclick="toggleLowBatteryMode()" title="Low-Battery Focus Mode" aria-label="Low-Battery Mode">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="11" x2="6" y2="13"/></svg>
+        </button>
         <div class="cr-pill"><span id="crBalance">0</span> CR</div>
       </div>
     </header>
@@ -362,6 +421,9 @@
       </div>
       <div class="briefing-msg" id="directorBriefingText"></div>
     </div>
+
+    <!-- Low-Battery Single-Step Sanctuary -->
+    <section class="low-bat-panel" id="lowBatteryPanel"></section>
     
     <!-- Expandable Observation Deck Rank Card -->
     <div class="rank-card">
@@ -1785,9 +1847,9 @@
       renderTimeSections();
       renderDailyQuote();
       renderArchives();
+      renderLowBatteryPanel();
       document.getElementById('btnUndoObj').style.display = deletedObjectives.length ? 'inline-block' : 'none';
       document.getElementById('btnUndoEng').style.display = deletedEngTasks.length ? 'inline-block' : 'none';
-
 
       let curRank = RANKS[0], nextRank = RANKS[1];
       for (let i = 0; i < RANKS.length; i++) if (data.lifetime >= RANKS[i].min) { curRank = RANKS[i]; nextRank = RANKS[i + 1] || null; }
@@ -2040,6 +2102,99 @@
       playChime();
     }
 
+    // Low-Battery Focus Logic
+    let lowBatTimerId = null;
+    let lowBatSecsLeft = 0;
+
+    function toggleLowBatteryMode() {
+      data.lowBattery = !data.lowBattery;
+      if (!data.lowBattery && lowBatTimerId) {
+        clearInterval(lowBatTimerId);
+        lowBatTimerId = null;
+      }
+      save();
+    }
+
+    function startLowBatTimer(secs) {
+      if (lowBatTimerId) clearInterval(lowBatTimerId);
+      lowBatSecsLeft = secs;
+      renderLowBatteryPanel();
+      lowBatTimerId = setInterval(() => {
+        lowBatSecsLeft--;
+        if (lowBatSecsLeft <= 0) {
+          clearInterval(lowBatTimerId);
+          lowBatTimerId = null;
+          playChime();
+        }
+        renderLowBatteryPanel();
+      }, 1000);
+    }
+
+    function completeLowBatTask(kind, id) {
+      if (lowBatTimerId) {
+        clearInterval(lowBatTimerId);
+        lowBatTimerId = null;
+      }
+      if (kind === 'ritual') toggleRitual(id);
+      else if (kind === 'morning') toggleMorningTask(id);
+      else if (kind === 'directive') toggleObjective(id);
+    }
+
+    function renderLowBatteryPanel() {
+      const isLow = !!data.lowBattery;
+      document.body.classList.toggle('low-battery', isLow);
+      const btn = document.getElementById('btnLowBat');
+      if (btn) btn.classList.toggle('low-bat-on', isLow);
+      if (!isLow) return;
+
+      const hr = new Date().getHours();
+      const isMorning = hr >= 4 && hr < 11;
+
+      // Build ordered queue of starred (essential) uncompleted items
+      const queue = [];
+      if (isMorning) {
+        (data.morningTasks || []).filter(m => !m.done).forEach(m =>
+          queue.push({ kind: 'morning', id: m.id, title: m.name, sub: m.note || 'Morning Launch Protocol', cr: m.cr })
+        );
+      }
+      data.rituals.filter(r => r.pinned && !r.done).forEach(r =>
+        queue.push({ kind: 'ritual', id: r.id, title: r.note || r.name, sub: r.name, cr: r.cr })
+      );
+      data.objectives.filter(o => o.pinned && !o.done).forEach(o =>
+        queue.push({ kind: 'directive', id: o.id, title: o.task, sub: o.date ? `Due ${o.date}` : 'Priority Directive', cr: o.cr })
+      );
+
+      const panel = document.getElementById('lowBatteryPanel');
+      if (!queue.length) {
+        panel.innerHTML = `
+          <div class="low-bat-kicker">SAFE MODE · ALL ESSENTIALS COMPLETE</div>
+          <h2 class="low-bat-title">Systems Clear, Director.</h2>
+          <p class="low-bat-sub">All starred protocols are complete. Power down and get some rest.</p>
+          <button class="btn-primary" style="width:100%;" onclick="toggleLowBatteryMode()">Exit Safe Mode</button>
+        `;
+        return;
+      }
+
+      const cur = queue[0];
+      const timerHtml = lowBatTimerId
+        ? `<div class="low-bat-timer">${String(Math.floor(lowBatSecsLeft / 60)).padStart(2, '0')}:${String(lowBatSecsLeft % 60).padStart(2, '0')}</div>`
+        : `<div class="chip-row" style="justify-content:center;margin-bottom:16px;">
+             <button type="button" class="btn-sm" onclick="startLowBatTimer(120)">2-Min Timer</button>
+             <button type="button" class="btn-sm" onclick="startLowBatTimer(300)">5-Min Timer</button>
+           </div>`;
+
+      panel.innerHTML = `
+        <div class="low-bat-kicker">SAFE MODE · STEP 1 OF ${queue.length} ESSENTIAL${queue.length > 1 ? 'S' : ''}</div>
+        <h2 class="low-bat-title">${cur.title}</h2>
+        <div class="low-bat-sub">${cur.sub} · +${cur.cr} CR</div>
+        ${timerHtml}
+        <button class="btn-primary" style="width:100%;padding:12px;" onclick="completeLowBatTask('${cur.kind}', ${cur.id})">Complete Step ✓</button>
+        <div style="margin-top:12px;">
+          <button type="button" class="mini-btn" style="color:var(--navy-muted);opacity:1;" onclick="toggleLowBatteryMode()">Return to Full Bridge</button>
+        </div>
+      `;
+    }
+    
     renderAll();
 
     // Force Solaris to recalculate time-of-day cards, transit ETAs, and date header when waking on iOS
