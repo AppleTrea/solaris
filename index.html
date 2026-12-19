@@ -326,14 +326,15 @@
 
   <body>
   <div class="container">
+    
     <!-- Fairmont Editorial Header -->
     <header class="topbar">
+      <div>
         <div class="date-sub" id="dateDisplay">WED, DEC 16, 2026</div>
         <h1 class="app-title" onclick="document.getElementById('solarisAcronym').classList.toggle('open')" title="Tap to reveal protocol">SOLARIS</h1>
         <div class="solaris-acronym" id="solarisAcronym">
           <strong>S</strong>elf-<strong>O</strong>ptimization, <strong>L</strong>ife <strong>A</strong>rchitecture, &amp; <strong>R</strong>esilience <strong>I</strong>ntelligence <strong>S</strong>ystem
         </div>
-      </div>
       </div>
       <div class="top-actions">
         <button class="icon-btn" onclick="openScheduleModal()" title="Avalon Transit &amp; Hibernation" aria-label="Schedule">
@@ -348,7 +349,6 @@
         <button class="icon-btn" onclick="forceSolarisSync()" title="Sync Clock &amp; Transit" aria-label="Sync">
           <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
         </button>
-
         <div class="cr-pill"><span id="crBalance">0</span> CR</div>
       </div>
     </header>
