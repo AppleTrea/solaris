@@ -232,6 +232,43 @@
     .p-P2{background:var(--gold-tint);color:var(--gold);border:1px solid var(--border-gold)}
     .p-P3{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd}
     .t-tag{background:var(--surface-cream);color:var(--navy-muted);border:1px solid var(--border-soft)}
+
+    /* Fairmont Evening Dark Mode (Overrides variables only when active) */
+    body.dark-mode {
+      --bg-limestone: #0e131d;
+      --surface-white: #151c2b;
+      --surface-cream: #1c2538;
+      --navy-deep: #f4efe6;
+      --navy-muted: #94a3b8;
+      --gold: #d4af37;
+      --gold-light: #e5c158;
+      --gold-tint: rgba(212, 175, 55, 0.12);
+      --border-gold: rgba(212, 175, 55, 0.32);
+      --border-soft: rgba(244, 239, 230, 0.09);
+    }
+    body.dark-mode .bottom-nav {
+      background: rgba(14, 19, 29, 0.94);
+    }
+    body.dark-mode .cr-pill,
+    body.dark-mode .pill-btn.active,
+    body.dark-mode .cr-chip.active,
+    body.dark-mode .btn-primary {
+      background: #1c2538;
+      color: #f4efe6;
+    }
+    body.dark-mode .tod-card.featured {
+      background: #192234;
+      color: #f4efe6;
+    }
+    body.dark-mode .tod-card.featured .row-card {
+      background: rgba(14, 19, 29, 0.55);
+      color: #f4efe6;
+    }
+    body.dark-mode .field input,
+    body.dark-mode .field select,
+    body.dark-mode .field textarea {
+      color: #f4efe6;
+    }
     
   </style>
 </head>
@@ -250,6 +287,9 @@
         </button>
         <button class="icon-btn" onclick="openScheduleModal()" title="Avalon Transit &amp; Hibernation" aria-label="Schedule">
           <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+        </button>
+        <button class="icon-btn" id="btnTheme" onclick="toggleDarkMode()" title="Fairmont Evening Mode" aria-label="Dark Mode">
+          <svg class="ico" id="themeIco" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
         <div class="cr-pill"><span id="crBalance">0</span> CR</div>
       </div>
@@ -1751,6 +1791,27 @@
       }
     });
 
+    function applyTheme(isDark) {
+      document.body.classList.toggle('dark-mode', isDark);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0e131d' : '#faf8f5');
+      const ico = document.getElementById('themeIco');
+      if (ico) {
+        ico.innerHTML = isDark
+          ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
+          : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+      }
+    }
+
+    function toggleDarkMode() {
+      data.darkMode = !data.darkMode;
+      applyTheme(data.darkMode);
+      save();
+    }
+
+    applyTheme(!!data.darkMode);
+
+    
   </script>
 </body>
 </html>
