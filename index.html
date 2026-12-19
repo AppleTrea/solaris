@@ -1115,6 +1115,7 @@
             </div>
           </div>`;
         },
+        
         midday: () => {
           const open = isPanelOpen('midday', activeBand);
           return `<div class="tod-card ${activeBand === 'midday' ? 'featured' : ''}">
@@ -1131,13 +1132,13 @@
           </div>`;
         },
 
-
         night: () => {
           const open = isPanelOpen('night', activeBand);
           const depM = data.eveningDepartMins !== null ? data.eveningDepartMins : (hr * 60 + now.getMinutes());
           const royalOakEta = fmt12(depM + (+s.homeMins || 22));
           const showTransit = hr >= 17 && !data.homeUntilNextWorkday;
-          const tasksHtml = data.rituals.map(r => `<div class="row-card ${r.done ? 'done' : ''}"><div class="row-main" onclick="toggleRitual(${r.id})"><div class="row-title">${r.name}</div><div class="row-sub">${r.note}</div></div><div class="row-actions"><span class="badge-cr">+${r.cr} CR</span>${r.id > 1000 ? `<button class="mini-btn del" onclick="delRitual(${r.id})">×</button>` : ''}</div></div>`).join('');
+          const sortedRituals = [...data.rituals].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+          const tasksHtml = sortedRituals.map(r => `<div class="row-card ${r.done ? 'done' : ''} ${r.pinned ? 'pinned' : ''}"><div class="row-main" onclick="toggleRitual(${r.id})"><div class="row-title">${r.pinned ? '★ ' : ''}${r.name}</div><div class="row-sub">${r.note}</div></div><div class="row-actions"><button class="mini-btn ${r.pinned ? 'on' : ''}" onclick="togglePinRitual(${r.id})" title="Essential Pin">★</button><span class="badge-cr">+${r.cr} CR</span>${r.id > 1000 ? `<button class="mini-btn del" onclick="delRitual(${r.id})">×</button>` : ''}</div></div>`).join('');
           return `<div class="tod-card ${activeBand === 'night' ? 'featured' : ''}">
             <div class="tod-head" onclick="toggleBand('night')">
               <div>
@@ -1207,6 +1208,24 @@
     }
     const delMorningTask = id => { data.morningTasks = data.morningTasks.filter(x => x.id !== id); save(); };
 
+    // Pre-star core essentials on first load
+    if (!data.ritualsPinnedInit) {
+      data.rituals.forEach(r => {
+        if (r.id === 1 || r.id === 4) r.pinned = true;
+      });
+      data.ritualsPinnedInit = true;
+    }
+
+    function togglePinRitual(id) {
+      const r = data.rituals.find(x => x.id === id);
+      if (!r) return;
+      r.pinned = !r.pinned;
+      save();
+      if (document.getElementById('directorBriefing')?.classList.contains('open')) {
+        triggerDirectorBriefing(true);
+      }
+    }
+    
     function toggleRitual(id) {
       const r = data.rituals.find(x => x.id === id); if (!r) return;
       r.done = !r.done; if (r.done) earn(r.cr); else unearn(r.cr); save();
@@ -1901,7 +1920,10 @@
       const nowM = hr * 60 + now.getMinutes();
       const nowStr = fmt12(nowM);
       const plan = getSleepPlan();
-      const pendingNight = data.rituals.filter(r => !r.done).map(r => r.note || r.name);
+      const pendingNight = [...data.rituals]
+        .filter(r => !r.done)
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0))
+        .map(r => r.note || r.name);
       const pendingMorning = (data.morningTasks || []).filter(m => !m.done).map(m => m.name);
 
       // Anchor current time, bedtime, and wake-up to the same evening cycle (12:00 AM–3:59 AM = 24:00–27:59)
