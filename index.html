@@ -270,6 +270,16 @@
       color: #d8d2c5;
     }
 
+    body.dark-mode select {
+      -webkit-appearance: none;
+      appearance: none;
+      padding-right: 26px !important;
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 11px 11px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 24 24' fill='none' stroke='%23d8d2c5' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='7 9 12 4 17 9'/%3E%3Cpolyline points='7 15 12 20 17 15'/%3E%3C/svg%3E");
+    }
+
     /* Director Briefing Drawer */
     .briefing-box {
       background: var(--surface-white);
@@ -1864,20 +1874,23 @@
       }
 
       const now = new Date();
-      const nowM = now.getHours() * 60 + now.getMinutes();
+      const hr = now.getHours();
+      const nowM = hr * 60 + now.getMinutes();
       const nowStr = fmt12(nowM);
       const plan = getSleepPlan();
       const pendingNight = data.rituals.filter(r => !r.done).map(r => r.note || r.name);
       const pendingMorning = (data.morningTasks || []).filter(m => !m.done).map(m => m.name);
 
-      let minsToBed = plan.bedMinsNorm - nowM;
-      if (minsToBed < -720) minsToBed += 1440; // handle past-midnight rollover
+      // Anchor both current time and bedtime to the same "evening cycle" (treating 12:00 AM–3:59 AM as 24:00–27:59)
+      const cycleNowM = hr < 4 ? nowM + 1440 : nowM;
+      const cycleBedM = plan.bedMinsNorm < 240 ? plan.bedMinsNorm + 1440 : plan.bedMinsNorm;
+      const minsToBed = cycleBedM - cycleNowM;
 
       let msg = `Director, it is currently <strong>${nowStr}</strong>. `;
       msg += `For your <strong>${plan.leaveStr}</strong> airlock departure (allowing <strong>${plan.prepM} min</strong> to prepare and 8 hours of hibernation), `;
       msg += `wake-up is set for <strong>${plan.wakeStr}</strong> with pod closure at <strong>${plan.bedStr}</strong>. `;
 
-      if (now.getHours() >= 19 || now.getHours() < 4) {
+      if (hr >= 19 || hr < 4) {
         if (minsToBed > 0) {
           msg += `You have <strong>${minsToBed} minutes</strong> remaining before lights-out.`;
         } else {
@@ -1886,7 +1899,7 @@
         if (pendingNight.length) {
           msg += ` Remaining tonight: <strong>${pendingNight.slice(0, 3).join(', ')}</strong>.`;
         }
-      } else if (now.getHours() >= 4 && now.getHours() < 11) {
+      } else if (hr >= 4 && hr < 11) {
         if (pendingMorning.length) {
           msg += `Active launch steps: <strong>${pendingMorning.join(', ')}</strong>.`;
         } else {
@@ -1901,7 +1914,7 @@
       playChime();
     }
     
-    function speakDirectorBriefing() {
+        function speakDirectorBriefing() {
       if (!('speechSynthesis' in window)) {
         return showNotice('Voice Unavailable', 'Speech synthesis is not supported on this browser.');
       }
@@ -1916,12 +1929,11 @@
 
       const utter = new SpeechSynthesisUtterance(rawText);
       const voices = window.speechSynthesis.getVoices();
-      // Prefer a composed British English voice (like Daniel or Arthur on iOS) for J.A.R.V.I.S. / Avalon style
-      const britishVoice = voices.find(v => v.lang.includes('en-GB') && (v.name.includes('Daniel') || v.name.includes('Arthur')))
-        || voices.find(v => v.lang.includes('en-GB'));
-      if (britishVoice) utter.voice = britishVoice;
-      utter.rate = 0.96;
-      utter.pitch = 0.95;
+      const arthurEnhanced = voices.find(v =>
+        v.name.includes('Arthur') && (v.name.includes('Enhanced') || v.name.includes('Premium'))
+      );
+      // Only override voice if Arthur (Enhanced/Premium) is available; otherwise use your default Siri voice
+      if (arthurEnhanced) utter.voice = arthurEnhanced;
 
       utter.onstart = () => { if (btn) btn.textContent = '⏹ Stop'; };
       utter.onend = utter.onerror = () => { if (btn) btn.textContent = '🔊 Speak'; };
