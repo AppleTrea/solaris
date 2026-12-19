@@ -351,12 +351,12 @@
     <div class="briefing-box" id="directorBriefing">
       <div class="briefing-head">
         <span>SOLARIS // DIRECTOR BRIEFING</span>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <button type="button" class="mini-btn" id="btnSpeakBriefing" style="color:var(--gold);opacity:1;display:inline-flex;align-items:center;gap:4px;" onclick="speakDirectorBriefing()">
+        <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
+          <button type="button" class="mini-btn" id="btnSpeakBriefing" style="color:var(--gold);opacity:1;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;" onclick="speakDirectorBriefing()">
             <svg class="ico" id="speakIco" style="width:13px;height:13px;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
             <span id="speakLbl">Speak</span>
           </button>
-          <button type="button" class="mini-btn" style="color:var(--gold);opacity:1;" onclick="triggerDirectorBriefing(true)">↻ Update</button>
+          <button type="button" class="mini-btn" style="color:var(--gold);opacity:1;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;" onclick="triggerDirectorBriefing(true)">↻ Update</button>
           <button type="button" class="mini-btn" onclick="closeDirectorBriefing()">×</button>
         </div>
       </div>
