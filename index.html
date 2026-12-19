@@ -131,21 +131,19 @@
     .view.active { display: block; }
     
     .quote-card {
-      background: var(--surface-white);
-      border: 1px solid var(--border-gold);
-      border-left: 3px solid var(--gold);
-      border-radius: 4px;
-      padding: 13px 15px;
+      background: transparent;
+      border-left: 2px solid var(--border-gold);
+      padding: 6px 12px;
       margin-bottom: 14px;
       cursor: pointer;
     }
     .quote-text {
       font-family: var(--font-serif);
-      font-size: 17px;
+      font-size: 16px;
       font-style: italic;
-      font-weight: 600;
-      color: var(--navy-deep);
-      line-height: 1.35;
+      font-weight: 400;
+      color: var(--navy-muted);
+      line-height: 1.4;
     }
     .quote-src {
       font-size: 10px;
@@ -877,6 +875,8 @@
     const isPanelOpen = (band, activeBand) => (data.openPanels && typeof data.openPanels[band] === 'boolean') ? data.openPanels[band] : band === activeBand;
     function toggleBand(band) { const activeBand = getActiveBand(new Date().getHours()); data.openPanels[band] = !isPanelOpen(band, activeBand); save(); }
     function markImHome() { data.homeUntilNextWorkday = true; save(); }
+    let showAllBands = false;
+    function toggleAllBands() { showAllBands = !showAllBands; renderTimeSections(); }
 
     let localWx = { text: 'Scanning local atmosphere...' };
 
@@ -957,8 +957,8 @@
           return `<div class="tod-card ${activeBand === 'morning' ? 'featured' : ''}">
             <div class="tod-head" onclick="toggleBand('morning')">
               <div>
-                <div class="tod-title"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg> Airlock Departure · Skyway Transit</div>
-                <div class="tod-meta">7:00 am – 10:00 am · Out ${ fmt12( leaveM)} · Studio ${ arriveWork}</div>
+                <div class="tod-title"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg> Airlock Departure</div>
+                <div class="tod-meta">7:00 am – 10:00 am</div>
               </div>
               <span class="tod-arrow">${open ? '▴' : '▾'}</span>
             </div>
@@ -984,8 +984,8 @@
           return `<div class="tod-card ${activeBand === 'midday' ? 'featured' : ''}">
             <div class="tod-head" onclick="toggleBand('midday')">
               <div>
-                <div class="tod-title"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> World-Forge Spire · Coalition Bridge</div>
-                <div class="tod-meta">10:00 am – 5:00 pm · Active World-Building</div>
+                <div class="tod-title"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> World-Forge Spire</div>
+                <div class="tod-meta">10:00 am – 5:00 pm</div>
               </div>
               <span class="tod-arrow">${open ? '▴' : '▾'}</span>
             </div>
@@ -1005,8 +1005,8 @@
           return `<div class="tod-card ${activeBand === 'night' ? 'featured' : ''}">
             <div class="tod-head" onclick="toggleBand('night')">
               <div>
-                <div class="tod-title"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg> Hibernation Pod · Homestead Rest</div>
-                <div class="tod-meta">5:00 pm – 7:00 am · Target Bedtime ${ fmt12( bedM)}</div>
+                <div class="tod-title"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg> Hibernation Pod</div>
+                <div class="tod-meta">5:00 pm – 7:00 am</div>
               </div>
               <span class="tod-arrow">${open ? '▴' : '▾'}</span>
             </div>
@@ -1023,7 +1023,11 @@
         }
 
       };
-      document.getElementById('timePrioritySlot').innerHTML = order.map(k => cards[k]()).join('');
+      
+      const visible = showAllBands ? order : [activeBand];
+      const toggleBtn = `<div style="text-align:right;margin:-6px 0 12px;"><button class="mini-btn" onclick="toggleAllBands()" style="color:var(--gold);opacity:1;">${showAllBands ? 'Hide other shifts ▴' : 'Show other shifts ▾'}</button></div>`;
+      document.getElementById('timePrioritySlot').innerHTML = visible.map(k => cards[k]()).join('') + toggleBtn;
+
     }
 
     function openScheduleModal() {
@@ -1567,8 +1571,9 @@
       const dayOfMonth = new Date().getDate() - 1;
       const q = QUOTES[(dayOfMonth + quoteOffset) % QUOTES.length];
       document.getElementById('quoteText').textContent = q.text;
-      document.getElementById('quoteSrc').textContent = `${q.src} · Tap to cycle`;
+      document.getElementById('quoteSrc').textContent = q.src;
     }
+
     function cycleDailyQuote() { quoteOffset++; renderDailyQuote(); }
 
     const PRIO_W = { P1: 1, P2: 2, P3: 3 };
