@@ -1878,6 +1878,16 @@
       };
     }
 
+    function fmtDur(totalMins) {
+      const m = Math.max(0, Math.round(totalMins));
+      const h = Math.floor(m / 60);
+      const rem = m % 60;
+      const parts = [];
+      if (h > 0) parts.push(`${h} ${h === 1 ? 'hour' : 'hours'}`);
+      if (rem > 0 || h === 0) parts.push(`${rem} ${rem === 1 ? 'minute' : 'minutes'}`);
+      return parts.join(' ');
+    }
+
     function triggerDirectorBriefing(keepOpen = false) {
       const box = document.getElementById('directorBriefing');
       if (!box) return;
@@ -1894,10 +1904,11 @@
       const pendingNight = data.rituals.filter(r => !r.done).map(r => r.note || r.name);
       const pendingMorning = (data.morningTasks || []).filter(m => !m.done).map(m => m.name);
 
-      // Anchor both current time and bedtime to the same "evening cycle" (treating 12:00 AM–3:59 AM as 24:00–27:59)
+      // Anchor current time, bedtime, and wake-up to the same evening cycle (12:00 AM–3:59 AM = 24:00–27:59)
       const cycleNowM = hr < 4 ? nowM + 1440 : nowM;
       const cycleBedM = plan.bedMinsNorm < 240 ? plan.bedMinsNorm + 1440 : plan.bedMinsNorm;
       const minsToBed = cycleBedM - cycleNowM;
+      const sleepLeftMins = Math.max(0, 480 + minsToBed);
 
       let msg = `Director, it is currently <strong>${nowStr}</strong>. `;
       msg += `For your <strong>${plan.leaveStr}</strong> airlock departure (allowing <strong>${plan.prepM} min</strong> to prepare and 8 hours of hibernation), `;
@@ -1905,9 +1916,9 @@
 
       if (hr >= 19 || hr < 4) {
         if (minsToBed > 0) {
-          msg += `You have <strong>${minsToBed} minutes</strong> remaining before lights-out.`;
+          msg += `You have <strong>${fmtDur(minsToBed)}</strong> remaining before lights-out.`;
         } else {
-          msg += `Pod closure passed <strong>${Math.abs(minsToBed)} minutes</strong> ago — recommend immediate wind-down.`;
+          msg += `Pod closure passed <strong>${fmtDur(Math.abs(minsToBed))}</strong> ago — leaving <strong>${fmtDur(sleepLeftMins)}</strong> of sleep before wake-up.`;
         }
         if (pendingNight.length) {
           msg += ` Remaining tonight: <strong>${pendingNight.slice(0, 3).join(', ')}</strong>.`;
