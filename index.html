@@ -1947,11 +1947,10 @@
 
       const utter = new SpeechSynthesisUtterance(rawText);
       const voices = window.speechSynthesis.getVoices();
-      const arthurEnhanced = voices.find(v =>
+      const arthurVoice = voices.find(v =>
         v.name.includes('Arthur') && (v.name.includes('Enhanced') || v.name.includes('Premium'))
-      );
-      // Only override voice if Arthur (Enhanced/Premium) is available; otherwise use your default Siri voice
-      if (arthurEnhanced) utter.voice = arthurEnhanced;
+      ) || voices.find(v => v.name.includes('Arthur'));
+      if (arthurVoice) utter.voice = arthurVoice;
 
       utter.onstart = () => { if (btn) btn.textContent = '⏹ Stop'; };
       utter.onend = utter.onerror = () => { if (btn) btn.textContent = '🔊 Speak'; };
