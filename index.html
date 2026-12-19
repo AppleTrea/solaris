@@ -39,17 +39,18 @@
     svg.ico-lg { width: 20px; height: 20px; }
 
     /* Fairmont Editorial Header */
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border-gold); }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 10px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border-gold); }
     .date-sub { font-size: 10px; font-weight: 600; letter-spacing: 1.2px; color: var(--gold); text-transform: uppercase; white-space: nowrap; }
     .app-title { font-family: var(--font-serif); font-size: 25px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin: 2px 0 0; line-height: 1; cursor: pointer; user-select: none; }
     .solaris-acronym {
       display: none;
+      flex-basis: 100%;
       font-size: 9.5px;
       font-weight: 600;
       letter-spacing: 0.9px;
       text-transform: uppercase;
       color: var(--navy-muted);
-      margin-top: 5px;
+      margin-top: 2px;
       line-height: 1.35;
     }
     .solaris-acronym.open { display: block; }
@@ -382,9 +383,6 @@
       <div>
         <div class="date-sub" id="dateDisplay">WED, DEC 16, 2026</div>
         <h1 class="app-title" onclick="document.getElementById('solarisAcronym').classList.toggle('open')" title="Tap to reveal protocol">SOLARIS</h1>
-        <div class="solaris-acronym" id="solarisAcronym">
-          <strong>S</strong>elf-<strong>O</strong>ptimization, <strong>L</strong>ife <strong>A</strong>rchitecture, &amp; <strong>R</strong>esilience <strong>I</strong>ntelligence <strong>S</strong>ystem
-        </div>
       </div>
       <div class="top-actions">
         <button class="icon-btn" onclick="openScheduleModal()" title="Avalon Transit &amp; Hibernation" aria-label="Schedule">
@@ -403,6 +401,9 @@
           <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="11" x2="6" y2="13"/></svg>
         </button>
         <div class="cr-pill"><span id="crBalance">0</span> CR</div>
+      </div>
+      <div class="solaris-acronym" id="solarisAcronym">
+        <strong>S</strong>elf-<strong>O</strong>ptimization, <strong>L</strong>ife <strong>A</strong>rchitecture, &amp; <strong>R</strong>esilience <strong>I</strong>ntelligence <strong>S</strong>ystem
       </div>
     </header>
 
