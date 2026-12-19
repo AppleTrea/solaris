@@ -39,20 +39,20 @@
     svg.ico-lg { width: 20px; height: 20px; }
 
     /* Fairmont Editorial Header */
-    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 10px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border-gold); }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border-gold); }
     .date-sub { font-size: 10px; font-weight: 600; letter-spacing: 1.2px; color: var(--gold); text-transform: uppercase; white-space: nowrap; }
-    .app-title { font-family: var(--font-serif); font-size: 25px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin: 2px 0 0; line-height: 1; cursor: pointer; user-select: none; }
+    .app-title { font-family: var(--font-serif); font-size: 23px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; margin: 2px 0 0; line-height: 1; cursor: pointer; user-select: none; }
     .solaris-acronym {
       display: none;
-      flex-basis: 100%;
       font-size: 9.5px;
       font-weight: 600;
       letter-spacing: 0.9px;
       text-transform: uppercase;
       color: var(--navy-muted);
-      margin-top: 2px;
+      margin: -6px 0 12px;
       line-height: 1.35;
     }
+
     .solaris-acronym.open { display: block; }
     .solaris-acronym strong { color: var(--gold); font-weight: 700; }
 
@@ -402,10 +402,10 @@
         </button>
         <div class="cr-pill"><span id="crBalance">0</span> CR</div>
       </div>
-      <div class="solaris-acronym" id="solarisAcronym">
-        <strong>S</strong>elf-<strong>O</strong>ptimization, <strong>L</strong>ife <strong>A</strong>rchitecture, &amp; <strong>R</strong>esilience <strong>I</strong>ntelligence <strong>S</strong>ystem
-      </div>
     </header>
+    <div class="solaris-acronym" id="solarisAcronym">
+      <strong>S</strong>elf-<strong>O</strong>ptimization, <strong>L</strong>ife <strong>A</strong>rchitecture, &amp; <strong>R</strong>esilience <strong>I</strong>ntelligence <strong>S</strong>ystem
+    </div>
 
     <!-- On-Demand Director Briefing -->
     <div class="briefing-box" id="directorBriefing">
