@@ -1924,7 +1924,14 @@
       playChime();
     }
     
-        function speakDirectorBriefing() {
+        let cachedVoices = [];
+    if ('speechSynthesis' in window) {
+      const loadVoices = () => { cachedVoices = window.speechSynthesis.getVoices(); };
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakDirectorBriefing() {
       if (!('speechSynthesis' in window)) {
         return showNotice('Voice Unavailable', 'Speech synthesis is not supported on this browser.');
       }
@@ -1937,12 +1944,20 @@
       const rawText = document.getElementById('directorBriefingText')?.textContent || '';
       if (!rawText) return;
 
+      const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
+      // Ranked list of natural-sounding British/Commonwealth & male iOS voices (avoids robotic Samantha)
+      const preferredNames = ['Arthur', 'Daniel', 'Oliver', 'Gordon', 'Malcolm', 'Lee', 'Aaron', 'Alex'];
+      let chosen = null;
+      for (const name of preferredNames) {
+        chosen = voices.find(v => v.name.includes(name) && (v.name.includes('Enhanced') || v.name.includes('Premium')))
+              || voices.find(v => v.name.includes(name));
+        if (chosen) break;
+      }
+      if (!chosen) chosen = voices.find(v => v.lang === 'en-GB');
+
       const utter = new SpeechSynthesisUtterance(rawText);
-      const voices = window.speechSynthesis.getVoices();
-      const arthurVoice = voices.find(v =>
-        v.name.includes('Arthur') && (v.name.includes('Enhanced') || v.name.includes('Premium'))
-      ) || voices.find(v => v.name.includes('Arthur'));
-      if (arthurVoice) utter.voice = arthurVoice;
+      if (chosen) utter.voice = chosen;
+      utter.rate = 0.96;
 
       utter.onstart = () => { if (btn) btn.textContent = '⏹ Stop'; };
       utter.onend = utter.onerror = () => { if (btn) btn.textContent = '🔊 Speak'; };
