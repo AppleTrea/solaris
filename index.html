@@ -235,39 +235,67 @@
 
     /* Fairmont Evening Dark Mode (Overrides variables only when active) */
     body.dark-mode {
-      --bg-limestone: #0e131d;
-      --surface-white: #151c2b;
-      --surface-cream: #1c2538;
-      --navy-deep: #f4efe6;
-      --navy-muted: #94a3b8;
-      --gold: #d4af37;
-      --gold-light: #e5c158;
-      --gold-tint: rgba(212, 175, 55, 0.12);
-      --border-gold: rgba(212, 175, 55, 0.32);
-      --border-soft: rgba(244, 239, 230, 0.09);
+      --bg-limestone: #1d222b;
+      --surface-white: #252b36;
+      --surface-cream: #2d3442;
+      --navy-deep: #d8d2c5;
+      --navy-muted: #9aa3b2;
+      --gold: #cfa855;
+      --gold-light: #dfc07a;
+      --gold-tint: rgba(207, 168, 85, 0.12);
+      --border-gold: rgba(207, 168, 85, 0.28);
+      --border-soft: rgba(216, 210, 197, 0.08);
     }
     body.dark-mode .bottom-nav {
-      background: rgba(14, 19, 29, 0.94);
+      background: rgba(29, 34, 43, 0.94);
     }
     body.dark-mode .cr-pill,
     body.dark-mode .pill-btn.active,
     body.dark-mode .cr-chip.active,
     body.dark-mode .btn-primary {
-      background: #1c2538;
-      color: #f4efe6;
+      background: #2d3442;
+      color: #d8d2c5;
     }
     body.dark-mode .tod-card.featured {
-      background: #192234;
-      color: #f4efe6;
+      background: #232a38;
+      color: #d8d2c5;
     }
     body.dark-mode .tod-card.featured .row-card {
-      background: rgba(14, 19, 29, 0.55);
-      color: #f4efe6;
+      background: rgba(29, 34, 43, 0.55);
+      color: #d8d2c5;
     }
     body.dark-mode .field input,
     body.dark-mode .field select,
     body.dark-mode .field textarea {
-      color: #f4efe6;
+      color: #d8d2c5;
+    }
+
+    /* Director Briefing Drawer */
+    .briefing-box {
+      background: var(--surface-white);
+      border: 1px solid var(--border-gold);
+      border-left: 3px solid var(--gold);
+      border-radius: 4px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .briefing-box.open { display: block; }
+    .briefing-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .briefing-msg {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--navy-deep);
     }
     
   </style>
@@ -291,10 +319,29 @@
         <button class="icon-btn" id="btnTheme" onclick="toggleDarkMode()" title="Fairmont Evening Mode" aria-label="Dark Mode">
           <svg class="ico" id="themeIco" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
+        <button class="icon-btn" onclick="triggerDirectorBriefing()" title="Director Briefing" aria-label="Director Briefing">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.93 19.07l2.83-2.83"/><path d="M16.24 7.76l2.83-2.83"/></svg>
+        </button>
+        <button class="icon-btn" onclick="forceSolarisSync()" title="Sync Clock &amp; Transit" aria-label="Sync">
+          <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+
         <div class="cr-pill"><span id="crBalance">0</span> CR</div>
       </div>
     </header>
 
+    <!-- On-Demand Director Briefing -->
+    <div class="briefing-box" id="directorBriefing">
+      <div class="briefing-head">
+        <span>SOLARIS // DIRECTOR BRIEFING</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" class="mini-btn" style="color:var(--gold);opacity:1;" onclick="triggerDirectorBriefing(true)">↻ Update</button>
+          <button type="button" class="mini-btn" onclick="closeDirectorBriefing()">×</button>
+        </div>
+      </div>
+      <div class="briefing-msg" id="directorBriefingText"></div>
+    </div>
+    
     <!-- Expandable Observation Deck Rank Card -->
     <div class="rank-card">
       <div class="rank-head" onclick="toggleRankDrawer()">
@@ -596,9 +643,9 @@
     <div class="modal-box">
       <h3 class="sec-title" style="margin-bottom:12px;">Avalon Transit &amp; Hibernation</h3>
       <div class="field"><label>Morning Departure</label><input type="time" id="schLeave" value="09:00" /></div>
+      <div class="field"><label>Morning Prep Time (Min)</label><input type="number" id="schPrepMins" value="45" /></div>
       <div class="field"><label>The Coalition Studio Transit (Min)</label><input type="number" id="schWorkMins" value="40" /></div>
-      <div class="field"><label>Royal Oak Station Return (Min)</label><input type="number" id="schHomeMins" value="22" /></div>
-      <div class="field"><label>Target Hibernation Time</label><input type="time" id="schBed" value="00:00" /></div>
+      <div class="field"><label>Royal Oak Station Return (Min)</label><input type="number" id="schHomeMins" value="22" /></div>     
       <div class="modal-actions">
         <button class="btn-sm" onclick="closeModals()">Cancel</button>
         <button class="btn-primary" onclick="saveSchedule()">Save</button>
@@ -1001,7 +1048,7 @@
       const localDateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const todayKey = localDateKey, isWeekday = day >= 1 && day <= 5;
       const nowSecs = hr * 3600 + now.getMinutes() * 60 + now.getSeconds();
-      const s = data.schedule, leaveM = minsOf(s.leave), bedM = minsOf(s.bed) || 1440;
+      const s = data.schedule, leaveM = minsOf(s.leave);
       const arriveWork = fmt12(leaveM + (+s.workMins || 40));
       if (hr >= 7 && hr < 17 && isWeekday && data.homeUntilNextWorkday) {
         data.homeUntilNextWorkday = false;
@@ -1768,6 +1815,118 @@
       });
     }
 
+        // Ensure prepMins exists on saved schedule
+    if (data.schedule && data.schedule.prepMins === undefined) {
+      data.schedule.prepMins = 45;
+    }
+
+    // Update schedule modal open/save to include Morning Prep Time
+    openScheduleModal = function() {
+      const s = data.schedule;
+      document.getElementById('schLeave').value = s.leave || '09:00';
+      document.getElementById('schPrepMins').value = s.prepMins ?? 45;
+      document.getElementById('schWorkMins').value = s.workMins ?? 40;
+      document.getElementById('schHomeMins').value = s.homeMins ?? 22;
+      openModal('modalSchedule');
+    };
+
+    saveSchedule = function() {
+      data.schedule = {
+        ...data.schedule,
+        leave: document.getElementById('schLeave').value || '09:00',
+        prepMins: +document.getElementById('schPrepMins').value || 45,
+        workMins: +document.getElementById('schWorkMins').value || 40,
+        homeMins: +document.getElementById('schHomeMins').value || 22
+      };
+      closeModals();
+      save();
+      if (document.getElementById('directorBriefing')?.classList.contains('open')) {
+        triggerDirectorBriefing(true);
+      }
+    };
+
+    function getSleepPlan() {
+      const leaveM = minsOf(data.schedule.leave || '09:00');
+      const prepM = +data.schedule.prepMins || 45;
+      const wakeM = leaveM - prepM;
+      const bedM = wakeM - 480; // 8 hours (480 mins) of sleep
+      return {
+        leaveStr: fmt12(leaveM),
+        wakeStr: fmt12(wakeM),
+        bedStr: fmt12(bedM),
+        bedMinsNorm: ((bedM % 1440) + 1440) % 1440,
+        prepM
+      };
+    }
+
+    function triggerDirectorBriefing(keepOpen = false) {
+      const box = document.getElementById('directorBriefing');
+      if (!box) return;
+      if (box.classList.contains('open') && !keepOpen) {
+        box.classList.remove('open');
+        return;
+      }
+
+      const now = new Date();
+      const nowM = now.getHours() * 60 + now.getMinutes();
+      const nowStr = fmt12(nowM);
+      const plan = getSleepPlan();
+      const pendingNight = data.rituals.filter(r => !r.done).map(r => r.note || r.name);
+      const pendingMorning = (data.morningTasks || []).filter(m => !m.done).map(m => m.name);
+
+      let minsToBed = plan.bedMinsNorm - nowM;
+      if (minsToBed < -720) minsToBed += 1440; // handle past-midnight rollover
+
+      let msg = `Director, it is currently <strong>${nowStr}</strong>. `;
+      msg += `For your <strong>${plan.leaveStr}</strong> airlock departure (allowing <strong>${plan.prepM} min</strong> to prepare and 8 hours of hibernation), `;
+      msg += `wake-up is set for <strong>${plan.wakeStr}</strong> with pod closure at <strong>${plan.bedStr}</strong>. `;
+
+      if (now.getHours() >= 19 || now.getHours() < 4) {
+        if (minsToBed > 0) {
+          msg += `You have <strong>${minsToBed} minutes</strong> remaining before lights-out.`;
+        } else {
+          msg += `Pod closure passed <strong>${Math.abs(minsToBed)} minutes</strong> ago — recommend immediate wind-down.`;
+        }
+        if (pendingNight.length) {
+          msg += ` Remaining tonight: <strong>${pendingNight.slice(0, 3).join(', ')}</strong>.`;
+        }
+      } else if (now.getHours() >= 4 && now.getHours() < 11) {
+        if (pendingMorning.length) {
+          msg += `Active launch steps: <strong>${pendingMorning.join(', ')}</strong>.`;
+        } else {
+          msg += `All morning launch calibrations are complete.`;
+        }
+      } else {
+        msg += `Midday systems are nominal. Evening hibernation protocols stand ready for tonight.`;
+      }
+
+      document.getElementById('directorBriefingText').innerHTML = msg;
+      box.classList.add('open');
+      playChime();
+    }
+
+    function closeDirectorBriefing() {
+      document.getElementById('directorBriefing')?.classList.remove('open');
+    }
+
+    function forceSolarisSync() {
+      const now = new Date();
+      const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      // Refresh evening transit timestamp if in evening hours
+      if (now.getHours() >= 17) {
+        data.eveningDateKey = todayKey;
+        data.eveningDepartMins = now.getHours() * 60 + now.getMinutes();
+      }
+      save();
+      if (document.getElementById('directorBriefing')?.classList.contains('open')) {
+        triggerDirectorBriefing(true);
+      }
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistration().then(reg => { if (reg) reg.update(); });
+      }
+      playChime();
+    }
+
     renderAll();
 
     // Force Solaris to recalculate time-of-day cards, transit ETAs, and date header when waking on iOS
@@ -1794,7 +1953,7 @@
     function applyTheme(isDark) {
       document.body.classList.toggle('dark-mode', isDark);
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0e131d' : '#faf8f5');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#1d222b' : '#faf8f5');
       const ico = document.getElementById('themeIco');
       if (ico) {
         ico.innerHTML = isDark
