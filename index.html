@@ -41,10 +41,10 @@
     /* Fairmont Editorial Header */
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border-gold); }
     .date-sub { font-size: 10.5px; font-weight: 600; letter-spacing: 1.8px; color: var(--gold); text-transform: uppercase; }
-    .app-title { font-family: var(--font-serif); font-size: 31px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; margin: 2px 0 0; line-height: 1; }
-    .top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
-    .icon-btn { background: var(--surface-white); border: 1px solid var(--border-gold); color: var(--navy-deep); border-radius: 50%; width: 35px; height: 35px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .cr-pill { background: var(--navy-deep); color: #f8f3e6; border: 1px solid var(--gold-light); font-weight: 600; font-size: 12px; letter-spacing: 0.9px; font-variant-numeric: tabular-nums; padding: 8px 13px; border-radius: 999px; white-space: nowrap; }
+    .app-title { font-family: var(--font-serif); font-size: 25px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin: 2px 0 0; line-height: 1; }
+    .top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .icon-btn { background: var(--surface-white); border: 1px solid var(--border-gold); color: var(--navy-deep); border-radius: 50%; width: 32px; height: 32px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .cr-pill { background: var(--navy-deep); color: #f8f3e6; border: 1px solid var(--gold-light); font-weight: 600; font-size: 11px; letter-spacing: 0.8px; font-variant-numeric: tabular-nums; padding: 7px 10px; border-radius: 999px; white-space: nowrap; }
 
     /* Expandable Observation Lounge Rank Card */
     .rank-card { background: var(--surface-white); border: 1px solid var(--border-gold); border-radius: 4px; margin-bottom: 14px; overflow: hidden; }
@@ -310,9 +310,6 @@
         <h1 class="app-title">SOLARIS</h1>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" id="btnSound" title="Avalon Chime" aria-label="Sound">
-          <svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-        </button>
         <button class="icon-btn" onclick="openScheduleModal()" title="Avalon Transit &amp; Hibernation" aria-label="Schedule">
           <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
         </button>
@@ -1741,7 +1738,6 @@
       document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
       document.getElementById('crBalance').textContent = data.cr;
       document.getElementById('loungeCr').textContent = `${data.cr} CR`;
-      document.getElementById('btnSound').style.opacity = data.sound ? '1' : '0.45';
       renderRankDrawer();
       renderTimeSections();
       renderDailyQuote();
@@ -1793,8 +1789,7 @@
     document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.nav-btn, .view').forEach(el => el.classList.remove('active')); btn.classList.add('active'); document.getElementById(btn.dataset.target).classList.add('active'); }));
     document.querySelectorAll('#bookFilters .pill-btn').forEach(btn => btn.addEventListener('click', () => { data.bookFilter = btn.dataset.filter; save(); }));
     document.querySelectorAll('.cr-chip').forEach(chip => chip.addEventListener('click', () => { const row = chip.parentElement; row.querySelectorAll('.cr-chip').forEach(c => c.classList.remove('active')); chip.classList.add('active'); document.getElementById(row.dataset.target).value = chip.dataset.val; }));
-    document.getElementById('btnSound').addEventListener('click', () => { data.sound = !data.sound; playChime(); save(); });
-
+    
     setInterval(renderTimeSections, 1000);
 
     // Add a controllerchange listener and reg.update() check so that whenever you push an update to GitHub, Chrome detects it and seamlessly refreshes the tab on its own:
