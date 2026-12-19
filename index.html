@@ -41,7 +41,20 @@
     /* Fairmont Editorial Header */
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border-gold); }
     .date-sub { font-size: 10.5px; font-weight: 600; letter-spacing: 1.8px; color: var(--gold); text-transform: uppercase; }
-    .app-title { font-family: var(--font-serif); font-size: 25px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin: 2px 0 0; line-height: 1; }
+    .app-title { font-family: var(--font-serif); font-size: 25px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin: 2px 0 0; line-height: 1; cursor: pointer; user-select: none; }
+    .solaris-acronym {
+      display: none;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--navy-muted);
+      margin-top: 5px;
+      line-height: 1.35;
+    }
+    .solaris-acronym.open { display: block; }
+    .solaris-acronym strong { color: var(--gold); font-weight: 700; }
+
     .top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .icon-btn { background: var(--surface-white); border: 1px solid var(--border-gold); color: var(--navy-deep); border-radius: 50%; width: 32px; height: 32px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .cr-pill { background: var(--navy-deep); color: #f8f3e6; border: 1px solid var(--gold-light); font-weight: 600; font-size: 11px; letter-spacing: 0.8px; font-variant-numeric: tabular-nums; padding: 7px 10px; border-radius: 999px; white-space: nowrap; }
@@ -315,9 +328,12 @@
   <div class="container">
     <!-- Fairmont Editorial Header -->
     <header class="topbar">
-      <div>
         <div class="date-sub" id="dateDisplay">WED, DEC 16, 2026</div>
-        <h1 class="app-title">SOLARIS</h1>
+        <h1 class="app-title" onclick="document.getElementById('solarisAcronym').classList.toggle('open')" title="Tap to reveal protocol">SOLARIS</h1>
+        <div class="solaris-acronym" id="solarisAcronym">
+          <strong>S</strong>elf-<strong>O</strong>ptimization, <strong>L</strong>ife <strong>A</strong>rchitecture, &amp; <strong>R</strong>esilience <strong>I</strong>ntelligence <strong>S</strong>ystem
+        </div>
+      </div>
       </div>
       <div class="top-actions">
         <button class="icon-btn" onclick="openScheduleModal()" title="Avalon Transit &amp; Hibernation" aria-label="Schedule">
