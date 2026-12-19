@@ -352,7 +352,10 @@
       <div class="briefing-head">
         <span>SOLARIS // DIRECTOR BRIEFING</span>
         <div style="display:flex;gap:8px;align-items:center;">
-          <button type="button" class="mini-btn" id="btnSpeakBriefing" style="color:var(--gold);opacity:1;" onclick="speakDirectorBriefing()">🔊 Speak</button>
+          <button type="button" class="mini-btn" id="btnSpeakBriefing" style="color:var(--gold);opacity:1;display:inline-flex;align-items:center;gap:4px;" onclick="speakDirectorBriefing()">
+            <svg class="ico" id="speakIco" style="width:13px;height:13px;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span id="speakLbl">Speak</span>
+          </button>
           <button type="button" class="mini-btn" style="color:var(--gold);opacity:1;" onclick="triggerDirectorBriefing(true)">↻ Update</button>
           <button type="button" class="mini-btn" onclick="closeDirectorBriefing()">×</button>
         </div>
@@ -1935,12 +1938,23 @@
       if (!('speechSynthesis' in window)) {
         return showNotice('Voice Unavailable', 'Speech synthesis is not supported on this browser.');
       }
-      const btn = document.getElementById('btnSpeakBriefing');
+      const setSpeakUI = (speaking) => {
+        const ico = document.getElementById('speakIco');
+        const lbl = document.getElementById('speakLbl');
+        if (ico) {
+          ico.innerHTML = speaking
+            ? '<rect x="6" y="6" width="12" height="12" rx="1"/>'
+            : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+        }
+        if (lbl) lbl.textContent = speaking ? 'Stop' : 'Speak';
+      };
+
       if (window.speechSynthesis.speaking) {
         window.speechSynthesis.cancel();
-        if (btn) btn.textContent = '🔊 Speak';
+        setSpeakUI(false);
         return;
       }
+
       const rawText = document.getElementById('directorBriefingText')?.textContent || '';
       if (!rawText) return;
 
@@ -1959,8 +1973,8 @@
       if (chosen) utter.voice = chosen;
       utter.rate = 0.96;
 
-      utter.onstart = () => { if (btn) btn.textContent = '⏹ Stop'; };
-      utter.onend = utter.onerror = () => { if (btn) btn.textContent = '🔊 Speak'; };
+      utter.onstart = () => setSpeakUI(true);
+      utter.onend = utter.onerror = () => setSpeakUI(false);
 
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(utter);
@@ -1968,8 +1982,10 @@
 
     function closeDirectorBriefing() {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      const btn = document.getElementById('btnSpeakBriefing');
-      if (btn) btn.textContent = '🔊 Speak';
+      const ico = document.getElementById('speakIco');
+      const lbl = document.getElementById('speakLbl');
+      if (ico) ico.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+      if (lbl) lbl.textContent = 'Speak';
       document.getElementById('directorBriefing')?.classList.remove('open');
     }
     
