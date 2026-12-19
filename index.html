@@ -332,6 +332,7 @@
       <div class="briefing-head">
         <span>SOLARIS // DIRECTOR BRIEFING</span>
         <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" class="mini-btn" id="btnSpeakBriefing" style="color:var(--gold);opacity:1;" onclick="speakDirectorBriefing()">🔊 Speak</button>
           <button type="button" class="mini-btn" style="color:var(--gold);opacity:1;" onclick="triggerDirectorBriefing(true)">↻ Update</button>
           <button type="button" class="mini-btn" onclick="closeDirectorBriefing()">×</button>
         </div>
@@ -1899,11 +1900,43 @@
       box.classList.add('open');
       playChime();
     }
+    
+    function speakDirectorBriefing() {
+      if (!('speechSynthesis' in window)) {
+        return showNotice('Voice Unavailable', 'Speech synthesis is not supported on this browser.');
+      }
+      const btn = document.getElementById('btnSpeakBriefing');
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        if (btn) btn.textContent = '🔊 Speak';
+        return;
+      }
+      const rawText = document.getElementById('directorBriefingText')?.textContent || '';
+      if (!rawText) return;
 
-    function closeDirectorBriefing() {
-      document.getElementById('directorBriefing')?.classList.remove('open');
+      const utter = new SpeechSynthesisUtterance(rawText);
+      const voices = window.speechSynthesis.getVoices();
+      // Prefer a composed British English voice (like Daniel or Arthur on iOS) for J.A.R.V.I.S. / Avalon style
+      const britishVoice = voices.find(v => v.lang.includes('en-GB') && (v.name.includes('Daniel') || v.name.includes('Arthur')))
+        || voices.find(v => v.lang.includes('en-GB'));
+      if (britishVoice) utter.voice = britishVoice;
+      utter.rate = 0.96;
+      utter.pitch = 0.95;
+
+      utter.onstart = () => { if (btn) btn.textContent = '⏹ Stop'; };
+      utter.onend = utter.onerror = () => { if (btn) btn.textContent = '🔊 Speak'; };
+
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
     }
 
+    function closeDirectorBriefing() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const btn = document.getElementById('btnSpeakBriefing');
+      if (btn) btn.textContent = '🔊 Speak';
+      document.getElementById('directorBriefing')?.classList.remove('open');
+    }
+    
     function forceSolarisSync() {
       const now = new Date();
       const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
