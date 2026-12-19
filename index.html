@@ -199,6 +199,29 @@
     #objectiveList .row-card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform 0.15s ease, box-shadow 0.15s ease; }
     .row-card.dragging { opacity: 0.94; background: var(--surface-white); border-color: var(--gold); transform: scale(1.02); box-shadow: 0 10px 24px rgba(20, 27, 41, 0.18); z-index: 20; position: relative; transition: none; }
     .drag-grip { color: var(--gold); font-size: 14px; margin-left: -5px; margin-right: -4px; opacity: 0.75; pointer-events: none; line-height: 1; }
+
+    /* Engineering Log Controls & Badges */
+    .eng-ctrl {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px
+    }
+    .eng-ctrl input,
+    .eng-ctrl select {
+      padding: 7px 9px;
+      border: 1px solid var(--border-gold);
+      border-radius: 3px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      background: var(--bg-limestone);
+      color: var(--navy-deep)
+    }
+    .eng-tag{font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.5px;margin-right:4px}
+    .p-P1{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+    .p-P2{background:var(--gold-tint);color:var(--gold);border:1px solid var(--border-gold)}
+    .p-P3{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd}
+    .t-tag{background:var(--surface-cream);color:var(--navy-muted);border:1px solid var(--border-soft)}
     
   </style>
 </head>
@@ -321,9 +344,42 @@
             Solaris Engineering Log<span class="fold-arrow"></span></h2>
             <button class="btn-sm" id="btnUndoEng" onclick="undoDeleteEng()" style="display:none;">↺ Undo</button>
           </summary>
-          <div style="display:flex;gap:8px;margin-bottom:12px;">
-            <input type="text" id="engInput" placeholder="Log future app update or fix..." style="flex:1;padding:9px 10px;border:1px solid var(--border-gold);border-radius:3px;font-family:var(--font-sans);font-size:13px;background:var(--bg-limestone);" />
+          <div class="eng-ctrl">
+            <input type="text" id="engInput" placeholder="Log future update..." style="flex:1 1 180px" />
+            <select id="engType">
+              <option value="Feature">Feature</option>
+              <option value="Bug">Bug</option>
+              <option value="UI / Polish">UI / Polish</option>
+              <option value="Idea / R&D">Idea / R&D</option>
+            </select>
+            <select id="engPrio">
+              <option value="P1">P1</option>
+              <option value="P2" selected>P2</option>
+              <option value="P3">P3</option>
+            </select>
             <button class="btn-primary" onclick="addEngineeringTask()">+ Log</button>
+          </div>
+          <div class="eng-ctrl">
+            <input type="text" id="engSearch" oninput="renderAll()" placeholder="Search active..." style="flex:1 1 130px" />
+            <select id="engFType" onchange="renderAll()">
+              <option value="ALL">All Types</option>
+              <option value="Feature">Feature</option>
+              <option value="Bug">Bug</option>
+              <option value="UI / Polish">UI / Polish</option>
+              <option value="Idea / R&D">Idea / R&D</option>
+            </select>
+            <select id="engFPrio" onchange="renderAll()">
+              <option value="ALL">All Prio</option>
+              <option value="P1">P1</option>
+              <option value="P2">P2</option>
+              <option value="P3">P3</option>
+            </select>
+            <select id="engSort" onchange="renderAll()">
+              <option value="new">Newest</option>
+              <option value="old">Oldest</option>
+              <option value="prio">Priority</option>
+              <option value="type">Type</option>
+            </select>
           </div>
           <div class="item-list" id="engActiveList"></div>
         </details>
@@ -336,6 +392,28 @@
             <span class="sec-title" style="font-size:18px;">Completed Engineering Log</span>
             <span class="badge-cr" id="engArchiveCount">0</span>
           </summary>
+          <div class="eng-ctrl" style="margin-top:12px">
+            <input type="text" id="engDoneSearch" oninput="renderAll()" placeholder="Search completed..." style="flex:1 1 130px" />
+            <select id="engDoneType" onchange="renderAll()">
+              <option value="ALL">All Types</option>
+              <option value="Feature">Feature</option>
+              <option value="Bug">Bug</option>
+              <option value="UI / Polish">UI / Polish</option>
+              <option value="Idea / R&D">Idea / R&D</option>
+            </select>
+            <select id="engDonePrio" onchange="renderAll()">
+              <option value="ALL">All Prio</option>
+              <option value="P1">P1</option>
+              <option value="P2">P2</option>
+              <option value="P3">P3</option>
+            </select>
+            <select id="engDoneSort" onchange="renderAll()">
+              <option value="recent">Recent Done</option>
+              <option value="oldest">Oldest Done</option>
+              <option value="prio">Priority</option>
+              <option value="type">Type</option>
+            </select>
+          </div>
           <div class="item-list" id="engArchiveList" style="margin-top:12px;"></div>
         </details>
       </section>
@@ -585,6 +663,21 @@
       <h3 class="sec-title" style="margin-bottom:12px;">Edit Engineering Log</h3>
       <input type="hidden" id="editEngId" />
       <div class="field"><label>Update / Fix</label><input type="text" id="editEngTask" /></div>
+      <div class="field"><label>Category</label>
+        <select id="editEngType">
+          <option value="Feature">Feature</option>
+          <option value="Bug">Bug</option>
+          <option value="UI / Polish">UI / Polish</option>
+          <option value="Idea / R&D">Idea / R&D</option>
+        </select>
+      </div>
+      <div class="field"><label>Priority</label>
+        <select id="editEngPrio">
+          <option value="P1">P1</option>
+          <option value="P2">P2</option>
+          <option value="P3">P3</option>
+        </select>
+      </div>
       <div class="modal-actions" style="justify-content:space-between;">
         <button type="button" class="btn-sm" style="color:var(--crimson);border-color:var(--crimson);" onclick="deleteEditedEng()">Delete</button>
         <div style="display:flex;gap:8px;"><button class="btn-sm" onclick="closeModals()">Cancel</button><button class="btn-primary" onclick="saveEditedEng()">Save</button></div>
@@ -1116,12 +1209,13 @@
       const text = input.value.trim();
       if (!text) return;
       data.engineeringLog.unshift({
-        id: Date.now(),
-        text,
-        done: false,
+        id: Date.now(), text,
+        type: document.getElementById('engType').value,
+        priority: document.getElementById('engPrio').value,
+        done: false, 
         completedAt: null
       });
-      input.value = '';
+      input.value = ''; 
       save();
     }
 
@@ -1130,6 +1224,8 @@
       if (!e) return;
       document.getElementById('editEngId').value = e.id;
       document.getElementById('editEngTask').value = e.text || '';
+      document.getElementById('editEngType').value = e.type || 'Feature';
+      document.getElementById('editEngPrio').value = e.priority || 'P2';
       openModal('modalEditEng');
     }
     
@@ -1138,6 +1234,8 @@
       const e = data.engineeringLog.find(x => x.id === id);
       if (!e) return;
       e.text = document.getElementById('editEngTask').value.trim() || e.text;
+      e.type = document.getElementById('editEngType').value;
+      e.priority = document.getElementById('editEngPrio').value;
       closeModals(); save();
     }
     
@@ -1465,21 +1563,45 @@
     }
     function cycleDailyQuote() { quoteOffset++; renderDailyQuote(); }
 
-    function renderArchives() {
-      const activeEng = data.engineeringLog.filter(x => !x.done);
-      const doneEng = data.engineeringLog
-        .filter(x => x.done)
-        .sort((a, b) => (b.completedTime || b.id) - (a.completedTime || a.id));
-      const doneObj = data.objectives.filter(x => x.done);
-    
-      document.getElementById('engActiveList').innerHTML = activeEng.length
-        ? activeEng.map(e => `<div class="row-card"><div class="row-main" onclick="toggleEngineeringTask(${e.id}, this)"><div class="row-title">${e.text}</div></div><button class="btn-sm" onclick="openEditEng(${e.id})">Edit</button></div>`).join('')
-        : '<div class="row-sub">No pending updates logged.</div>';
+    const PRIO_W = { P1: 1, P2: 2, P3: 3 };
+    function engBadges(e) {
+      const p = e.priority || 'P2', t = e.type || 'Feature';
+      return `<span class="eng-tag p-${p}">${p}</span><span class="eng-tag t-tag">${t}</span>`;
+    }
 
-      document.getElementById('engArchiveCount').textContent = doneEng.length;
+    function filterEng(list, qId, tId, pId, sId, isDone) {
+      const q = (document.getElementById(qId)?.value || '').toLowerCase();
+      const t = document.getElementById(tId)?.value || 'ALL';
+      const p = document.getElementById(pId)?.value || 'ALL';
+      const s = document.getElementById(sId)?.value || (isDone ? 'recent' : 'new');
+      return list
+        .filter(x => x.text.toLowerCase().includes(q))
+        .filter(x => t === 'ALL' || (x.type || 'Feature') === t)
+        .filter(x => p === 'ALL' || (x.priority || 'P2') === p)
+        .sort((a, b) => {
+          if (s === 'new') return b.id - a.id;
+          if (s === 'old') return a.id - b.id;
+          if (s === 'recent') return (b.completedTime || b.id) - (a.completedTime || a.id);
+          if (s === 'oldest') return (a.completedTime || a.id) - (b.completedTime || b.id);
+          if (s === 'prio') return (PRIO_W[a.priority] || 2) - (PRIO_W[b.priority] || 2);
+          return (a.type || '').localeCompare(b.type || '');
+        });
+    }
+    
+    function renderArchives() {
+      const activeEng = filterEng(data.engineeringLog.filter(x => !x.done), 'engSearch', 'engFType', 'engFPrio', 'engSort', false);
+      const doneAll = data.engineeringLog.filter(x => x.done);
+      const doneEng = filterEng(doneAll, 'engDoneSearch', 'engDoneType', 'engDonePrio', 'engDoneSort', true);
+      const doneObj = data.objectives.filter(x => x.done);
+
+      document.getElementById('engActiveList').innerHTML = activeEng.length
+        ? activeEng.map(e => `<div class="row-card"><div class="row-main" onclick="toggleEngineeringTask(${e.id}, this)"><div class="row-title">${engBadges(e)}${e.text}</div></div><button class="btn-sm" onclick="openEditEng(${e.id})">Edit</button></div>`).join('')
+        : '<div class="row-sub">No matching tasks.</div>';
+    
+      document.getElementById('engArchiveCount').textContent = `${doneEng.length}/${doneAll.length}`;
       document.getElementById('engArchiveList').innerHTML = doneEng.length
-        ? doneEng.map(e => `<div class="row-card done"><div class="row-main"><div class="row-title">${e.text}</div><div class="row-sub">Done: ${e.completedAt || 'Recorded'}</div></div><button class="btn-sm" onclick="toggleEngineeringTask(${e.id})">Restore</button></div>`).join('')
-        : '<div class="row-sub">No archived updates yet.</div>';
+        ? doneEng.map(e => `<div class="row-card done"><div class="row-main"><div class="row-title">${engBadges(e)}${e.text}</div><div class="row-sub">Done: ${e.completedAt || 'Recorded'}</div></div><button class="btn-sm" onclick="toggleEngineeringTask(${e.id})">Restore</button></div>`).join('')
+        : '<div class="row-sub">No matching completed tasks.</div>';
     
       document.getElementById('objArchiveCount').textContent = doneObj.length;
       document.getElementById('objArchiveList').innerHTML = doneObj.length
