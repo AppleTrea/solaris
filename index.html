@@ -313,6 +313,24 @@
       display: none;
     }
     .briefing-box.open { display: block; }
+    .briefing-box.expanded {
+      position: fixed;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 36px);
+      max-width: 504px;
+      bottom: 84px; /* Sits cleanly above the bottom navigation bar */
+      margin: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 32px rgba(20, 27, 41, 0.25);
+    }
+    .briefing-box.expanded .solaris-chat-log {
+      flex: 1;
+      max-height: none;
+    }
     .briefing-head {
       display: flex;
       justify-content: space-between;
@@ -469,19 +487,20 @@
     <!-- On-Demand S.O.L.A.R.I.S. Natural Language UI -->
     <div class="briefing-box" id="directorBriefing">
       <div class="briefing-head">
-        <span>S.O.L.A.R.I.S. // NATURAL LANGUAGE UI</span>
+        <span>S.O.L.A.R.I.S. INTERFACE</span>
         <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
           <button type="button" class="mini-btn" id="btnSpeakBriefing" style="color:var(--gold);opacity:1;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;" onclick="speakDirectorBriefing()">
             <svg class="ico" id="speakIco" style="width:13px;height:13px;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
             <span id="speakLbl">Speak</span>
           </button>
+          <button type="button" class="mini-btn" id="btnExpandSolaris" style="color:var(--gold);opacity:1;" onclick="toggleExpandSolaris()" title="Expand / Collapse Window">⤢</button>
           <button type="button" class="mini-btn" onclick="closeDirectorBriefing()">×</button>
         </div>
       </div>
       <div class="briefing-msg" id="directorBriefingText"></div>
       <div class="solaris-chat-log" id="solarisChatLog"></div>
       <div class="solaris-input-row">
-        <input type="text" id="solarisPrompt" placeholder="Ask S.O.L.A.R.I.S. (e.g., 'Remind me to...', 'Sleep', 'Transit')" onkeydown="if(event.key==='Enter') askSolaris()" />
+        <input type="text" id="solarisPrompt" placeholder="Speak with S.O.L.A.R.I.S..." onkeydown="if(event.key==='Enter') askSolaris()" />
         <button type="button" class="btn-primary" onclick="askSolaris()">Send</button>
       </div>
     </div>
@@ -2324,13 +2343,28 @@
       window.speechSynthesis.speak(utter);
     }
 
+    function toggleExpandSolaris() {
+      const box = document.getElementById('directorBriefing');
+      const btn = document.getElementById('btnExpandSolaris');
+      if (!box) return;
+      const isExp = box.classList.toggle('expanded');
+      if (btn) btn.textContent = isExp ? '⤡' : '⤢';
+      const log = document.getElementById('solarisChatLog');
+      if (log) log.scrollTop = log.scrollHeight;
+    }
+
     function closeDirectorBriefing() {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       const ico = document.getElementById('speakIco');
       const lbl = document.getElementById('speakLbl');
       if (ico) ico.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
       if (lbl) lbl.textContent = 'Speak';
-      document.getElementById('directorBriefing')?.classList.remove('open');
+      const box = document.getElementById('directorBriefing');
+      if (box) {
+        box.classList.remove('open', 'expanded');
+        const expBtn = document.getElementById('btnExpandSolaris');
+        if (expBtn) expBtn.textContent = '⤢';
+      }
     }
     
     function forceSolarisSync() {
