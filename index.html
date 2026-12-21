@@ -2420,69 +2420,75 @@
       window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
-    let speakQueueCancelled = false;
+    const SOLARIS_TTS_WORKER = "https://" + "solaris-voice.teresahrlaw.workers.dev";
+    let currentSolarisAudio = null;
 
     function speakDirectorBriefing() {
-      if (!('speechSynthesis' in window)) {
-        return showNotice('Voice Unavailable', 'Speech synthesis is not supported on this browser.');
-      }
-      const setSpeakUI = (speaking) => {
+      const setSpeakUI = (label, isStop = false) => {
         const ico = document.getElementById('speakIco');
         const lbl = document.getElementById('speakLbl');
         if (ico) {
-          ico.innerHTML = speaking
+          ico.innerHTML = isStop
             ? '<rect x="6" y="6" width="12" height="12" rx="1"/>'
             : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
         }
-        if (lbl) lbl.textContent = speaking ? 'Stop' : 'Speak';
+        if (lbl) lbl.textContent = label;
       };
 
-      if (window.speechSynthesis.speaking) {
-        speakQueueCancelled = true;
+      // Stop if currently playing
+      if (currentSolarisAudio) {
+        currentSolarisAudio.pause();
+        currentSolarisAudio = null;
+        setSpeakUI('Speak', false);
+        return;
+      }
+      if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
         window.speechSynthesis.cancel();
-        setSpeakUI(false);
+        setSpeakUI('Speak', false);
         return;
       }
 
       const rawText = lastSolarisResponse || document.getElementById('directorBriefingText')?.textContent || '';
       if (!rawText) return;
 
-      const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
-      const preferredNames = ['Oliver', 'Arthur', 'Gordon', 'Rishi', 'Daniel', 'Aaron', 'Alex'];
-      let chosen = null;
-      for (const name of preferredNames) {
-        chosen = voices.find(v => v.name.includes(name));
-        if (chosen) break;
-      }
-      if (!chosen) chosen = voices.find(v => v.lang === 'en-GB');
-
-      // Replace spaced em dashes with natural comma pauses and split by sentence
+      // Replace spaced em dashes with natural pauses for Pluto
       const cleanText = rawText.replace(/\s—\s/g, ', ');
-      const chunks = cleanText.match(/[^.!?]+[.!?]*/g)?.map(s => s.trim()).filter(Boolean) || [cleanText];
 
-      speakQueueCancelled = false;
-      setSpeakUI(true);
+      setSpeakUI('Stop', true);
+      const audioUrl = `${SOLARIS_TTS_WORKER}/?voice=pluto&text=${encodeURIComponent(cleanText)}`;
+      const audio = new Audio(audioUrl);
+      currentSolarisAudio = audio;
 
-      let idx = 0;
-      const speakNext = () => {
-        if (speakQueueCancelled || idx >= chunks.length) {
-          setSpeakUI(false);
-          return;
-        }
-        const utter = new SpeechSynthesisUtterance(chunks[idx]);
-        if (chosen) utter.voice = chosen;
-        utter.rate = 0.94;
-        utter.pitch = 0.90; // Deeper, calmer baritone cadence
-        utter.onend = () => {
-          idx++;
-          setTimeout(speakNext, 130);
-        };
-        utter.onerror = () => setSpeakUI(false);
-        window.speechSynthesis.speak(utter);
+      audio.onended = () => {
+        currentSolarisAudio = null;
+        setSpeakUI('Speak', false);
+      };
+      audio.onerror = () => {
+        currentSolarisAudio = null;
+        fallbackSafariSpeech(cleanText, setSpeakUI);
       };
 
+      audio.play().catch(() => {
+        currentSolarisAudio = null;
+        fallbackSafariSpeech(cleanText, setSpeakUI);
+      });
+    }
+
+    function fallbackSafariSpeech(text, setSpeakUI) {
+      if (!('speechSynthesis' in window)) {
+        setSpeakUI('Speak', false);
+        return;
+      }
+      const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
+      const chosen = voices.find(v => /Oliver|Arthur|Gordon|Rishi|Daniel/i.test(v.name)) || voices.find(v => v.lang === 'en-GB');
+      const utter = new SpeechSynthesisUtterance(text);
+      if (chosen) utter.voice = chosen;
+      utter.rate = 0.94;
+      utter.pitch = 0.90;
+      utter.onstart = () => setSpeakUI('Stop', true);
+      utter.onend = utter.onerror = () => setSpeakUI('Speak', false);
       window.speechSynthesis.cancel();
-      speakNext();
+      window.speechSynthesis.speak(utter);
     }
 
     function toggleExpandSolaris() {
