@@ -2166,7 +2166,6 @@
       box.classList.add('open');
       updateVoiceToggleUI();
       if (autoSpeakEnabled) playSolarisVoice(lastSolarisResponse);
-      else prefetchSolarisAudio(lastSolarisResponse);
       playChime();
     }
 
@@ -2447,7 +2446,6 @@
       tempDiv.innerHTML = reply;
       lastSolarisResponse = tempDiv.textContent;
       if (autoSpeakEnabled) playSolarisVoice(lastSolarisResponse);
-      else prefetchSolarisAudio(lastSolarisResponse);
     }
     
     let cachedVoices = [];
@@ -2581,8 +2579,6 @@
       } catch (err) {
         if (!isSolarisSpeaking) return;
         isSolarisSpeaking = false;
-        const log = document.getElementById('solarisChatLog');
-        if (log) log.innerHTML += `<div class="chat-ai" style="color:#b91c1c;font-size:11.5px;">[Voice Debug: ${err.message || err}]</div>`;
         fallbackSafariSpeech(cleanText);
       }
     }
