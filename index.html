@@ -2741,7 +2741,22 @@
 
     applyTheme(!!data.darkMode);
 
-    
+    // Close any modal pop-up when tapping the dark backdrop outside .modal-box
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModals();
+      });
+    });
+
+    // Also close the expanded S.O.L.A.R.I.S. window when tapping outside of it
+    document.addEventListener('click', (e) => {
+      const box = document.getElementById('directorBriefing');
+      if (!box || !box.classList.contains('expanded')) return;
+      if (!box.contains(e.target) && !e.target.closest('button[onclick*="triggerDirectorBriefing"]')) {
+        closeDirectorBriefing();
+      }
+    });
+
   </script>
 </body>
 </html>
