@@ -514,9 +514,9 @@
       <div class="briefing-head">
         <span>S.O.L.A.R.I.S. INTERFACE</span>
         <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
-          <button type="button" class="mini-btn" id="btnSpeakBriefing" style="color:var(--gold);opacity:1;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;" onclick="speakDirectorBriefing()">
-            <svg class="ico" id="speakIco" style="width:13px;height:13px;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-            <span id="speakLbl">Speak</span>
+          <button type="button" class="mini-btn" id="btnSpeakBriefing" style="color:var(--gold);opacity:1;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;" onclick="toggleSolarisVoice()">
+            <svg class="ico" id="speakIco" style="width:13px;height:13px;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            <span id="speakLbl">Voice: Off</span>
           </button>
           <button type="button" class="mini-btn" id="btnExpandSolaris" style="color:var(--gold);opacity:1;" onclick="toggleExpandSolaris()" title="Expand / Collapse Window">⤢</button>
           <button type="button" class="mini-btn" onclick="closeDirectorBriefing()">×</button>
@@ -2164,6 +2164,9 @@
       document.getElementById('directorBriefingText').innerHTML = msg;
       lastSolarisResponse = document.getElementById('directorBriefingText').textContent;
       box.classList.add('open');
+      updateVoiceToggleUI();
+      if (autoSpeakEnabled) playSolarisVoice(lastSolarisResponse);
+      else prefetchSolarisAudio(lastSolarisResponse);
       playChime();
     }
 
@@ -2411,6 +2414,8 @@
       const tempDiv = document.createElement('div');
       tempDiv.innerHTML = reply;
       lastSolarisResponse = tempDiv.textContent;
+      if (autoSpeakEnabled) playSolarisVoice(lastSolarisResponse);
+      else prefetchSolarisAudio(lastSolarisResponse);
     }
     
     let cachedVoices = [];
@@ -2423,74 +2428,91 @@
     const SOLARIS_TTS_WORKER = "https://" + "solaris-voice.teresahnlaw.workers.dev";
     let solarisPlayer = new Audio();
     let isSolarisSpeaking = false;
+    let autoSpeakEnabled = false; // Always resets to Off when the app reloads
+    let cachedAudioMap = new Map();
 
-    async function speakDirectorBriefing() {
-      const setSpeakUI = (label, isStop = false) => {
-        const ico = document.getElementById('speakIco');
-        const lbl = document.getElementById('speakLbl');
-        if (ico) {
-          ico.innerHTML = isStop
-            ? '<rect x="6" y="6" width="12" height="12" rx="1"/>'
-            : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
-        }
-        if (lbl) lbl.textContent = label;
-      };
-
-      // Stop if currently playing or loading
-      if (isSolarisSpeaking) {
-        isSolarisSpeaking = false;
-        solarisPlayer.pause();
-        solarisPlayer.currentTime = 0;
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        setSpeakUI('Speak', false);
-        return;
+    function updateVoiceToggleUI(state = null) {
+      const ico = document.getElementById('speakIco');
+      const lbl = document.getElementById('speakLbl');
+      if (ico) {
+        ico.innerHTML = autoSpeakEnabled
+          ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'
+          : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
       }
-
-      const rawText = lastSolarisResponse || document.getElementById('directorBriefingText')?.textContent || '';
-      if (!rawText) return;
-
-      const cleanText = rawText.replace(/\s—\s/g, ', ');
-
-      // 1. Unlock iOS Safari audio immediately inside the user tap gesture
-      isSolarisSpeaking = true;
-      setSpeakUI('Loading...', true);
-      solarisPlayer.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-      solarisPlayer.play().catch(() => {});
-
-      try {
-        const audioUrl = `${SOLARIS_TTS_WORKER}/?voice=pluto&text=${encodeURIComponent(cleanText)}`;
-        const res = await fetch(audioUrl);
-        if (!res.ok || !isSolarisSpeaking) throw new Error('Worker fetch failed');
-
-        const blob = await res.blob();
-        if (!isSolarisSpeaking) return;
-
-        const objectUrl = URL.createObjectURL(blob);
-        solarisPlayer.pause();
-        solarisPlayer.src = objectUrl;
-        solarisPlayer.onended = () => {
-          URL.revokeObjectURL(objectUrl);
-          isSolarisSpeaking = false;
-          setSpeakUI('Speak', false);
-        };
-        solarisPlayer.onerror = () => {
-          URL.revokeObjectURL(objectUrl);
-          isSolarisSpeaking = false;
-          fallbackSafariSpeech(cleanText, setSpeakUI);
-        };
-
-        setSpeakUI('Stop', true);
-        await solarisPlayer.play();
-      } catch (err) {
-        if (!isSolarisSpeaking) return;
-        isSolarisSpeaking = false;
-        fallbackSafariSpeech(cleanText, setSpeakUI);
+      if (lbl) {
+        lbl.textContent = state || (autoSpeakEnabled ? 'Voice: On' : 'Voice: Off');
       }
     }
 
-    function fallbackSafariSpeech(text, setSpeakUI) {
-      if (!('speechSynthesis' in window)) {
-        setSpeakUI('Speak', false);
+    function stopSolarisAudio() {
+      isSolarisSpeaking = false;
+      solarisPlayer.pause();
+      solarisPlayer.removeAttribute('src');
+      solarisPlayer.load();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      updateVoiceToggleUI();
+    }
+
+    function toggleSolarisVoice() {
+      autoSpeakEnabled = !autoSpeakEnabled;
+      if (!autoSpeakEnabled) {
+        stopSolarisAudio();
+      } else {
+        updateVoiceToggleUI();
+        const rawText = lastSolarisResponse || document.getElementById('directorBriefingText')?.textContent || '';
+        if (rawText) playSolarisVoice(rawText);
+      }
+    }
+
+    function prefetchSolarisAudio(rawText) {
+      if (!rawText) return;
+      const cleanText = rawText.replace(/\s—\s/g, ', ').trim();
+      if (cachedAudioMap.has(cleanText)) return;
+
+      const audioUrl = `${SOLARIS_TTS_WORKER}/?voice=pluto&text=${encodeURIComponent(cleanText)}`;
+      fetch(audioUrl)
+        .then(res => (res.ok ? res.blob() : null))
+        .then(blob => {
+          if (blob) cachedAudioMap.set(cleanText, URL.createObjectURL(blob));
+        })
+        .catch(() => {});
+    }
+
+    function playSolarisVoice(rawText) {
+      if (!autoSpeakEnabled || !rawText) return;
+      const cleanText = rawText.replace(/\s—\s/g, ', ').trim();
+
+      isSolarisSpeaking = true;
+      updateVoiceToggleUI('Loading...');
+
+      solarisPlayer.onplaying = () => {
+        if (isSolarisSpeaking) updateVoiceToggleUI('Speaking...');
+      };
+      solarisPlayer.onended = () => {
+        isSolarisSpeaking = false;
+        updateVoiceToggleUI();
+      };
+      solarisPlayer.onerror = () => {
+        if (!isSolarisSpeaking) return;
+        isSolarisSpeaking = false;
+        fallbackSafariSpeech(cleanText);
+      };
+
+      const targetSrc = cachedAudioMap.has(cleanText)
+        ? cachedAudioMap.get(cleanText)
+        : `${SOLARIS_TTS_WORKER}/?voice=pluto&text=${encodeURIComponent(cleanText)}`;
+
+      solarisPlayer.src = targetSrc;
+      solarisPlayer.play().catch(() => {
+        if (!isSolarisSpeaking) return;
+        isSolarisSpeaking = false;
+        fallbackSafariSpeech(cleanText);
+      });
+    }
+
+    function fallbackSafariSpeech(text) {
+      if (!('speechSynthesis' in window) || !autoSpeakEnabled) {
+        updateVoiceToggleUI();
         return;
       }
       const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
@@ -2499,10 +2521,20 @@
       if (chosen) utter.voice = chosen;
       utter.rate = 0.94;
       utter.pitch = 0.90;
-      utter.onstart = () => setSpeakUI('Stop', true);
-      utter.onend = utter.onerror = () => setSpeakUI('Speak', false);
+      utter.onstart = () => updateVoiceToggleUI('Speaking...');
+      utter.onend = utter.onerror = () => updateVoiceToggleUI();
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(utter);
+    }
+
+    function closeDirectorBriefing() {
+      stopSolarisAudio();
+      const box = document.getElementById('directorBriefing');
+      if (box) {
+        box.classList.remove('open', 'expanded');
+        const expBtn = document.getElementById('btnExpandSolaris');
+        if (expBtn) expBtn.textContent = '⤢';
+      }
     }
 
     function toggleExpandSolaris() {
