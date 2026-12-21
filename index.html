@@ -2421,9 +2421,10 @@
     }
 
     const SOLARIS_TTS_WORKER = "https://" + "solaris-voice.teresahrlaw.workers.dev";
-    let currentSolarisAudio = null;
+    let solarisPlayer = new Audio();
+    let isSolarisSpeaking = false;
 
-    function speakDirectorBriefing() {
+    async function speakDirectorBriefing() {
       const setSpeakUI = (label, isStop = false) => {
         const ico = document.getElementById('speakIco');
         const lbl = document.getElementById('speakLbl');
@@ -2435,15 +2436,12 @@
         if (lbl) lbl.textContent = label;
       };
 
-      // Stop if currently playing
-      if (currentSolarisAudio) {
-        currentSolarisAudio.pause();
-        currentSolarisAudio = null;
-        setSpeakUI('Speak', false);
-        return;
-      }
-      if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
+      // Stop if currently playing or loading
+      if (isSolarisSpeaking) {
+        isSolarisSpeaking = false;
+        solarisPlayer.pause();
+        solarisPlayer.currentTime = 0;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         setSpeakUI('Speak', false);
         return;
       }
@@ -2451,27 +2449,43 @@
       const rawText = lastSolarisResponse || document.getElementById('directorBriefingText')?.textContent || '';
       if (!rawText) return;
 
-      // Replace spaced em dashes with natural pauses for Pluto
       const cleanText = rawText.replace(/\s—\s/g, ', ');
 
-      setSpeakUI('Stop', true);
-      const audioUrl = `${SOLARIS_TTS_WORKER}/?voice=pluto&text=${encodeURIComponent(cleanText)}`;
-      const audio = new Audio(audioUrl);
-      currentSolarisAudio = audio;
+      // 1. Unlock iOS Safari audio immediately inside the user tap gesture
+      isSolarisSpeaking = true;
+      setSpeakUI('Loading...', true);
+      solarisPlayer.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      solarisPlayer.play().catch(() => {});
 
-      audio.onended = () => {
-        currentSolarisAudio = null;
-        setSpeakUI('Speak', false);
-      };
-      audio.onerror = () => {
-        currentSolarisAudio = null;
-        fallbackSafariSpeech(cleanText, setSpeakUI);
-      };
+      try {
+        const audioUrl = `${SOLARIS_TTS_WORKER}/?voice=pluto&text=${encodeURIComponent(cleanText)}`;
+        const res = await fetch(audioUrl);
+        if (!res.ok || !isSolarisSpeaking) throw new Error('Worker fetch failed');
 
-      audio.play().catch(() => {
-        currentSolarisAudio = null;
+        const blob = await res.blob();
+        if (!isSolarisSpeaking) return;
+
+        const objectUrl = URL.createObjectURL(blob);
+        solarisPlayer.pause();
+        solarisPlayer.src = objectUrl;
+        solarisPlayer.onended = () => {
+          URL.revokeObjectURL(objectUrl);
+          isSolarisSpeaking = false;
+          setSpeakUI('Speak', false);
+        };
+        solarisPlayer.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          isSolarisSpeaking = false;
+          fallbackSafariSpeech(cleanText, setSpeakUI);
+        };
+
+        setSpeakUI('Stop', true);
+        await solarisPlayer.play();
+      } catch (err) {
+        if (!isSolarisSpeaking) return;
+        isSolarisSpeaking = false;
         fallbackSafariSpeech(cleanText, setSpeakUI);
-      });
+      }
     }
 
     function fallbackSafariSpeech(text, setSpeakUI) {
