@@ -2369,7 +2369,7 @@
         // 12. Sleep / Wake / Bedtime query
         } else if (/(sleep|bed|wake|hibernation|rest)/.test(lower)) {
           const plan = getSleepPlan();
-          reply = `For a <strong>${plan.leaveStr}</strong> departure (${plan.prepM}m prep), wake-up is <strong>${plan.wakeStr}</strong> and pod closure is <strong>${plan.bedStr}</strong>.`;
+          reply = `For a <strong>${plan.leaveStr}</strong> departure (${plan.prepM} min prep), wake-up is <strong>${plan.wakeStr}</strong> and pod closure is <strong>${plan.bedStr}</strong>.`;
 
         // 13. Transit / Commute query
         } else if (/(transit|commute|train|station|leave|departure|eta|home)/.test(lower)) {
