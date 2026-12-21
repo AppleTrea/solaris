@@ -1192,7 +1192,7 @@
                   <div><div class="row-title">Depart by ${fmt12(leaveM)}</div><div class="row-sub">Arrive at The Coalition Studio ~${arriveWork} (${s.workMins} min)</div></div>
                   <div class="cd-clock">${hr < 7 ? 'STANDBY' : diff > 0 ? fmtSecs(diff) : 'DEPARTED'}</div>
                 </div>
-                <div style="margin-top:8px;"><a class="btn-sm" href="${toWorkMaps}" target="_blank" rel="noopener">Google Maps Live Transit</a></div>
+                <div style="margin-top:8px;"><a class="btn-sm" href="${toWorkMaps}">Google Maps Live Transit</a></div>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                 <span class="tod-meta">Launch Credits</span>
@@ -1236,7 +1236,7 @@
             </div>
             <div class="tod-body ${open ? 'open' : ''}">
 
-              ${showTransit ? `<div class="transit-box"><div class="row-title">Evening Transit · Royal Oak Station</div><div class="row-sub">Left Studio ~${fmt12(depM)} · Est. Royal Oak Arrival ~${royalOakEta} (${s.homeMins} min)</div><div class="chip-row" style="margin:8px 0 0;"><a class="btn-sm" href="${toHomeMaps}" target="_blank" rel="noopener">Google Maps Live Transit</a><button type="button" class="btn-gold" onclick="markImHome()">I'm Home</button></div></div>` : ''}
+              ${showTransit ? `<div class="transit-box"><div class="row-title">Evening Transit · Royal Oak Station</div><div class="row-sub">Left Studio ~${fmt12(depM)} · Est. Royal Oak Arrival ~${royalOakEta} (${s.homeMins} min)</div><div class="chip-row" style="margin:8px 0 0;"><a class="btn-sm" href="${toHomeMaps}">Google Maps Live Transit</a><button type="button" class="btn-gold" onclick="markImHome()">I'm Home</button></div></div>` : ''}
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                 <span class="tod-meta">Wind-Down Credits</span>
                 <div><button class="btn-sm" onclick="resetDailyRituals()">New Sol</button> <button class="btn-sm" onclick="openStepModal('night')">+ Step</button></div>
