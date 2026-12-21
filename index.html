@@ -330,6 +330,51 @@
       color: var(--navy-deep);
     }
 
+    .solaris-chat-log {
+      max-height: 150px;
+      overflow-y: auto;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .solaris-chat-log:empty { display: none; }
+    .chat-user {
+      align-self: flex-end;
+      background: var(--navy-deep);
+      color: #f8f3e6;
+      padding: 6px 10px;
+      border-radius: 4px;
+      max-width: 85%;
+      font-size: 12.5px;
+    }
+    body.dark-mode .chat-user { background: #2d3442; color: #d8d2c5; }
+    .chat-ai {
+      align-self: flex-start;
+      color: var(--navy-deep);
+      line-height: 1.45;
+      max-width: 95%;
+    }
+    .chat-ai strong { color: var(--gold); }
+    .solaris-input-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .solaris-input-row input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--border-gold);
+      border-radius: 3px;
+      font-family: var(--font-sans);
+      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      background: var(--bg-limestone);
+      color: var(--navy-deep);
+    }
+
     /* Overwhelm / Low-Battery Mode */
     body.low-battery .rank-card,
     body.low-battery .quote-card,
@@ -405,8 +450,8 @@
         <button class="icon-btn" id="btnTheme" onclick="toggleDarkMode()" title="Fairmont Evening Mode" aria-label="Dark Mode">
           <svg class="ico" id="themeIco" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
-        <button class="icon-btn" onclick="triggerDirectorBriefing()" title="Director Briefing" aria-label="Director Briefing">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.93 19.07l2.83-2.83"/><path d="M16.24 7.76l2.83-2.83"/></svg>
+        <button class="btn-sm" onclick="triggerDirectorBriefing()" title="Open S.O.L.A.R.I.S. Interface" aria-label="S.O.L.A.R.I.S." style="border-radius:999px;padding:6px 10px;font-size:10px;letter-spacing:1.1px;color:var(--gold);font-weight:700;">
+          S.O.L.A.R.I.S.
         </button>
         <button class="icon-btn" onclick="forceSolarisSync()" title="Sync Clock &amp; Transit" aria-label="Sync">
           <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
@@ -421,20 +466,24 @@
       <strong>S</strong>elf-<strong>O</strong>ptimization, <strong>L</strong>ife <strong>A</strong>rchitecture, &amp; <strong>R</strong>esilience <strong>I</strong>ntelligence <strong>S</strong>ystem
     </div>
 
-    <!-- On-Demand Director Briefing -->
+    <!-- On-Demand S.O.L.A.R.I.S. Natural Language UI -->
     <div class="briefing-box" id="directorBriefing">
       <div class="briefing-head">
-        <span>SOLARIS // DIRECTOR BRIEFING</span>
+        <span>S.O.L.A.R.I.S. // NATURAL LANGUAGE UI</span>
         <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
           <button type="button" class="mini-btn" id="btnSpeakBriefing" style="color:var(--gold);opacity:1;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;" onclick="speakDirectorBriefing()">
             <svg class="ico" id="speakIco" style="width:13px;height:13px;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
             <span id="speakLbl">Speak</span>
           </button>
-          <button type="button" class="mini-btn" style="color:var(--gold);opacity:1;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;" onclick="triggerDirectorBriefing(true)">↻ Update</button>
           <button type="button" class="mini-btn" onclick="closeDirectorBriefing()">×</button>
         </div>
       </div>
       <div class="briefing-msg" id="directorBriefingText"></div>
+      <div class="solaris-chat-log" id="solarisChatLog"></div>
+      <div class="solaris-input-row">
+        <input type="text" id="solarisPrompt" placeholder="Ask S.O.L.A.R.I.S. (e.g., 'Remind me to...', 'Sleep', 'Transit')" onkeydown="if(event.key==='Enter') askSolaris()" />
+        <button type="button" class="btn-primary" onclick="askSolaris()">Send</button>
+      </div>
     </div>
 
     <!-- Low-Battery Single-Step Sanctuary -->
@@ -1982,6 +2031,8 @@
       return parts.join(' ');
     }
 
+    let lastSolarisResponse = '';
+
     function triggerDirectorBriefing(keepOpen = false) {
       const box = document.getElementById('directorBriefing');
       if (!box) return;
@@ -1993,48 +2044,136 @@
       const now = new Date();
       const hr = now.getHours();
       const nowM = hr * 60 + now.getMinutes();
-      const nowStr = fmt12(nowM);
+      const s = data.schedule;
+      const leaveM = minsOf(s.leave || '09:00');
       const plan = getSleepPlan();
-      const pendingNight = data.rituals
-        .filter(r => r.pinned && !r.done)
-        .map(r => r.note || r.name);
-      const pendingMorning = (data.morningTasks || []).filter(m => !m.done).map(m => m.name);
 
-      // Anchor current time, bedtime, and wake-up to the same evening cycle (12:00 AM–3:59 AM = 24:00–27:59)
-      const cycleNowM = hr < 4 ? nowM + 1440 : nowM;
-      const cycleBedM = plan.bedMinsNorm < 240 ? plan.bedMinsNorm + 1440 : plan.bedMinsNorm;
-      const minsToBed = cycleBedM - cycleNowM;
-      const sleepLeftMins = Math.max(0, 480 + minsToBed);
+      let msg = '';
 
-      let msg = `Director, it is currently <strong>${nowStr}</strong>. `;
-      msg += `For your <strong>${plan.leaveStr}</strong> airlock departure (allowing <strong>${plan.prepM} min</strong> to prepare and 8 hours of hibernation), `;
-      msg += `wake-up is set for <strong>${plan.wakeStr}</strong> with pod closure at <strong>${plan.bedStr}</strong>. `;
+      // 1. Morning Shift (5:00 AM – 9:59 AM): Departure countdown & next launch step
+      if (hr >= 5 && hr < 10) {
+        const minsLeft = leaveM - nowM;
+        const pendingM = (data.morningTasks || []).filter(m => !m.done);
+        msg = minsLeft > 0
+          ? `Good morning, Director. Airlock departure is in <strong>${fmtDur(minsLeft)}</strong> (${fmt12(leaveM)}).`
+          : `Good morning, Director. Scheduled departure (${fmt12(leaveM)}) has passed.`;
+        msg += pendingM.length
+          ? ` Next launch step: <strong>${pendingM[0].name}</strong>.`
+          : ` All morning launch calibrations are complete.`;
 
-      if (hr >= 19 || hr < 4) {
-        if (minsToBed > 0) {
-          msg += `You have <strong>${fmtDur(minsToBed)}</strong> remaining before lights-out.`;
-        } else {
-          msg += `Pod closure passed <strong>${fmtDur(Math.abs(minsToBed))}</strong> ago — leaving <strong>${fmtDur(sleepLeftMins)}</strong> of sleep before wake-up.`;
-        }
-        if (pendingNight.length) {
-          msg += ` Remaining essentials tonight: <strong>${pendingNight.join(', ')}</strong>.`;
-        }
-      } else if (hr >= 4 && hr < 11) {
-        if (pendingMorning.length) {
-          msg += `Active launch steps: <strong>${pendingMorning.join(', ')}</strong>.`;
-        } else {
-          msg += `All morning launch calibrations are complete.`;
-        }
+      // 2. Work / Midday Shift (10:00 AM – 4:59 PM): Top directive & active count
+      } else if (hr >= 10 && hr < 17) {
+        const activeObj = data.objectives.filter(o => !o.done);
+        msg = `Systems nominal at World-Forge Spire.`;
+        msg += activeObj.length
+          ? ` Priority directive: <strong>${activeObj[0].task}</strong> (${activeObj.length} active).`
+          : ` Your directive queue is currently clear.`;
+
+      // 3. Evening Commute Window (5:00 PM – 7:59 PM): Royal Oak ETA or home status
+      } else if (hr >= 17 && hr < 20) {
+        const depM = data.eveningDepartMins !== null ? data.eveningDepartMins : nowM;
+        const eta = fmt12(depM + (+s.homeMins || 22));
+        msg = !data.homeUntilNextWorkday
+          ? `Evening shift active. Estimated Royal Oak arrival is <strong>${eta}</strong>.`
+          : `Welcome back to the Sanctuary, Director. Evening wind-down protocols are standing by.`;
+
+      // 4. Hibernation Window (8:00 PM – 4:59 AM): Pod closure countdown & starred essentials
       } else {
-        msg += `Midday systems are nominal. Evening hibernation protocols stand ready for tonight.`;
+        const cycleNowM = hr < 5 ? nowM + 1440 : nowM;
+        const cycleBedM = plan.bedMinsNorm < 300 ? plan.bedMinsNorm + 1440 : plan.bedMinsNorm;
+        const minsToBed = cycleBedM - cycleNowM;
+        const essentials = data.rituals.filter(r => r.pinned && !r.done).map(r => r.note || r.name);
+
+        msg = minsToBed > 0
+          ? `Pod closure is at <strong>${plan.bedStr}</strong> (<strong>${fmtDur(minsToBed)}</strong> remaining).`
+          : `Pod closure (${plan.bedStr}) passed <strong>${fmtDur(Math.abs(minsToBed))}</strong> ago.`;
+        msg += essentials.length
+          ? ` Remaining essentials: <strong>${essentials.join(', ')}</strong>.`
+          : ` All starred hibernation essentials are complete.`;
       }
 
       document.getElementById('directorBriefingText').innerHTML = msg;
+      lastSolarisResponse = document.getElementById('directorBriefingText').textContent;
       box.classList.add('open');
       playChime();
     }
+
+    function askSolaris() {
+      const input = document.getElementById('solarisPrompt');
+      const log = document.getElementById('solarisChatLog');
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      log.innerHTML += `<div class="chat-user">${raw}</div>`;
+      input.value = '';
+      const lower = raw.toLowerCase();
+      let reply = '';
+
+      // INTENT 1: Add a Plus Ultra Directive
+      const addDirMatch = raw.match(/^(?:add directive|new directive|remind me to|add task|add)\s+(.+)$/i);
+      if (addDirMatch && addDirMatch[1]) {
+        const taskName = addDirMatch[1].trim();
+        data.objectives.push({ id: Date.now(), task: taskName, date: '', pinned: false, cr: 30, done: false });
+        sortDirectivesByDate();
+        reply = `Directive logged: <strong>"${taskName}"</strong> (+30 CR).`;
+
+      // INTENT 2: Log an Engineering Task
+      } else if (/^(?:log bug|log feature|engineering|log update)\s+(.+)$/i.test(raw)) {
+        const engText = raw.replace(/^(?:log bug|log feature|engineering|log update)\s+/i, '').trim();
+        const isBug = /bug/i.test(raw);
+        data.engineeringLog.unshift({ id: Date.now(), text: engText, type: isBug ? 'Bug' : 'Feature', priority: isBug ? 'P1' : 'P2', done: false, completedAt: null });
+        save();
+        reply = `Logged to Engineering Archives as <strong>${isBug ? 'P1 Bug' : 'P2 Feature'}</strong>: "${engText}".`;
+
+      // INTENT 3: Sleep / Wake / Bedtime query
+      } else if (/(sleep|bed|wake|hibernation|rest)/.test(lower)) {
+        const plan = getSleepPlan();
+        reply = `For a <strong>${plan.leaveStr}</strong> departure (${plan.prepM}m prep), wake-up is <strong>${plan.wakeStr}</strong> and pod closure is <strong>${plan.bedStr}</strong>.`;
+
+      // INTENT 4: Transit / Commute query
+      } else if (/(transit|commute|train|station|leave|departure|eta|home)/.test(lower)) {
+        const s = data.schedule;
+        const leaveM = minsOf(s.leave || '09:00');
+        const arriveWork = fmt12(leaveM + (+s.workMins || 40));
+        reply = `Morning departure is set for <strong>${fmt12(leaveM)}</strong> (Studio arrival ~<strong>${arriveWork}</strong>). Evening return to Royal Oak takes ~<strong>${s.homeMins || 22} min</strong>.`;
+
+      // INTENT 5: Credits / Rank / Balance
+      } else if (/(credit|cr|balance|rank|level|points)/.test(lower)) {
+        const rank = document.getElementById('rankLabel')?.textContent || 'LVL 1';
+        reply = `You currently hold <strong>${data.cr} CR</strong> available (${data.lifetime} CR lifetime) at rank <strong>${rank}</strong>.`;
+
+      // INTENT 6: Book / Reading progress
+      } else if (/(book|reading|page|archive)/.test(lower)) {
+        const current = data.books.find(b => b.status === 'Reading');
+        reply = current
+          ? `Currently reading <strong>${current.title}</strong> — Page ${current.cur} of ${current.tot} (${Math.round((current.cur / Math.max(1, current.tot)) * 100)}%).`
+          : `No volume is currently marked as Reading in Deck Archives.`;
+
+      // INTENT 7: Directives / Tasks / What's left
+      } else if (/(directive|task|to do|left|pending|plate|status)/.test(lower)) {
+        const openObjs = data.objectives.filter(o => !o.done);
+        const openRit = data.rituals.filter(r => r.pinned && !r.done);
+        reply = `You have <strong>${openObjs.length}</strong> active directive${openObjs.length === 1 ? '' : 's'} and <strong>${openRit.length}</strong> starred hibernation step${openRit.length === 1 ? '' : 's'} remaining.`;
+
+      // INTENT 8: Trigger Low-Battery Safe Mode
+      } else if (/(low battery|overwhelm|safe mode|focus mode)/.test(lower)) {
+        reply = `Engaging Low-Battery Safe Mode now, Director.`;
+        setTimeout(() => toggleLowBatteryMode(), 600);
+
+      // Fallback
+      } else {
+        reply = `At your service, Director. Try asking about <strong>sleep</strong>, <strong>transit</strong>, <strong>credits</strong>, <strong>reading</strong>, or say <strong>"Remind me to..."</strong> to add a directive.`;
+      }
+
+      log.innerHTML += `<div class="chat-ai">${reply}</div>`;
+      log.scrollTop = log.scrollHeight;
+
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = reply;
+      lastSolarisResponse = tempDiv.textContent;
+    }
     
-        let cachedVoices = [];
+    let cachedVoices = [];
     if ('speechSynthesis' in window) {
       const loadVoices = () => { cachedVoices = window.speechSynthesis.getVoices(); };
       loadVoices();
@@ -2062,7 +2201,7 @@
         return;
       }
 
-      const rawText = document.getElementById('directorBriefingText')?.textContent || '';
+      const rawText = lastSolarisResponse || document.getElementById('directorBriefingText')?.textContent || '';
       if (!rawText) return;
 
       const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
