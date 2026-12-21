@@ -525,7 +525,7 @@
       <div class="briefing-msg" id="directorBriefingText"></div>
       <div class="solaris-chat-log" id="solarisChatLog"></div>
       <div class="solaris-input-row">
-        <input type="text" id="solarisPrompt" placeholder="Speak with S.O.L.A.R.I.S..." onkeydown="if(event.key==='Enter') askSolaris()" />
+        <input type="text" id="solarisPrompt" placeholder="Speak with S.O.L.A.R.I.S..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); this.blur(); askSolaris(); }" />
         <button type="button" class="btn-primary" onclick="askSolaris()">Send</button>
       </div>
     </div>
@@ -2238,7 +2238,12 @@
         }
       } else if (solarisContext === 'checkin') {
         solarisContext = null;
-        if (/(meh|rough|bad|hard|tired|alone|lonely|sad|stressed|overwhelmed|not great|exhausted|heavy|long day|so-so|so so|blah|down|drained)/.test(lower)) {
+        const hasCommandOrQuestion = raw.includes('?') || /(tell me|when|what|how|where|sleep|bed|wake|transit|commute|quote|wind|step|directive|remind|credit|book|page|weather)/i.test(lower);
+
+        if (hasCommandOrQuestion) {
+          // Let the standard intents below answer the actual question/command
+          reply = '';
+        } else if (/(meh|rough|bad|hard|tired|alone|lonely|sad|stressed|overwhelmed|not great|exhausted|heavy|long day|so-so|so so|blah|down|drained)/.test(lower)) {
           solarisContext = 'offer_comfort';
           reply = pick([
             "Sounds like a low-energy night, Director — and that's completely okay. Would you like a <strong>quote</strong>, a look at your <strong>wind-down steps</strong>, or <strong>Low-Battery Safe Mode</strong>?",
@@ -2464,9 +2469,17 @@
       }
     }
 
+    function formatForSpeech(rawText) {
+      return rawText
+        .replace(/\s—\s/g, ', ')
+        .replace(/\b(\d{1,2}):00\s*(am|pm)\b/gi, (_, h, ap) => `${h} o'clock ${ap.toUpperCase()}`)
+        .replace(/\b(\d{1,2}):(\d{2})\s*(am|pm)\b/gi, (_, h, m, ap) => `${h} ${m} ${ap.toUpperCase()}`)
+        .trim();
+    }
+
     function prefetchSolarisAudio(rawText) {
       if (!rawText) return;
-      const cleanText = rawText.replace(/\s—\s/g, ', ').trim();
+      const cleanText = formatForSpeech(rawText);
       if (cachedAudioMap.has(cleanText)) return;
 
       const audioUrl = `${SOLARIS_TTS_WORKER}/?voice=pluto&text=${encodeURIComponent(cleanText)}`;
@@ -2480,7 +2493,7 @@
 
     function playSolarisVoice(rawText) {
       if (!autoSpeakEnabled || !rawText) return;
-      const cleanText = rawText.replace(/\s—\s/g, ', ').trim();
+      const cleanText = formatForSpeech(rawText);
 
       isSolarisSpeaking = true;
       updateVoiceToggleUI('Loading...');
