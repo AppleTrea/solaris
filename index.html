@@ -474,14 +474,6 @@
     }
     
   </style>
-
-  <script type="module">
-    const host = "https://" + "cdn.jsdelivr.net";
-    const path = "/npm/kokoro-js@1.2.1/dist/kokoro.web.js";
-    import(host + path).then(mod => {
-      window.KokoroTTS = mod.KokoroTTS;
-    });
-  </script>
   
 </head>
 
@@ -2428,89 +2420,69 @@
       window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
-    let kokoroInstance = null;
-    let kokoroLoading = false;
-    let currentKokoroAudio = null;
+    let speakQueueCancelled = false;
 
-    async function speakDirectorBriefing() {
-      const setSpeakUI = (label, isStop = false) => {
+    function speakDirectorBriefing() {
+      if (!('speechSynthesis' in window)) {
+        return showNotice('Voice Unavailable', 'Speech synthesis is not supported on this browser.');
+      }
+      const setSpeakUI = (speaking) => {
         const ico = document.getElementById('speakIco');
         const lbl = document.getElementById('speakLbl');
         if (ico) {
-          ico.innerHTML = isStop
+          ico.innerHTML = speaking
             ? '<rect x="6" y="6" width="12" height="12" rx="1"/>'
             : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
         }
-        if (lbl) lbl.textContent = label;
+        if (lbl) lbl.textContent = speaking ? 'Stop' : 'Speak';
       };
 
-      // Stop if Kokoro or Safari speech is currently playing
-      if (currentKokoroAudio) {
-        currentKokoroAudio.pause();
-        currentKokoroAudio = null;
-        setSpeakUI('Speak', false);
-        return;
-      }
-      if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+      if (window.speechSynthesis.speaking) {
+        speakQueueCancelled = true;
         window.speechSynthesis.cancel();
-        setSpeakUI('Speak', false);
+        setSpeakUI(false);
         return;
       }
 
       const rawText = lastSolarisResponse || document.getElementById('directorBriefingText')?.textContent || '';
-      if (!rawText || kokoroLoading) return;
+      if (!rawText) return;
 
-      // Clean spaced em dashes so bm_george pauses naturally
+      const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
+      const preferredNames = ['Oliver', 'Arthur', 'Gordon', 'Rishi', 'Daniel', 'Aaron', 'Alex'];
+      let chosen = null;
+      for (const name of preferredNames) {
+        chosen = voices.find(v => v.name.includes(name));
+        if (chosen) break;
+      }
+      if (!chosen) chosen = voices.find(v => v.lang === 'en-GB');
+
+      // Replace spaced em dashes with natural comma pauses and split by sentence
       const cleanText = rawText.replace(/\s—\s/g, ', ');
+      const chunks = cleanText.match(/[^.!?]+[.!?]*/g)?.map(s => s.trim()).filter(Boolean) || [cleanText];
 
-      try {
-        if (!kokoroInstance && window.KokoroTTS) {
-          kokoroLoading = true;
-          setSpeakUI('Loading George...', false);
-          kokoroInstance = await window.KokoroTTS.from_pretrained(
-            "onnx-community/Kokoro-82M-v1.0-ONNX",
-            { dtype: "q8", device: "wasm" }
-          );
-          kokoroLoading = false;
-        }
+      speakQueueCancelled = false;
+      setSpeakUI(true);
 
-        if (kokoroInstance) {
-          setSpeakUI('Synthesizing...', false);
-          const audio = await kokoroInstance.generate(cleanText, {
-            voice: "bm_george",
-            speed: 1.02
-          });
-          const url = URL.createObjectURL(audio.toBlob());
-          currentKokoroAudio = new Audio(url);
-          currentKokoroAudio.onended = currentKokoroAudio.onerror = () => {
-            URL.revokeObjectURL(url);
-            currentKokoroAudio = null;
-            setSpeakUI('Speak', false);
-          };
-          setSpeakUI('Stop', true);
-          await currentKokoroAudio.play();
+      let idx = 0;
+      const speakNext = () => {
+        if (speakQueueCancelled || idx >= chunks.length) {
+          setSpeakUI(false);
           return;
         }
-      } catch (err) {
-        kokoroLoading = false;
-        console.warn('Kokoro fallback triggered:', err);
-      }
-
-      // Fallback to built-in Safari voice if WASM is unavailable or runs out of memory on iOS
-      if ('speechSynthesis' in window) {
-        const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
-        const chosen = voices.find(v => /Arthur|Daniel|Oliver|Gordon/i.test(v.name)) || voices.find(v => v.lang === 'en-GB');
-        const utter = new SpeechSynthesisUtterance(cleanText);
+        const utter = new SpeechSynthesisUtterance(chunks[idx]);
         if (chosen) utter.voice = chosen;
-        utter.rate = 0.95;
-        utter.pitch = 0.93;
-        utter.onstart = () => setSpeakUI('Stop', true);
-        utter.onend = utter.onerror = () => setSpeakUI('Speak', false);
-        window.speechSynthesis.cancel();
+        utter.rate = 0.94;
+        utter.pitch = 0.90; // Deeper, calmer baritone cadence
+        utter.onend = () => {
+          idx++;
+          setTimeout(speakNext, 130);
+        };
+        utter.onerror = () => setSpeakUI(false);
         window.speechSynthesis.speak(utter);
-      } else {
-        setSpeakUI('Speak', false);
-      }
+      };
+
+      window.speechSynthesis.cancel();
+      speakNext();
     }
 
     function toggleExpandSolaris() {
