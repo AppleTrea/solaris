@@ -2112,18 +2112,35 @@
       const pick = arr => arr[Math.floor(Math.random() * arr.length)];
       let reply = '';
 
+      // Helper: Summarize remaining wind-down / hibernation steps & open Hibernation Pod
+      const getWindDownSummary = () => {
+        const remaining = data.rituals.filter(r => !r.done);
+        const starred = remaining.filter(r => r.pinned);
+        if (data.openPanels) {
+          data.openPanels.night = true;
+          save();
+        }
+        if (!remaining.length) {
+          return "All hibernation protocols for tonight are already complete, Director. Your pod is cleared for rest.";
+        }
+        const list = (starred.length ? starred : remaining).map(r => r.note || r.name).join(', ');
+        return starred.length
+          ? `I've opened the Hibernation Pod for you. Your starred essentials remaining are: <strong>${list}</strong> (${remaining.length} total steps left).`
+          : `I've opened the Hibernation Pod for you. Remaining wind-down steps: <strong>${list}</strong>.`;
+      };
+
       // --- MULTI-TURN FOLLOW-UP HANDLER ---
       if (solarisContext === 'checkin') {
         solarisContext = null;
-        if (/(rough|bad|hard|tired|alone|lonely|sad|stressed|overwhelmed|not great|exhausted)/.test(lower)) {
+        if (/(rough|bad|hard|tired|alone|lonely|sad|stressed|overwhelmed|not great|exhausted|heavy|long day)/.test(lower)) {
           solarisContext = 'offer_comfort';
           reply = pick([
-            "I hear you, Director. Heavy nights happen, even on the best voyages. Would you like a <strong>quote</strong>, a look at your <strong>wind-down</strong> steps, or <strong>Low-Battery Safe Mode</strong>?",
-            "Thank you for telling me. You don't have to push through everything tonight — shall we switch to <strong>Low-Battery Safe Mode</strong> or share a calming <strong>quote</strong>?"
+            "I hear you, Director. Heavy nights happen, even on the best voyages. Would you like a <strong>quote</strong>, a look at your <strong>wind-down steps</strong>, or <strong>Low-Battery Safe Mode</strong>?",
+            "Thank you for telling me. Even the finest starships enter scheduled hibernation — would you like to review your <strong>wind-down steps</strong>, hear a <strong>quote</strong>, or switch to <strong>Low-Battery Safe Mode</strong>?"
           ]);
-        } else if (/(good|great|well|okay|ok|fine|solid|productive|happy)/.test(lower)) {
+        } else if (/(good|great|well|okay|ok|fine|solid|productive|happy|calm|peaceful)/.test(lower)) {
           reply = pick([
-            "Glad to hear the bridge is running smoothly, Director. Let me know if you want to log a directive or check your sleep window.",
+            "Glad to hear the bridge is running smoothly, Director. Let me know if you want to check your wind-down steps or sleep window.",
             "Excellent. Steady progress keeps the ship on course. Standing by whenever you need me."
           ]);
         } else {
@@ -2131,7 +2148,9 @@
         }
       } else if (solarisContext === 'offer_comfort') {
         solarisContext = null;
-        if (/(yes|sure|please|safe mode|low battery|focus)/.test(lower) && !/quote/.test(lower)) {
+        if (/(wind|step|ritual|routine|hibernation|essential)/.test(lower)) {
+          reply = getWindDownSummary();
+        } else if (/(yes|sure|please|safe mode|low battery|focus)/.test(lower) && !/quote/.test(lower)) {
           reply = "Engaging Low-Battery Safe Mode now, Director. Take tonight one gentle step at a time.";
           setTimeout(() => toggleLowBatteryMode(), 700);
         } else if (/(no|nah|not right now|i'm okay|im okay|good)/.test(lower)) {
@@ -2157,24 +2176,28 @@
           save();
           reply = `Logged to Engineering Archives as <strong>${isBug ? 'P1 Bug' : 'P2 Feature'}</strong>: "${engText}".`;
 
-        // 3. Late-night reassurance, loneliness, or overwhelm
-        } else if (/(alone|lonely|sad|anxious|scared|overwhelmed|can't sleep|cant sleep|awake|comfort|reassure|talk to me|here with me|hard day|tired)/.test(lower)) {
+        // 3. Wind-down / Hibernation steps check
+        } else if (/(wind-down|wind down|ritual|routine|hibernation step|essentials)/.test(lower)) {
+          reply = getWindDownSummary();
+
+        // 4. Late-night reassurance, loneliness, or overwhelm (Tailored to Avalon routine)
+        } else if (/(alone|lonely|sad|anxious|scared|overwhelmed|can't sleep|cant sleep|awake|comfort|reassure|talk to me|here with me|hard day|tired|miss|quiet)/.test(lower)) {
           const hr = new Date().getHours();
           const isLate = hr >= 22 || hr < 5;
           solarisContext = 'offer_comfort';
           const opener = isLate
             ? pick([
-                "It's late, Director, and the ship is quiet — but your bridge is still lit, and I'm right here.",
-                "Even across the quietest hours of the night shift, you don't have to carry everything on your own.",
-                "The Avalon is steady on course. Take a slow breath — you're safe, and there is no rush tonight."
+                "It's late, Director, and the Avalon is quiet — whether you're winding down with valerian tea or staring out at the stars, I'm right here on the bridge with you.",
+                "Even across a hundred light-years of quiet space, you're not navigating tonight alone. You don't have to solve tomorrow before you rest.",
+                "The ship is steady on course, and the heavy lifting of today is behind you. Maybe read a few calm pages or just let the pod power down at your own pace."
               ])
             : pick([
-                "I'm right here with you, Director. Take a moment to breathe — you don't have to solve everything at once.",
-                "Systems are steady, and I'm standing by. You've already navigated a lot today."
+                "I'm right here with you, Director. Take a slow breath — you don't have to carry everything all at once.",
+                "Systems are steady, and I'm standing by. You've already navigated so much to get here — let's keep tonight gentle."
               ]);
-          reply = `${opener} Would you like me to switch to <strong>Low-Battery Safe Mode</strong> or share a <strong>quote</strong>?`;
+          reply = `${opener} Would you like a <strong>quote</strong>, a look at your <strong>wind-down steps</strong>, or <strong>Low-Battery Safe Mode</strong>?`;
 
-        // 4. Conversational greetings & check-in starter
+        // 5. Conversational greetings & check-in starter
         } else if (/^(?:hi|hello|hey|good evening|good night|are you there|thanks|thank you|how are you)/.test(lower)) {
           if (/thank/.test(lower)) {
             reply = pick([
@@ -2183,52 +2206,52 @@
               "My pleasure, Director. I'm right here whenever you need me."
             ]);
           } else if (/night/.test(lower)) {
-            reply = "Good night, Director. Rest well — all systems will be ready for you tomorrow.";
+            reply = "Good night, Director. Rest well in the Hibernation Pod — all systems will be ready for you tomorrow.";
           } else {
             solarisContext = 'checkin';
             reply = pick([
               "Good to hear from you, Director. How is your evening going?",
               "Online and standing by. How are you holding up tonight?",
-              "Right here, Director. How has your day been treating you?"
+              "Right here, Director. How has your evening been treating you?"
             ]);
           }
 
-        // 5. Share a quote on request
+        // 6. Share a quote on request
         } else if (/(quote|inspire|wisdom|motivate|transmission)/.test(lower)) {
           const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
           reply = `<em>${q.text}</em> — <strong>${q.src}</strong>`;
 
-        // 6. Sleep / Wake / Bedtime query
+        // 7. Sleep / Wake / Bedtime query
         } else if (/(sleep|bed|wake|hibernation|rest)/.test(lower)) {
           const plan = getSleepPlan();
           reply = `For a <strong>${plan.leaveStr}</strong> departure (${plan.prepM}m prep), wake-up is <strong>${plan.wakeStr}</strong> and pod closure is <strong>${plan.bedStr}</strong>.`;
 
-        // 7. Transit / Commute query
+        // 8. Transit / Commute query
         } else if (/(transit|commute|train|station|leave|departure|eta|home)/.test(lower)) {
           const s = data.schedule;
           const leaveM = minsOf(s.leave || '09:00');
           const arriveWork = fmt12(leaveM + (+s.workMins || 40));
           reply = `Morning departure is set for <strong>${fmt12(leaveM)}</strong> (Studio arrival ~<strong>${arriveWork}</strong>). Evening return to Royal Oak takes ~<strong>${s.homeMins || 22} min</strong>.`;
 
-        // 8. Credits / Rank / Balance
+        // 9. Credits / Rank / Balance
         } else if (/(credit|cr|balance|rank|level|points)/.test(lower)) {
           const rank = document.getElementById('rankLabel')?.textContent || 'LVL 1';
           reply = `You currently hold <strong>${data.cr} CR</strong> available (${data.lifetime} CR lifetime) at rank <strong>${rank}</strong>.`;
 
-        // 9. Book / Reading progress
+        // 10. Book / Reading progress
         } else if (/(book|reading|page|archive)/.test(lower)) {
           const current = data.books.find(b => b.status === 'Reading');
           reply = current
             ? `Currently reading <strong>${current.title}</strong> — Page ${current.cur} of ${current.tot} (${Math.round((current.cur / Math.max(1, current.tot)) * 100)}%).`
             : `No volume is currently marked as Reading in Deck Archives.`;
 
-        // 10. Directives / Tasks / What's left
+        // 11. Directives / Tasks / What's left
         } else if (/(directive|task|to do|left|pending|plate|status)/.test(lower)) {
           const openObjs = data.objectives.filter(o => !o.done);
           const openRit = data.rituals.filter(r => r.pinned && !r.done);
           reply = `You have <strong>${openObjs.length}</strong> active directive${openObjs.length === 1 ? '' : 's'} and <strong>${openRit.length}</strong> starred hibernation step${openRit.length === 1 ? '' : 's'} remaining.`;
 
-        // 11. Trigger Low-Battery Safe Mode
+        // 12. Trigger Low-Battery Safe Mode
         } else if (/(low battery|overwhelm|safe mode|focus mode)/.test(lower)) {
           reply = `Engaging Low-Battery Safe Mode now, Director.`;
           setTimeout(() => toggleLowBatteryMode(), 600);
@@ -2236,7 +2259,7 @@
         // Fallback
         } else {
           solarisContext = 'checkin';
-          reply = `I'm right here, Director. How is your evening going? (Or ask about <strong>sleep</strong>, <strong>transit</strong>, <strong>quotes</strong>, or say <strong>"Remind me to..."</strong>)`;
+          reply = `I'm right here, Director. How is your evening going? (Or ask about <strong>wind-down steps</strong>, <strong>sleep</strong>, <strong>transit</strong>, <strong>quotes</strong>, or say <strong>"Remind me to..."</strong>)`;
         }
       }
 
