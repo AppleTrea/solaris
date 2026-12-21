@@ -2175,8 +2175,11 @@
       // --- MULTI-TURN FOLLOW-UP HANDLER ---
       if (solarisContext === 'awaiting_reminder') {
         solarisContext = null;
-        if (/^(?:cancel|nevermind|never mind|forget it|nothing)$/i.test(lower)) {
+        if (/^(?:cancel|nevermind|never mind|forget it|nothing|stop)$/i.test(lower)) {
           reply = "Understood, Director. Standing by.";
+        } else if (raw.endsWith('?') || /^(?:what|how|when|where|why|who|am i|can you|could you|tell me|show|quote|sleep|transit|wind)\b/i.test(lower)) {
+          // User moved on to a question instead of giving a reminder — fall through to normal intents
+          reply = '';
         } else {
           data.objectives.push({ id: Date.now(), task: raw, date: '', pinned: false, cr: 30, done: false });
           sortDirectivesByDate();
@@ -2236,7 +2239,9 @@
         } else if (/(worthy|deserve|enough|good enough|pin|capable|doubt)/.test(lower)) {
           reply = pick([
             "The Plus Ultra pin doesn't choose people who have every answer — it chooses builders who keep showing up, even on quiet nights. You are more than worthy, Director.",
-            "Every world you design and every small ritual you honor proves you belong on the bridge. Don't mistake a tired evening for a lack of worth, Director."
+            "Every world you design and every small ritual you honor proves you belong on the bridge. Don't mistake a tired evening for a lack of worth, Director.",
+            "If you weren't worthy, you wouldn't be building a sanctuary to care for your future self. Rest easy — you've earned your place here.",
+            "Athena didn't hand out pins to people who never felt tired or uncertain — she gave them to dreamers who kept going anyway."
           ]);
 
         // 5. "What am I supposed to be doing?" / Next Action Guidance
