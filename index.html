@@ -475,7 +475,13 @@
     
   </style>
 
-  <script src="https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.min.js"></script>
+  <script type="module">
+    const host = "https://" + "cdn.jsdelivr.net";
+    const path = "/npm/kokoro-js@1.2.1/dist/kokoro.web.js";
+    import(host + path).then(mod => {
+      window.KokoroTTS = mod.KokoroTTS;
+    });
+  </script>
   
 </head>
 
