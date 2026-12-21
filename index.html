@@ -2553,8 +2553,10 @@
         let audioBuffer = cachedAudioBuffers.get(cleanText);
         if (!audioBuffer) {
           const res = await fetch(`${SOLARIS_TTS_WORKER}/?voice=pluto&text=${encodeURIComponent(cleanText)}`);
-          if (!res.ok || !isSolarisSpeaking) throw new Error('Worker fetch failed');
-          const arrayBuf = await res.arrayBuffer();
+          if (!res.ok) {
+            const errBody = await res.text().catch(() => '');
+            throw new Error(`HTTP ${res.status}: ${errBody}`);
+          }
           if (!isSolarisSpeaking) return;
           audioBuffer = await ctx.decodeAudioData(arrayBuf);
           cachedAudioBuffers.set(cleanText, audioBuffer);
