@@ -2528,44 +2528,21 @@
       isSolarisSpeaking = true;
       updateVoiceToggleUI('Loading...');
 
-      // 1. Play immediately if already pre-fetched
-      if (cachedAudioMap.has(cleanText)) {
-        solarisPlayer.onplaying = () => { if (isSolarisSpeaking) updateVoiceToggleUI('Speaking...'); };
-        solarisPlayer.onended = () => { isSolarisSpeaking = false; updateVoiceToggleUI(); };
-        solarisPlayer.onerror = () => { isSolarisSpeaking = false; fallbackSafariSpeech(cleanText); };
-        solarisPlayer.src = cachedAudioMap.get(cleanText);
-        solarisPlayer.play().catch(() => { isSolarisSpeaking = false; fallbackSafariSpeech(cleanText); });
-        return;
-      }
-
-      // 2. Unlock audio on iOS Safari synchronously inside the tap gesture
-      solarisPlayer.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-      solarisPlayer.play().catch(() => {});
-
-      // Split into sentences so Sentence 1 finishes synthesizing in ~0.6s instead of waiting for the whole paragraph
+      // Split into short sentences so Sentence 1 starts streaming fast
       const sentences = cleanText.match(/[^.!?]+[.!?]*/g)?.map(s => s.trim()).filter(Boolean) || [cleanText];
 
       try {
-        const blobPromises = sentences.map(s =>
-          fetch(`${SOLARIS_TTS_WORKER}/?voice=pluto&text=${encodeURIComponent(s)}`).then(r => {
-            if (!r.ok) throw new Error('Fetch failed');
-            return r.blob();
-          })
-        );
-
-        for (let i = 0; i < blobPromises.length; i++) {
+        for (let i = 0; i < sentences.length; i++) {
           if (!isSolarisSpeaking) return;
-          const blob = await blobPromises[i];
-          if (!isSolarisSpeaking) return;
-
-          const objUrl = URL.createObjectURL(blob);
-          solarisPlayer.pause();
-          solarisPlayer.src = objUrl;
-          updateVoiceToggleUI('Speaking...');
+          const url = `${SOLARIS_TTS_WORKER}/?voice=pluto&text=${encodeURIComponent(sentences[i])}`;
 
           await new Promise((resolve, reject) => {
-            solarisPlayer.onended = () => { URL.revokeObjectURL(objUrl); resolve(); };
-            solarisPlayer.onerror = () => { URL.revokeObjectURL(objUrl); reject(); };
+            solarisPlayer.onplaying = () => {
+              if (isSolarisSpeaking) updateVoiceToggleUI('Speaking...');
+            };
+            solarisPlayer.onended = () => resolve();
+            solarisPlayer.onerror = () => reject(new Error('Audio stream error'));
+            solarisPlayer.src = url;
             solarisPlayer.play().catch(reject);
           });
         }
