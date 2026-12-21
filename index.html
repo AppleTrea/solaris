@@ -2458,10 +2458,21 @@
     }
 
     const SOLARIS_TTS_WORKER = "https://" + "solaris-voice.teresahnlaw.workers.dev";
-    let solarisPlayer = new Audio();
+    let solarisAudioCtx = null;
+    let currentSourceNode = null;
     let isSolarisSpeaking = false;
-    let autoSpeakEnabled = false; // Always resets to Off when the app reloads
-    let cachedAudioMap = new Map();
+    let autoSpeakEnabled = false;
+    let cachedAudioBuffers = new Map();
+
+    function getSolarisAudioCtx() {
+      if (!solarisAudioCtx) {
+        solarisAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (solarisAudioCtx.state === 'suspended') {
+        solarisAudioCtx.resume().catch(() => {});
+      }
+      return solarisAudioCtx;
+    }
 
     function updateVoiceToggleUI(state = null) {
       const ico = document.getElementById('speakIco');
@@ -2478,9 +2489,10 @@
 
     function stopSolarisAudio() {
       isSolarisSpeaking = false;
-      solarisPlayer.pause();
-      solarisPlayer.removeAttribute('src');
-      solarisPlayer.load();
+      if (currentSourceNode) {
+        try { currentSourceNode.stop(); } catch (e) {}
+        currentSourceNode = null;
+      }
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       updateVoiceToggleUI();
     }
@@ -2490,6 +2502,7 @@
       if (!autoSpeakEnabled) {
         stopSolarisAudio();
       } else {
+        getSolarisAudioCtx(); // Permanently unlocks Web Audio on iOS tap
         updateVoiceToggleUI();
         const rawText = lastSolarisResponse || document.getElementById('directorBriefingText')?.textContent || '';
         if (rawText) playSolarisVoice(rawText);
@@ -2510,13 +2523,15 @@
     function prefetchSolarisAudio(rawText) {
       if (!rawText) return;
       const cleanText = formatForSpeech(rawText);
-      if (cachedAudioMap.has(cleanText)) return;
+      if (cachedAudioBuffers.has(cleanText)) return;
 
-      const audioUrl = `${SOLARIS_TTS_WORKER}/?voice=pluto&text=${encodeURIComponent(cleanText)}`;
-      fetch(audioUrl)
-        .then(res => (res.ok ? res.blob() : null))
-        .then(blob => {
-          if (blob) cachedAudioMap.set(cleanText, URL.createObjectURL(blob));
+      fetch(`${SOLARIS_TTS_WORKER}/?voice=pluto&text=${encodeURIComponent(cleanText)}`)
+        .then(res => (res.ok ? res.arrayBuffer() : null))
+        .then(async buf => {
+          if (!buf) return;
+          const ctx = getSolarisAudioCtx();
+          const decoded = await ctx.decodeAudioData(buf);
+          cachedAudioBuffers.set(cleanText, decoded);
         })
         .catch(() => {});
     }
@@ -2525,40 +2540,42 @@
       if (!autoSpeakEnabled || !rawText) return;
       const cleanText = formatForSpeech(rawText);
 
+      if (currentSourceNode) {
+        try { currentSourceNode.stop(); } catch (e) {}
+        currentSourceNode = null;
+      }
+
       isSolarisSpeaking = true;
       updateVoiceToggleUI('Loading...');
-
-      // 1. Unlock iOS Safari audio immediately inside your tap gesture
-      solarisPlayer.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-      solarisPlayer.play().catch(() => {});
+      const ctx = getSolarisAudioCtx();
 
       try {
-        let objUrl = cachedAudioMap.get(cleanText);
-        if (!objUrl) {
+        let audioBuffer = cachedAudioBuffers.get(cleanText);
+        if (!audioBuffer) {
           const res = await fetch(`${SOLARIS_TTS_WORKER}/?voice=pluto&text=${encodeURIComponent(cleanText)}`);
           if (!res.ok || !isSolarisSpeaking) throw new Error('Worker fetch failed');
-          const blob = await res.blob();
+          const arrayBuf = await res.arrayBuffer();
           if (!isSolarisSpeaking) return;
-          objUrl = URL.createObjectURL(blob);
-          cachedAudioMap.set(cleanText, objUrl);
+          audioBuffer = await ctx.decodeAudioData(arrayBuf);
+          cachedAudioBuffers.set(cleanText, audioBuffer);
         }
 
-        solarisPlayer.onplaying = () => {
-          if (isSolarisSpeaking) updateVoiceToggleUI('Speaking...');
-        };
-        solarisPlayer.onended = () => {
-          isSolarisSpeaking = false;
-          updateVoiceToggleUI();
-        };
-        solarisPlayer.onerror = () => {
-          if (!isSolarisSpeaking) return;
-          isSolarisSpeaking = false;
-          fallbackSafariSpeech(cleanText);
+        if (!isSolarisSpeaking) return;
+        const source = ctx.createBufferSource();
+        source.buffer = audioBuffer;
+        source.connect(ctx.destination);
+        currentSourceNode = source;
+
+        source.onended = () => {
+          if (currentSourceNode === source) {
+            currentSourceNode = null;
+            isSolarisSpeaking = false;
+            updateVoiceToggleUI();
+          }
         };
 
-        solarisPlayer.pause();
-        solarisPlayer.src = objUrl;
-        await solarisPlayer.play();
+        updateVoiceToggleUI('Speaking...');
+        source.start(0);
       } catch (err) {
         if (!isSolarisSpeaking) return;
         isSolarisSpeaking = false;
