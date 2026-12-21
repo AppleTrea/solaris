@@ -722,14 +722,17 @@
     </button>
   </nav>
 
-    <!-- MODALS -->
-    <div class="modal-backdrop" id="modalSchedule">
+  <!-- MODALS -->
+  <div class="modal-backdrop" id="modalSchedule">
     <div class="modal-box">
       <h3 class="sec-title" style="margin-bottom:12px;">Avalon Transit &amp; Hibernation</h3>
       <div class="field"><label>Morning Departure</label><input type="time" id="schLeave" value="09:00" /></div>
       <div class="field"><label>Morning Prep Time (Min)</label><input type="number" id="schPrepMins" value="45" /></div>
       <div class="field"><label>The Coalition Studio Transit (Min)</label><input type="number" id="schWorkMins" value="40" /></div>
-      <div class="field"><label>Royal Oak Station Return (Min)</label><input type="number" id="schHomeMins" value="22" /></div>     
+      <div class="field"><label>Royal Oak Station Return (Min)</label><input type="number" id="schHomeMins" value="22" /></div>
+      <div class="field"><label>Morning Starting Location (Device Only · Blank = GPS)</label><input type="text" id="schHomeAddr" placeholder="e.g., Home address or leave blank for GPS" /></div>
+      <div class="field"><label>Studio Location (Device Only)</label><input type="text" id="schWorkAddr" placeholder="e.g., The Coalition, Vancouver, BC" /></div>
+      <div class="field"><label>Evening Pickup Station (Device Only)</label><input type="text" id="schStationAddr" placeholder="Royal Oak Station, Burnaby, BC" /></div>
       <div class="modal-actions">
         <button class="btn-sm" onclick="closeModals()">Cancel</button>
         <button class="btn-primary" onclick="saveSchedule()">Save</button>
@@ -1146,8 +1149,15 @@
 
       const activeBand = getActiveBand(hr);
       const order = [activeBand, ...['morning', 'midday', 'night'].filter(b => b !== activeBand)];
-      const toWorkMaps = 'REDACTED_TRANSIT_URL';
-      const toHomeMaps = 'REDACTED_TRANSIT_URL';
+      const buildTransitUrl = (origin, dest) => {
+        const base = 'https://google.com';
+        const o = origin ? `&origin=${encodeURIComponent(origin)}` : '';
+        const d = dest ? `&destination=${encodeURIComponent(dest)}` : '';
+        return `${base}${o}${d}`;
+      };
+      const stationDest = s.stationAddr || 'Royal Oak Station, Burnaby, BC';
+      const toWorkMaps = buildTransitUrl(s.homeAddr, s.workAddr);
+      const toHomeMaps = buildTransitUrl(s.workAddr, stationDest);
 
       const cards = {
         morning: () => {
@@ -1230,23 +1240,36 @@
 
     }
 
-    function openScheduleModal() {
+    // Update schedule modal open/save to include Morning Prep Time & Local Addresses
+    openScheduleModal = function() {
       const s = data.schedule;
-      document.getElementById('schLeave').value = s.leave;
-      document.getElementById('schWorkMins').value = s.workMins;
-      document.getElementById('schHomeMins').value = s.homeMins;
-      document.getElementById('schBed').value = s.bed;
+      document.getElementById('schLeave').value = s.leave || '09:00';
+      document.getElementById('schPrepMins').value = s.prepMins ?? 45;
+      document.getElementById('schWorkMins').value = s.workMins ?? 40;
+      document.getElementById('schHomeMins').value = s.homeMins ?? 22;
+      document.getElementById('schHomeAddr').value = s.homeAddr || '';
+      document.getElementById('schWorkAddr').value = s.workAddr || '';
+      document.getElementById('schStationAddr').value = s.stationAddr || 'Royal Oak Station, Burnaby, BC';
       openModal('modalSchedule');
-    }
-    function saveSchedule() {
+    };
+
+    saveSchedule = function() {
       data.schedule = {
-        leave: document.getElementById('schLeave').value,
+        ...data.schedule,
+        leave: document.getElementById('schLeave').value || '09:00',
+        prepMins: +document.getElementById('schPrepMins').value || 45,
         workMins: +document.getElementById('schWorkMins').value || 40,
         homeMins: +document.getElementById('schHomeMins').value || 22,
-        bed: document.getElementById('schBed').value
+        homeAddr: document.getElementById('schHomeAddr').value.trim(),
+        workAddr: document.getElementById('schWorkAddr').value.trim(),
+        stationAddr: document.getElementById('schStationAddr').value.trim() || 'Royal Oak Station, Burnaby, BC'
       };
-      closeModals(); save();
-    }
+      closeModals();
+      save();
+      if (document.getElementById('directorBriefing')?.classList.contains('open')) {
+        triggerDirectorBriefing(true);
+      }
+    };
 
     let stepTarget = 'night';
     function openStepModal(target) {
