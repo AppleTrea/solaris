@@ -1944,31 +1944,6 @@
       data.schedule.prepMins = 45;
     }
 
-    // Update schedule modal open/save to include Morning Prep Time
-    openScheduleModal = function() {
-      const s = data.schedule;
-      document.getElementById('schLeave').value = s.leave || '09:00';
-      document.getElementById('schPrepMins').value = s.prepMins ?? 45;
-      document.getElementById('schWorkMins').value = s.workMins ?? 40;
-      document.getElementById('schHomeMins').value = s.homeMins ?? 22;
-      openModal('modalSchedule');
-    };
-
-    saveSchedule = function() {
-      data.schedule = {
-        ...data.schedule,
-        leave: document.getElementById('schLeave').value || '09:00',
-        prepMins: +document.getElementById('schPrepMins').value || 45,
-        workMins: +document.getElementById('schWorkMins').value || 40,
-        homeMins: +document.getElementById('schHomeMins').value || 22
-      };
-      closeModals();
-      save();
-      if (document.getElementById('directorBriefing')?.classList.contains('open')) {
-        triggerDirectorBriefing(true);
-      }
-    };
-
     function getSleepPlan() {
       const leaveM = minsOf(data.schedule.leave || '09:00');
       const prepM = +data.schedule.prepMins || 45;
