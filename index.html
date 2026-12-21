@@ -2573,16 +2573,6 @@
       window.speechSynthesis.speak(utter);
     }
 
-    function closeDirectorBriefing() {
-      stopSolarisAudio();
-      const box = document.getElementById('directorBriefing');
-      if (box) {
-        box.classList.remove('open', 'expanded');
-        const expBtn = document.getElementById('btnExpandSolaris');
-        if (expBtn) expBtn.textContent = '⤢';
-      }
-    }
-
     function toggleExpandSolaris() {
       const box = document.getElementById('directorBriefing');
       const btn = document.getElementById('btnExpandSolaris');
@@ -2594,11 +2584,7 @@
     }
 
     function closeDirectorBriefing() {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      const ico = document.getElementById('speakIco');
-      const lbl = document.getElementById('speakLbl');
-      if (ico) ico.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
-      if (lbl) lbl.textContent = 'Speak';
+      stopSolarisAudio();
       const box = document.getElementById('directorBriefing');
       if (box) {
         box.classList.remove('open', 'expanded');
