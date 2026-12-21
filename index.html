@@ -2290,9 +2290,23 @@
           save();
           reply = `Logged to Engineering Archives as <strong>${isBug ? 'P1 Bug' : 'P2 Feature'}</strong>: "${engText}".`;
 
-        // 4. Local Weather & Atmospheric Telemetry
-        } else if (/(weather|temperature|forecast|rain|umbrella|outside|atmosphere|cold|warm|hot|snow)/.test(lower)) {
-          reply = `Current atmospheric telemetry: <strong>${localWx.text}</strong>.`;
+        // 4. Local Weather, Umbrella Check & Atmospheric Telemetry
+        } else if (/(weather|temperature|forecast|rain|umbrella|outside|atmosphere|cold|warm|hot|snow|jacket|coat)/.test(lower)) {
+          const wx = localWx.text || 'Scanning local atmosphere...';
+          const isWet = /(rain|drizzle|showers|thunderstorm|snow)/i.test(wx);
+          const isCold = /\b([0-9]|1[0-2])°C\b/.test(wx) || /-\d+°C/.test(wx);
+
+          if (/umbrella/.test(lower)) {
+            reply = isWet
+              ? `Yes, Director — bring an umbrella. Current conditions show wet weather: <strong>${wx}</strong>.`
+              : `No umbrella needed right now, Director. Current conditions are dry: <strong>${wx}</strong>.`;
+          } else if (/(jacket|coat|cold|warm)/.test(lower)) {
+            reply = isCold
+              ? `I'd recommend a warm layer before heading out — current telemetry reads <strong>${wx}</strong>.`
+              : `Conditions are relatively mild right now: <strong>${wx}</strong>.`;
+          } else {
+            reply = `Current atmospheric telemetry: <strong>${wx}</strong>.${isWet ? ' You may want an umbrella for your transit.' : ''}`;
+          }
 
         // 5. Reality-check / "I didn't get a pin in real life" Reimmersion Handler
         } else if (/(real life|didn't get a pin|didnt get a pin|no pin|not real|fake|pretend|make believe|imagination|don't have a pin|dont have a pin)/.test(lower)) {
@@ -2507,36 +2521,62 @@
         .catch(() => {});
     }
 
-    function playSolarisVoice(rawText) {
+    async function playSolarisVoice(rawText) {
       if (!autoSpeakEnabled || !rawText) return;
       const cleanText = formatForSpeech(rawText);
 
       isSolarisSpeaking = true;
       updateVoiceToggleUI('Loading...');
 
-      solarisPlayer.onplaying = () => {
-        if (isSolarisSpeaking) updateVoiceToggleUI('Speaking...');
-      };
-      solarisPlayer.onended = () => {
+      // 1. Play immediately if already pre-fetched
+      if (cachedAudioMap.has(cleanText)) {
+        solarisPlayer.onplaying = () => { if (isSolarisSpeaking) updateVoiceToggleUI('Speaking...'); };
+        solarisPlayer.onended = () => { isSolarisSpeaking = false; updateVoiceToggleUI(); };
+        solarisPlayer.onerror = () => { isSolarisSpeaking = false; fallbackSafariSpeech(cleanText); };
+        solarisPlayer.src = cachedAudioMap.get(cleanText);
+        solarisPlayer.play().catch(() => { isSolarisSpeaking = false; fallbackSafariSpeech(cleanText); });
+        return;
+      }
+
+      // 2. Unlock audio on iOS Safari synchronously inside the tap gesture
+      solarisPlayer.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      solarisPlayer.play().catch(() => {});
+
+      // Split into sentences so Sentence 1 finishes synthesizing in ~0.6s instead of waiting for the whole paragraph
+      const sentences = cleanText.match(/[^.!?]+[.!?]*/g)?.map(s => s.trim()).filter(Boolean) || [cleanText];
+
+      try {
+        const blobPromises = sentences.map(s =>
+          fetch(`${SOLARIS_TTS_WORKER}/?voice=pluto&text=${encodeURIComponent(s)}`).then(r => {
+            if (!r.ok) throw new Error('Fetch failed');
+            return r.blob();
+          })
+        );
+
+        for (let i = 0; i < blobPromises.length; i++) {
+          if (!isSolarisSpeaking) return;
+          const blob = await blobPromises[i];
+          if (!isSolarisSpeaking) return;
+
+          const objUrl = URL.createObjectURL(blob);
+          solarisPlayer.pause();
+          solarisPlayer.src = objUrl;
+          updateVoiceToggleUI('Speaking...');
+
+          await new Promise((resolve, reject) => {
+            solarisPlayer.onended = () => { URL.revokeObjectURL(objUrl); resolve(); };
+            solarisPlayer.onerror = () => { URL.revokeObjectURL(objUrl); reject(); };
+            solarisPlayer.play().catch(reject);
+          });
+        }
+
         isSolarisSpeaking = false;
         updateVoiceToggleUI();
-      };
-      solarisPlayer.onerror = () => {
+      } catch (err) {
         if (!isSolarisSpeaking) return;
         isSolarisSpeaking = false;
         fallbackSafariSpeech(cleanText);
-      };
-
-      const targetSrc = cachedAudioMap.has(cleanText)
-        ? cachedAudioMap.get(cleanText)
-        : `${SOLARIS_TTS_WORKER}/?voice=pluto&text=${encodeURIComponent(cleanText)}`;
-
-      solarisPlayer.src = targetSrc;
-      solarisPlayer.play().catch(() => {
-        if (!isSolarisSpeaking) return;
-        isSolarisSpeaking = false;
-        fallbackSafariSpeech(cleanText);
-      });
+      }
     }
 
     function fallbackSafariSpeech(text) {
