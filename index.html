@@ -2555,6 +2555,7 @@
             const errBody = await res.text().catch(() => '');
             throw new Error(`HTTP ${res.status}: ${errBody}`);
           }
+          const arrayBuf = await res.arrayBuffer();
           if (!isSolarisSpeaking) return;
           audioBuffer = await ctx.decodeAudioData(arrayBuf);
           cachedAudioBuffers.set(cleanText, audioBuffer);
