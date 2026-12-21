@@ -1150,7 +1150,7 @@
       const activeBand = getActiveBand(hr);
       const order = [activeBand, ...['morning', 'midday', 'night'].filter(b => b !== activeBand)];
       const buildTransitUrl = (origin, dest) => {
-        const base = 'https://google.com';
+        const base = 'https://google.com/maps/dir/?api=1&travelmode=transit';
         const o = origin ? `&origin=${encodeURIComponent(origin)}` : '';
         const d = dest ? `&destination=${encodeURIComponent(dest)}` : '';
         return `${base}${o}${d}`;
