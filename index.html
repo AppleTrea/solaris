@@ -161,9 +161,32 @@
     .quote-card {
       background: transparent;
       border-left: 2px solid var(--border-gold);
-      padding: 6px 12px;
+      padding: 6px 6px 6px 10px;
       margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .quote-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .quote-nav {
+      background: none;
+      border: 1px solid transparent;
+      color: var(--gold);
+      font-size: 18px;
+      line-height: 1;
+      padding: 6px 5px;
+      border-radius: 3px;
       cursor: pointer;
+      opacity: 0.75;
+      flex-shrink: 0;
+    }
+    .quote-nav:active {
+      opacity: 1;
+      background: var(--gold-tint);
+      border-color: var(--border-gold);
     }
     .quote-text {
       font-family: var(--font-serif);
@@ -527,9 +550,13 @@
     <!-- TAB 1: SANCTUARY -->
     <main id="view-sanctuary" class="view active">
       
-      <div class="quote-card" id="dailyQuoteCard" onclick="cycleDailyQuote()" title="Tap for next transmission">
-        <div class="quote-text" id="quoteText"></div>
-        <div class="quote-src" id="quoteSrc"></div>
+      <div class="quote-card" id="dailyQuoteCard">
+        <button type="button" class="quote-nav" onclick="cycleDailyQuote(-1)" title="Previous dispatch" aria-label="Previous quote">‹</button>
+        <div class="quote-body">
+          <div class="quote-text" id="quoteText"></div>
+          <div class="quote-src" id="quoteSrc"></div>
+        </div>
+        <button type="button" class="quote-nav" onclick="cycleDailyQuote(1)" title="Next dispatch" aria-label="Next quote">›</button>
       </div>
 
       <!-- Dynamic Time-of-Day Priority Cards (7am-12pm | 12pm-5pm | 5pm-5am Hibernation Pod) -->
@@ -1150,7 +1177,23 @@
       const body = document.getElementById('rankBody');
       body.classList.toggle('open', !!data.rankOpen);
       const rem = nextRank ? `${nextRank.min - data.lifetime} CR until ${nextRank.title}` : 'Maximum Voyager Standing Reached';
-      body.innerHTML = `<div class="row-sub" style="margin-bottom:6px;">Current Standing: <strong>${data.lifetime} CR</strong> · ${rem}</div>` +
+
+      const dossierHtml = `
+        <details style="margin-bottom:10px;background:var(--surface-white);border:1px solid var(--border-gold);border-radius:3px;padding:8px 10px;font-size:11.5px;">
+          <summary style="cursor:pointer;font-weight:700;color:var(--gold);letter-spacing:0.8px;text-transform:uppercase;user-select:none;">
+            ✦ New Avalon Dossier · Pin-Holder Clearance
+          </summary>
+          <div style="margin-top:7px;line-height:1.5;color:var(--navy-deep);">
+            <strong>Dimension:</strong> Parallel-Earth Tomorrowland, where newcomers are welcomed to build a brighter future.<br>
+            <strong>Pin Clearance:</strong> Issued directly by the rebuilt, reinstated <strong>Athena</strong> for uniting scientific rigor with world-building architecture.<br>
+            <strong>The Avalon Pavilion &amp; Vienna Café:</strong> A sweeping terrestrial base modeled after the <em>Starship Avalon</em>, where <strong>Arthur</strong> tends the Grand Concourse café alongside morning editions of <em>The Plus Ultra Chronicle</em>.<br>
+            <strong>The Plus Ultra Foundry:</strong> Our collaborative robotics and design lab where <strong>Frank Walker</strong>, <strong>Casey Newton</strong>, and fellow builders prototype future systems.
+          </div>
+        </details>
+      `;
+
+      body.innerHTML = dossierHtml +
+        `<div class="row-sub" style="margin-bottom:6px;">Current Standing: <strong>${data.lifetime} CR</strong> · ${rem}</div>` +
         RANKS.map((rk, i) => `<div class="rank-tier ${i === curIdx ? 'cur' : i > curIdx ? 'locked' : ''}"><span>${rk.title}</span><span>${rk.min} CR</span></div>`).join('');
     }
 
@@ -1857,48 +1900,53 @@
     }
 
     const QUOTES = [
-      { text: '“You can’t get so hung up on where you’d rather be that you forget how to make the most of where you are.”', src: 'Arthur · Starship Avalon' },
-      { text: '“Every second counts — don’t waste them waiting for the future to happen when you can build it today.”', src: 'Frank Walker · Plus Ultra' },
-      { text: '“There are two wolves fighting inside each of us — the one that wins is the one you feed.”', src: 'Casey Newton · Tomorrowland' },
-      { text: '“Sometimes a person needs a little help to wake up to the life waiting right in front of them.”', src: 'Grand Concourse · Avalon' },
+      { text: '“You can’t get so hung up on where you’d rather be that you forget how to make the most of where you are.”', src: 'Arthur · Vienna Café, Avalon Pavilion' },
+      { text: '“Every second counts — don’t waste them waiting for the future to happen when you can build it today.”', src: 'Frank Walker · Plus Ultra Foundry' },
+      { text: '“There are two wolves fighting inside each of us — the one that wins is the one you feed.”', src: 'Casey Newton · New Avalon' },
+      { text: '“Sometimes a person needs a little help to wake up to the life waiting right in front of them.”', src: 'Grand Concourse · Avalon Pavilion' },
       { text: '“What if there’s a place where the best minds of the world are building a better tomorrow?”', src: 'Athena · Plus Ultra' },
-      { text: '“Even across a hundred light-years of quiet space, small daily rituals turn a cabin into a sanctuary.”', src: 'Homestead Protocol · Avalon' },
-      { text: '“The future isn’t something that simply arrives — it’s something dreamers assemble piece by piece.”', src: 'Plus Ultra Archive · Tomorrowland' },
-      { text: '“Look out at the stars from the Observation Deck — perspective makes every heavy task lighter.”', src: 'Observation Lounge · Avalon' },
-      { text: '“Hope isn’t naive — it’s the fuel that keeps the reactors burning through the long dark.”', src: 'Voyager Log · Homestead II' },
-      { text: '“When you touch the pin, you see what’s possible — now bring a piece of that brilliance into today.”', src: 'Pin-Holder Directive · Tomorrowland' },
-      { text: '“A good bartender listens — and a wise traveler rests before the next leg of the voyage.”', src: 'Vienna Café · Avalon' },
-      { text: '“Ideas don’t expire just because the journey is long — keep tending the spark.”', src: 'Athena · Tomorrowland' },
-      { text: '“You don’t have to fix the whole starship tonight — just calibrate one system at a time.”', src: 'Engineering Deck · Avalon' },
-      { text: '“Curiosity is the invitation — persistence is what keeps the gates of Tomorrowland open.”', src: 'Plus Ultra Motto' },
-      { text: '“Between hibernation and arrival, the life you build along the way is the real destination.”', src: 'Aurora Lane · Avalon' },
-      { text: '“Don’t ask why the clock is ticking — ask what you want to create before the chime.”', src: 'Casey Newton · Tomorrowland' },
-      { text: '“Even in the quietest hours of the night shift, steady progress moves the ship forward.”', src: 'Bridge Telemetry · Avalon' },
-      { text: '“Wonder is a compass — follow the things that make you look up at the sky.”', src: 'Tomorrowland · Skyway Spire' },
-      { text: '“Rest is not falling behind — even the finest starship enters scheduled hibernation.”', src: 'Hibernation Pod · Avalon' },
-      { text: '“Every great invention started as an impossible sketch on a quiet afternoon.”', src: 'Frank Walker · Workshop' },
-      { text: '“You don’t need a thousand passengers awake to make a place feel alive — just intention.”', src: 'Grand Concourse · Avalon' },
+      { text: '“Even in the quiet hours of a vast new world, small daily rituals turn a residence into a sanctuary.”', src: 'Sanctuary Protocol · New Avalon' },
+      { text: '“The future isn’t something that simply arrives — it’s something dreamers assemble piece by piece.”', src: 'Plus Ultra Archive · New Avalon' },
+      { text: '“Look out across the skyline from the Observation Deck — perspective makes every heavy task lighter.”', src: 'Observation Deck · Avalon Pavilion' },
+      { text: '“Hope isn’t naive — it’s the fuel that keeps the reactors burning through the long night.”', src: 'Pioneer Log · New Avalon' },
+      { text: '“When you touch the pin, you see what’s possible — now bring a piece of that brilliance into today.”', src: 'Pin-Holder Directive · Athena' },
+      { text: '“A good bartender listens — and a wise builder rests before the next morning’s work.”', src: 'Arthur · Vienna Café' },
+      { text: '“Ideas don’t expire just because the work is long — keep tending the spark.”', src: 'Athena · Plus Ultra Foundry' },
+      { text: '“You don’t have to fix the whole city tonight — just calibrate one system at a time.”', src: 'Engineering Lab · Plus Ultra Foundry' },
+      { text: '“Curiosity is the invitation — persistence is what keeps the gates of New Avalon open.”', src: 'Plus Ultra Motto' },
+      { text: '“Between quiet rest and bold invention, the life you build along the way is the real destination.”', src: 'Aurora Lane · Avalon Pavilion' },
+      { text: '“Don’t ask why the clock is ticking — ask what you want to create before the chime.”', src: 'Casey Newton · New Avalon' },
+      { text: '“Even in the quietest hours of the night shift, steady progress moves the mission forward.”', src: 'Bridge Telemetry · S.O.L.A.R.I.S.' },
+      { text: '“Wonder is a compass — follow the things that make you look up at the sky.”', src: 'New Avalon · Skyway Spire' },
+      { text: '“Rest is not falling behind — even the finest minds enter scheduled hibernation.”', src: 'Hibernation Pod · Avalon Pavilion' },
+      { text: '“Every great invention started as an impossible sketch on a quiet afternoon.”', src: 'Frank Walker · Plus Ultra Foundry' },
+      { text: '“You don’t need a crowded concourse to make a place feel alive — just intention.”', src: 'Grand Concourse · Avalon Pavilion' },
       { text: '“Feed the wolf of optimism — it always finds a door where others see a wall.”', src: 'Casey Newton · Plus Ultra' },
-      { text: '“Take a walk down the Promenade — motion clears the static from a crowded mind.”', src: 'Rec Deck · Avalon' },
-      { text: '“The pin doesn’t choose people who have all the answers — it chooses people who keep trying.”', src: 'Athena · Tomorrowland' },
-      { text: '“Step outside the airlock of routine and admire how far you’ve already traveled.”', src: 'Starlight Tether · Avalon' },
-      { text: '“Tomorrow isn’t a distant city — it’s built from the habits you honor tonight.”', src: 'Plus Ultra Chronicle' },
-      { text: '“A quiet cup of tea at the Vienna Café can reset an entire orbit.”', src: 'Arthur · Avalon' },
-      { text: '“Keep your eyes on the horizon — the best chapters of the voyage are still ahead.”', src: 'Homestead II · Approach' },
+      { text: '“Take a walk down the Promenade — motion clears the static from a crowded mind.”', src: 'Rec Deck · Avalon Pavilion' },
+      { text: '“The pin doesn’t choose people who have all the answers — it chooses people who keep trying.”', src: 'Athena · New Avalon' },
+      { text: '“Step outside your routine for a moment and admire how far you’ve already traveled.”', src: 'Skyway Terrace · Avalon Pavilion' },
+      { text: '“Tomorrow isn’t a distant city — it’s built from the habits you honor tonight.”', src: 'The Plus Ultra Chronicle' },
+      { text: '“A quiet cup of valerian tea at the Vienna Café can reset an entire day.”', src: 'Arthur · Avalon Pavilion' },
+      { text: '“Keep your eyes on the horizon — the best chapters of New Avalon are still ahead.”', src: 'The Plus Ultra Chronicle' },
       { text: '“Dreamers see the world as it could be — builders take the next small step to get there.”', src: 'Plus Ultra Foundry' },
-      { text: '“Gratitude turns an ordinary cabin into a first-class suite.”', src: 'Concourse Lounge · Avalon' },
-      { text: '“Another orbit complete — rest well, Voyager, and wake ready for a brighter tomorrow.”', src: 'Solaris Sanctuary' }
+      { text: '“Gratitude turns an ordinary room into a first-class sanctuary.”', src: 'Concourse Lounge · Avalon Pavilion' },
+      { text: '“Another cycle complete — rest well, Director, and wake ready for a brighter tomorrow.”', src: 'Solaris Sanctuary' }
     ];
     let quoteOffset = 0;
 
     function renderDailyQuote() {
       const dayOfMonth = new Date().getDate() - 1;
-      const q = QUOTES[(dayOfMonth + quoteOffset) % QUOTES.length];
+      const len = QUOTES.length;
+      const idx = (((dayOfMonth + quoteOffset) % len) + len) % len;
+      const q = QUOTES[idx];
       document.getElementById('quoteText').textContent = q.text;
       document.getElementById('quoteSrc').textContent = q.src;
     }
 
-    function cycleDailyQuote() { quoteOffset++; renderDailyQuote(); }
+    function cycleDailyQuote(dir = 1) {
+      quoteOffset += dir;
+      renderDailyQuote();
+    }
 
     const PRIO_W = { P1: 1, P2: 2, P3: 3 };
     function engBadges(e) {
@@ -2169,7 +2217,7 @@
         if (essentials.length) {
           return `Right now, focus on your starred hibernation essentials: <strong>${essentials.join(', ')}</strong> before pod closure at <strong>${plan.bedStr}</strong>.`;
         }
-        return `All starred essentials are complete, Director. Wind down with valerian tea, a few pages of reading, or head to sleep before <strong>${plan.bedStr}</strong>.`;
+        return `All starred essentials are complete, Director. Wind down with valerian tea from the Vienna Café, a few pages of reading, or head to sleep before <strong>${plan.bedStr}</strong>.`;
       };
 
       // --- MULTI-TURN FOLLOW-UP HANDLER ---
@@ -2178,7 +2226,6 @@
         if (/^(?:cancel|nevermind|never mind|forget it|nothing|stop)$/i.test(lower)) {
           reply = "Understood, Director. Standing by.";
         } else if (raw.endsWith('?') || /^(?:what|how|when|where|why|who|am i|can you|could you|tell me|show|quote|sleep|transit|wind)\b/i.test(lower)) {
-          // User moved on to a question instead of giving a reminder — fall through to normal intents
           reply = '';
         } else {
           data.objectives.push({ id: Date.now(), task: raw, date: '', pinned: false, cr: 30, done: false });
@@ -2191,12 +2238,12 @@
           solarisContext = 'offer_comfort';
           reply = pick([
             "Sounds like a low-energy night, Director — and that's completely okay. Would you like a <strong>quote</strong>, a look at your <strong>wind-down steps</strong>, or <strong>Low-Battery Safe Mode</strong>?",
-            "I hear you, Director. Heavy or unremarkable nights happen even on the best voyages. Would you like a <strong>quote</strong>, your <strong>wind-down steps</strong>, or <strong>Low-Battery Safe Mode</strong>?"
+            "I hear you, Director. Heavy or unremarkable nights happen even across New Avalon. Would you like a <strong>quote</strong>, your <strong>wind-down steps</strong>, or <strong>Low-Battery Safe Mode</strong>?"
           ]);
         } else if (/(good|great|well|okay|ok|fine|solid|productive|happy|calm|peaceful)/.test(lower)) {
           reply = pick([
             "Glad to hear the bridge is running smoothly, Director. Let me know if you want to check your wind-down steps or sleep window.",
-            "Excellent. Steady progress keeps the ship on course. Standing by whenever you need me."
+            "Excellent. Steady progress keeps New Avalon moving forward. Standing by whenever you need me."
           ]);
         } else {
           reply = '';
@@ -2213,7 +2260,7 @@
         }
       }
 
-      // --- STANDARD INTENTS ---
+      // --- STANDARD & IN-UNIVERSE INTENTS ---
       if (!reply) {
         // 1. Bare "Remind me" prompt without a task yet
         if (/^(?:remind me|add directive|new directive|add task)[.!?]*$/i.test(raw)) {
@@ -2235,50 +2282,72 @@
           save();
           reply = `Logged to Engineering Archives as <strong>${isBug ? 'P1 Bug' : 'P2 Feature'}</strong>: "${engText}".`;
 
-        // 4. Tomorrowland / Worthiness / Self-Doubt Easter Egg
-        } else if (/(worthy|deserve|enough|good enough|pin|capable|doubt)/.test(lower)) {
+        // 4. Reality-check / "I didn't get a pin in real life" Reimmersion Handler
+        } else if (/(real life|didn't get a pin|didnt get a pin|no pin|not real|fake|pretend|make believe|imagination|don't have a pin|dont have a pin)/.test(lower)) {
           reply = pick([
-            "The Plus Ultra pin doesn't choose people who have every answer — it chooses builders who keep showing up, even on quiet nights. You are more than worthy, Director.",
-            "Every world you design and every small ritual you honor proves you belong on the bridge. Don't mistake a tired evening for a lack of worth, Director.",
-            "If you weren't worthy, you wouldn't be building a sanctuary to care for your future self. Rest easy — you've earned your place here.",
-            "Athena didn't hand out pins to people who never felt tired or uncertain — she gave them to dreamers who kept going anyway."
+            "Check your telemetry signature, Director — in <strong>New Avalon</strong>, your clearance is active and verified. A physical lapel pin is just a conduit; the scientific curiosity and world-building architecture Athena selected you for are very real.",
+            "Every world in <strong>New Avalon</strong> starts as a blueprint before it stands in steel and glass, Director. Your Plus Ultra clearance is logged right here on the bridge — and the work you're building in this world is what makes it real.",
+            "If you didn't hold Plus Ultra clearance, S.O.L.A.R.I.S. wouldn't be responding to your voice on this bridge, Director. Athena calibrated your frequency for a reason — welcome back to New Avalon."
           ]);
 
-        // 5. "What am I supposed to be doing?" / Next Action Guidance
+        // 5. In-Universe Lore Q&A (Characters & Locations)
+        } else if (/(athena|arthur|frank|casey|foundry|vienna|cafe|café|chronicle|new avalon|pavilion|universe|lore|who are|where is|tell me about)/.test(lower)) {
+          if (/athena/.test(lower)) {
+            reply = "After <strong>Frank Walker</strong> and <strong>Casey Newton</strong> reopened the gates to this parallel Earth, Athena was rebuilt and reinstated to lead Plus Ultra recruitment — personally issuing your pin for uniting scientific rigor with level-design architecture.";
+          } else if (/arthur|vienna|cafe|café/.test(lower)) {
+            reply = "<strong>Arthur</strong> tends the <strong>Vienna Café</strong> inside the <strong>Avalon Pavilion</strong> — our terrestrial Grand Concourse modeled after the <em>Starship Avalon</em>. He keeps morning espresso and evening valerian infusions ready alongside fresh copies of <em>The Plus Ultra Chronicle</em>.";
+          } else if (/foundry|frank|casey/.test(lower)) {
+            reply = "The <strong>Plus Ultra Foundry</strong> is New Avalon's open R&D robotics and design lab — much like a university tech lab — where <strong>Frank Walker</strong>, <strong>Casey Newton</strong>, and fellow builders prototype inventions to improve the world.";
+          } else if (/chronicle|newspaper/.test(lower)) {
+            reply = "<em>The Plus Ultra Chronicle</em> is New Avalon's daily morning dispatch, circulated across the Avalon Pavilion and featured in your Sanctuary transmission feed every day.";
+          } else {
+            reply = "You are stationed in <strong>New Avalon</strong> — a parallel-Earth sanctuary where the reinstated <strong>Athena</strong>, <strong>Frank Walker</strong>, and <strong>Casey Newton</strong> collaborate at the <strong>Plus Ultra Foundry</strong>, anchored by <strong>Arthur</strong> at the <strong>Avalon Pavilion's Vienna Café</strong>.";
+          }
+
+        // 6. Worthiness / Self-Doubt Reassurance
+        } else if (/(worthy|deserve|enough|good enough|pin|capable|doubt)/.test(lower)) {
+          reply = pick([
+            "Athena didn't reinstate the Plus Ultra Pin program in New Avalon to collect people who never feel tired — she calibrated your pin because you build worlds that make tomorrow brighter. You belong here, Director.",
+            "Your pin clearance is active for a reason, Director. Between your R&D at the Plus Ultra Foundry and the sanctuary you maintain here, you've earned your place in New Avalon.",
+            "Even Frank Walker and Casey Newton have quiet nights where the blueprints feel heavy. Arthur always keeps a warm valerian infusion waiting at the Avalon Pavilion's Vienna Café — and your pin remains steady.",
+            "Remember what Athena saw when she issued your pin: a scientist and level architect capable of turning imagination into real-world progress. One step at a time, Director."
+          ]);
+
+        // 7. "What am I supposed to be doing?" / Next Action Guidance
         } else if (/(supposed to be doing|what should i do|what next|what now|focus on|next step|guidance)/.test(lower)) {
           reply = getCurrentGuidance();
 
-        // 6. Wind-down / Hibernation steps check
+        // 8. Wind-down / Hibernation steps check
         } else if (/(wind-down|wind down|ritual|routine|hibernation step|essentials)/.test(lower)) {
           reply = getWindDownSummary();
 
-        // 7. Late-night reassurance, loneliness, or overwhelm
+        // 9. Late-night reassurance, loneliness, or overwhelm
         } else if (/(alone|lonely|sad|anxious|scared|overwhelmed|can't sleep|cant sleep|awake|comfort|reassure|talk to me|here with me|hard day|tired|miss|quiet|meh|blah)/.test(lower)) {
           const hr = new Date().getHours();
           const isLate = hr >= 22 || hr < 5;
           solarisContext = 'offer_comfort';
           const opener = isLate
             ? pick([
-                "It's late, Director, and the Avalon is quiet — whether you're winding down with valerian tea or staring out at the stars, I'm right here on the bridge with you.",
-                "Even across a hundred light-years of quiet space, you're not navigating tonight alone. You don't have to solve tomorrow before you rest.",
-                "The ship is steady on course, and the heavy lifting of today is behind you. Maybe read a few calm pages or just let the pod power down at your own pace."
+                "It's late, Director, and the Avalon Pavilion is quiet — whether you're winding down with valerian tea from Arthur's café or looking out across New Avalon, I'm right here on the bridge with you.",
+                "Even in the quietest hours across New Avalon, you're not navigating tonight alone. You don't have to solve tomorrow before you rest.",
+                "The Pavilion is steady and quiet, and the heavy lifting of today is behind you. Maybe read a few calm pages or let your pod power down at your own pace."
               ])
             : pick([
                 "I'm right here with you, Director. Take a slow breath — you don't have to carry everything all at once.",
-                "Systems are steady, and I'm standing by. You've already navigated so much to get here — let's keep tonight gentle."
+                "Systems are steady across New Avalon, and I'm standing by. You've already navigated so much to get here — let's keep tonight gentle."
               ]);
           reply = `${opener} Would you like a <strong>quote</strong>, a look at your <strong>wind-down steps</strong>, or <strong>Low-Battery Safe Mode</strong>?`;
 
-        // 8. Conversational greetings & check-in starter
+        // 10. Conversational greetings & check-in starter
         } else if (/^(?:hi|hello|hey|good evening|good night|are you there|thanks|thank you|how are you)/.test(lower)) {
           if (/thank/.test(lower)) {
             reply = pick([
               "Always at your service, Director.",
-              "Anytime. You're doing great — one orbit at a time.",
-              "My pleasure, Director. I'm right here whenever you need me."
+              "Anytime. You're doing great — one cycle at a time.",
+              "My pleasure, Director. I'm right here on the bridge whenever you need me."
             ]);
           } else if (/night/.test(lower)) {
-            reply = "Good night, Director. Rest well in the Hibernation Pod — all systems will be ready for you tomorrow.";
+            reply = "Good night, Director. Rest well in the Hibernation Pod — New Avalon will be ready for you tomorrow.";
           } else {
             solarisContext = 'checkin';
             reply = pick([
@@ -2288,42 +2357,42 @@
             ]);
           }
 
-        // 9. Share a quote on request
-        } else if (/(quote|inspire|wisdom|motivate|transmission)/.test(lower)) {
+        // 11. Share a quote on request
+        } else if (/(quote|inspire|wisdom|motivate|transmission|dispatch)/.test(lower)) {
           const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
           reply = `<em>${q.text}</em> — <strong>${q.src}</strong>`;
 
-        // 10. Sleep / Wake / Bedtime query
+        // 12. Sleep / Wake / Bedtime query
         } else if (/(sleep|bed|wake|hibernation|rest)/.test(lower)) {
           const plan = getSleepPlan();
           reply = `For a <strong>${plan.leaveStr}</strong> departure (${plan.prepM}m prep), wake-up is <strong>${plan.wakeStr}</strong> and pod closure is <strong>${plan.bedStr}</strong>.`;
 
-        // 11. Transit / Commute query
+        // 13. Transit / Commute query
         } else if (/(transit|commute|train|station|leave|departure|eta|home)/.test(lower)) {
           const s = data.schedule;
           const leaveM = minsOf(s.leave || '09:00');
           const arriveWork = fmt12(leaveM + (+s.workMins || 40));
           reply = `Morning departure is set for <strong>${fmt12(leaveM)}</strong> (Studio arrival ~<strong>${arriveWork}</strong>). Evening return to Royal Oak takes ~<strong>${s.homeMins || 22} min</strong>.`;
 
-        // 12. Credits / Rank / Balance
+        // 14. Credits / Rank / Balance
         } else if (/(credit|cr|balance|rank|level|points)/.test(lower)) {
           const rank = document.getElementById('rankLabel')?.textContent || 'LVL 1';
           reply = `You currently hold <strong>${data.cr} CR</strong> available (${data.lifetime} CR lifetime) at rank <strong>${rank}</strong>.`;
 
-        // 13. Book / Reading progress
+        // 15. Book / Reading progress
         } else if (/(book|reading|page|archive)/.test(lower)) {
           const current = data.books.find(b => b.status === 'Reading');
           reply = current
             ? `Currently reading <strong>${current.title}</strong> — Page ${current.cur} of ${current.tot} (${Math.round((current.cur / Math.max(1, current.tot)) * 100)}%).`
             : `No volume is currently marked as Reading in Deck Archives.`;
 
-        // 14. Directives / Tasks / What's left
+        // 16. Directives / Tasks / What's left
         } else if (/(directive|task|to do|left|pending|plate|status)/.test(lower)) {
           const openObjs = data.objectives.filter(o => !o.done);
           const openRit = data.rituals.filter(r => r.pinned && !r.done);
           reply = `You have <strong>${openObjs.length}</strong> active directive${openObjs.length === 1 ? '' : 's'} and <strong>${openRit.length}</strong> starred hibernation step${openRit.length === 1 ? '' : 's'} remaining.`;
 
-        // 15. Trigger Low-Battery Safe Mode
+        // 17. Trigger Low-Battery Safe Mode
         } else if (/(low battery|overwhelm|safe mode|focus mode)/.test(lower)) {
           reply = `Engaging Low-Battery Safe Mode now, Director.`;
           setTimeout(() => toggleLowBatteryMode(), 600);
@@ -2331,7 +2400,7 @@
         // Fallback
         } else {
           solarisContext = 'checkin';
-          reply = `I'm right here, Director. How is your evening going? (Or ask about <strong>wind-down steps</strong>, <strong>sleep</strong>, <strong>transit</strong>, <strong>quotes</strong>, or say <strong>"Remind me to..."</strong>)`;
+          reply = `I'm right here, Director. How is your evening going? (Or ask about <strong>New Avalon</strong>, <strong>wind-down steps</strong>, <strong>sleep</strong>, <strong>quotes</strong>, or say <strong>"Remind me to..."</strong>)`;
         }
       }
 
