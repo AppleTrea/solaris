@@ -1462,10 +1462,15 @@
         <label>Book Cover Edition</label>
         <div style="display:flex;gap:6px;margin-bottom:6px;">
           <button type="button" class="btn-sm" style="flex:1;" onclick="fetchAlternateCovers()">↻ Browse Other Editions</button>
-          <button type="button" class="btn-sm" onclick="document.getElementById('updCoverUrl').value='';document.getElementById('coverPickerGrid').innerHTML='';">Reset Default</button>
+          <button type="button" class="btn-sm" onclick="document.getElementById('updCoverFile').click()">Upload Photo</button>
+          <button type="button" class="btn-sm" onclick="clearEditionCover()">Reset</button>
         </div>
-        <div id="coverPickerGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;"></div>
-        <input type="hidden" id="updCoverUrl" />
+        <div id="coverPickerGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px;"></div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <img id="updCoverPreview" alt="" style="display:none;width:36px;height:54px;object-fit:cover;border-radius:3px;border:1px solid var(--gold);flex-shrink:0;" />
+          <input type="url" id="updCoverUrl" placeholder="Or paste direct cover image URL..." oninput="syncCoverPreview(this.value)" />
+        </div>
+        <input type="file" id="updCoverFile" accept="image/*" hidden onchange="encodeBookCover(this, 'updCoverUrl')" />
       </div>
       
       <div class="field"><label>Notes</label><textarea id="updNotes" rows="3"></textarea></div>
@@ -2362,7 +2367,9 @@
           canvas.width = 192;
           canvas.height = 288;
           canvas.getContext('2d').drawImage(img, 0, 0, 192, 288);
-          document.getElementById(targetInputId).value = canvas.toDataURL('image/jpeg', 0.82);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          document.getElementById(targetInputId).value = dataUrl;
+          if (targetInputId === 'updCoverUrl') syncCoverPreview(dataUrl);
         };
         img.src = e.target.result;
       };
@@ -2443,6 +2450,26 @@
       imgEl.style.borderColor = 'var(--gold)';
       imgEl.style.boxShadow = '0 0 0 2px var(--gold-light)';
     }
+
+    function syncCoverPreview(url) {
+      const prev = document.getElementById('updCoverPreview');
+      if (!prev) return;
+      const clean = (url || '').trim();
+      if (clean) {
+        prev.src = clean;
+        prev.style.display = 'block';
+        prev.onerror = () => { prev.style.display = 'none'; };
+      } else {
+        prev.style.display = 'none';
+        prev.src = '';
+      }
+    }
+
+    function clearEditionCover() {
+      document.getElementById('updCoverUrl').value = '';
+      document.getElementById('coverPickerGrid').innerHTML = '';
+      syncCoverPreview('');
+    }
     
     function openBookUpd(id) {
       const b = data.books.find(x => x.id === id);
@@ -2455,6 +2482,7 @@
       document.getElementById('updCur').value = b.cur || 0;
       document.getElementById('updTot').value = b.tot || 300;
       document.getElementById('updCoverUrl').value = b.coverUrl || '';
+      syncCoverPreview(b.coverUrl || '');
       document.getElementById('coverPickerGrid').innerHTML = '';
       document.getElementById('updNotes').value = b.notes || '';
       openModal('modalBookUpd');
