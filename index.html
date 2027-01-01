@@ -1245,11 +1245,6 @@
   </div>
 
   <script>
-
-    window.onerror = function(msg, url, line) {
-      const el = document.getElementById('quoteText');
-      if (el) el.textContent = `ERR L${line}: ${msg}`;
-    };
     
     const KEY = 'solaris_fairmont_v8'; // keep this version the same number UNTIL I make a .json backup, otherwise changing this will overwrite the current data saved on my phone!
     const RANKS = [
@@ -1651,7 +1646,7 @@
       const m = data.morningTasks.find(x => x.id === id); if (!m) return;
       m.done = !m.done; if (m.done) earn(m.cr); else unearn(m.cr); save();
     }
-    const resetDailyRituals = () => {
+    let resetDailyRituals = () => {
       data.rituals.forEach(r => r.done = false);
       (data.morningTasks || []).forEach(m => m.done = false);
       save();
