@@ -1411,10 +1411,7 @@
 
   <div class="modal-backdrop" id="modalEarnHistory">
     <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <h3 class="sec-title" style="margin:0;">Concourse Credit Ledger</h3>
-        <span class="badge-cr" id="earnFilteredTotal">0 CR</span>
-      </div>
+      <h3 class="sec-title" style="margin:0 0 6px;">Concourse Credit Ledger</h3>
       <p class="row-sub" style="margin:0 0 10px;">Permanent chronological record of every earned credit across New Avalon.</p>
       <div class="eng-ctrl" style="margin-bottom:10px;">
         <input type="text" id="earnSearch" oninput="renderEarnHistoryList()" placeholder="Search entries..." style="flex:1 1 120px" />
@@ -3283,7 +3280,6 @@
 
     function renderEarnHistoryList() {
       const list = document.getElementById('earnHistoryList');
-      const totalBadge = document.getElementById('earnFilteredTotal');
       const resetBtn = document.getElementById('btnResetEarnFilters');
       if (!list) return;
 
@@ -3301,9 +3297,6 @@
         if (dateKey && getEarnEntryDateKey(e.ts) !== dateKey) return false;
         return true;
       });
-
-      const sumCr = filtered.reduce((acc, e) => acc + (Number(e.cr) || 0), 0);
-      if (totalBadge) totalBadge.textContent = `${filtered.length} · +${sumCr} CR`;
 
       list.innerHTML = filtered.length
         ? filtered.map(e => `
@@ -3896,6 +3889,56 @@
       closeModals(); sortDirectivesByDate();
     };
 
+    function backfillHistoricalCredits() {
+      if (data.earnLogBackfilled) return;
+      if (!data.earnLog) data.earnLog = [];
+
+      const existingTitles = new Set(data.earnLog.map(e => `${e.title}|${e.ts}`));
+      const historical = [];
+
+      // 1. Reconstruct all previously completed Plus Ultra Directives with their exact timestamps
+      (data.objectives || []).forEach(o => {
+        if (o.done && o.cr) {
+          const title = `Directive · ${o.task}`;
+          const ts = o.completedAt || 'Dec 2026 · Recorded';
+          if (!existingTitles.has(`${title}|${ts}`)) {
+            historical.push({
+              id: o.id || (Date.now() + Math.random()),
+              title,
+              cr: o.cr,
+              ts,
+              sortMs: parseSolarisTimestamp(ts) || o.id || 0
+            });
+          }
+        }
+      });
+
+      // 2. Account for any remaining pre-ledger CR (from earlier daily protocols / Rec Deck sessions)
+      const currentLogSum = data.earnLog.reduce((s, e) => s + (Number(e.cr) || 0), 0);
+      const directiveSum = historical.reduce((s, e) => s + (Number(e.cr) || 0), 0);
+      const unaccountedCr = Math.max(0, (data.lifetime || 0) - currentLogSum - directiveSum);
+
+      if (unaccountedCr > 0) {
+        historical.push({
+          id: 1797400000000,
+          title: 'Prior Concourse Protocols & Rec Deck Credits',
+          cr: unaccountedCr,
+          ts: 'Dec 16–30, 2026 · Archived Balance',
+          sortMs: Date.parse('Dec 16, 2026 12:00 PM') || 0
+        });
+      }
+
+      // 3. Merge into earnLog sorted newest -> oldest
+      const combined = [
+        ...data.earnLog.map(e => ({ ...e, sortMs: parseSolarisTimestamp(e.ts) || e.id || 0 })),
+        ...historical
+      ].sort((a, b) => (b.sortMs || 0) - (a.sortMs || 0));
+
+      data.earnLog = combined.map(({ sortMs, ...entry }) => entry);
+      data.earnLogBackfilled = true;
+      localStorage.setItem(KEY, JSON.stringify(data));
+    }
+    
     function ensureSolarisDefaults() {
       if (!data.morningTasks) {
         data.morningTasks = [
@@ -3905,6 +3948,7 @@
       }
       if (!data.engineeringLog) data.engineeringLog = [];
       if (!data.earnLog) data.earnLog = [];
+      backfillHistoricalCredits();
       if (!data.habitHistory) data.habitHistory = {};
       if (data.schedule && data.schedule.prepMins === undefined) data.schedule.prepMins = 45;
       (data.objectives || []).forEach(o => normalizeDirectiveCategory(o));
