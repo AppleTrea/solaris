@@ -1423,7 +1423,9 @@
           <option value="Directive">Directives</option>
           <option value="Rec Deck">Rec Deck</option>
         </select>
-        <input type="date" id="earnDateFilter" onchange="renderEarnHistoryList()" title="Filter by date" />
+        <select id="earnDateFilter" onchange="renderEarnHistoryList()">
+          <option value="">All Dates</option>
+        </select>
         <button type="button" class="btn-sm" id="btnResetEarnFilters" onclick="resetEarnFilters()" style="display:none;">Reset</button>
       </div>
       <div class="item-list" id="earnHistoryList" style="max-height:52vh;overflow-y:auto;"></div>
@@ -3285,6 +3287,19 @@
 
       const q = (document.getElementById('earnSearch')?.value || '').trim().toLowerCase();
       const src = document.getElementById('earnSourceFilter')?.value || 'ALL';
+      
+      const dateSel = document.getElementById('earnDateFilter');
+      if (dateSel) {
+        const prevVal = dateSel.value;
+        const uniqueDates = [...new Set((data.earnLog || []).map(e => getEarnEntryDateKey(e.ts)).filter(Boolean))]
+          .sort((a, b) => b.localeCompare(a));
+        dateSel.innerHTML = '<option value="">All Dates</option>' + uniqueDates.map(dk => {
+          const label = new Date(dk + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          return `<option value="${dk}">${label}</option>`;
+        }).join('');
+        dateSel.value = uniqueDates.includes(prevVal) ? prevVal : '';
+      }
+
       const dateKey = document.getElementById('earnDateFilter')?.value || '';
 
       if (resetBtn) {
