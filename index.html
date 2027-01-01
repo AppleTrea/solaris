@@ -472,8 +472,150 @@
       font-variant-numeric: tabular-nums;
       margin: 10px 0 16px;
     }
+
+    /* Clickable CR Pill */
+    .cr-pill { cursor: pointer; transition: transform 0.12s ease; }
+    .cr-pill:active { transform: scale(0.96); }
+
+    /* 4-Part Oral Care Sub-steps */
+    .sub-group {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(197, 155, 75, 0.3);
+      border-radius: 4px;
+      padding: 10px 12px;
+    }
+    .tod-card:not(.featured) .sub-group {
+      background: var(--bg-limestone);
+      border-color: var(--border-gold);
+    }
+    .sub-group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .sub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .sub-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 9px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(197, 155, 75, 0.25);
+      color: inherit;
+    }
+    .tod-card:not(.featured) .sub-chip {
+      background: var(--surface-white);
+      border-color: var(--border-soft);
+    }
+    .sub-chip.done {
+      opacity: 0.6;
+      text-decoration: line-through;
+      border-color: var(--gold);
+    }
+
+    /* Telemetry Habit Tracker (Weekly & Scrollable Monthly) */
+    .habit-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .habit-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .habit-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      text-align: center;
+    }
+    .habit-day-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--navy-muted);
+      text-transform: uppercase;
+    }
+    .habit-cell {
+      padding: 6px 2px;
+      border-radius: 3px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-limestone);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .habit-cell.lvl-1 { background: rgba(158, 116, 46, 0.16); border-color: var(--border-gold); }
+    .habit-cell.lvl-2 { background: rgba(158, 116, 46, 0.36); border-color: var(--gold); }
+    .habit-cell.lvl-3 { background: var(--gold); color: #ffffff; border-color: var(--gold-light); }
+    .habit-cell.today { outline: 1.5px solid var(--navy-deep); }
+    body.dark-mode .habit-cell.today { outline-color: var(--gold-light); }
+
+    /* Hibernation Pod Keycard & QR Scanner */
+    .pod-card {
+      border: 1.5px solid var(--gold);
+      border-radius: 6px;
+      padding: 16px;
+      margin: 10px 0 14px;
+      background: linear-gradient(135deg, var(--navy-deep) 0%, #1e293b 100%);
+      color: #f8f3e6;
+      text-align: left;
+    }
+    .pod-card.locked {
+      background: var(--bg-limestone);
+      color: var(--navy-deep);
+      border-color: var(--border-gold);
+    }
+    .pod-status {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .pod-status.granted { background: rgba(197, 155, 75, 0.22); color: var(--gold-light); border: 1px solid var(--gold-light); }
+    .pod-status.denied { background: rgba(185, 28, 28, 0.12); color: var(--crimson); border: 1px solid rgba(185, 28, 28, 0.35); }
+    .qr-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 240px;
+      background: #0f172a;
+      border: 1px solid var(--gold);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 10px 0;
+      display: none;
+    }
+    .qr-viewport.active { display: block; }
+    .qr-viewport video { width: 100%; height: 100%; object-fit: cover; }
     
   </style>
+
+  <script>
+    (function() {
+      const s = document.createElement('script');
+      s.src = ['https://', 'cdn.jsdelivr.net', '/npm/jsqr@1.4.0/dist/jsQR.min.js'].join('');
+      document.head.appendChild(s);
+    })();
+  </script>
   
 </head>
 
@@ -502,7 +644,7 @@
         <button class="icon-btn" id="btnLowBat" onclick="toggleLowBatteryMode()" title="Low-Battery Focus Mode" aria-label="Low-Battery Mode">
           <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="11" x2="6" y2="13"/></svg>
         </button>
-        <div class="cr-pill"><span id="crBalance">0</span> CR</div>
+        <button type="button" class="cr-pill" onclick="openEarnHistoryModal()" title="View Concourse Credit Ledger"><span id="crBalance">0</span> CR</button>
       </div>
     </header>
     <div class="solaris-acronym" id="solarisAcronym">
@@ -1068,7 +1210,40 @@
       <button class="btn-primary" style="width:100%;" onclick="closeModals()">Acknowledge</button>
     </div>
   </div>
-    
+
+  <div class="modal-backdrop" id="modalEarnHistory">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 class="sec-title" style="margin:0;">Concourse Credit Ledger</h3>
+        <button class="btn-sm" onclick="clearEarnHistory()">Clear Log</button>
+      </div>
+      <p class="row-sub" style="margin:0 0 12px;">Chronological record of every earned credit across New Avalon.</p>
+      <div class="item-list" id="earnHistoryList" style="max-height:55vh;overflow-y:auto;"></div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="closeModals()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalPodAccess">
+    <div class="modal-box" style="text-align:center;">
+      <div class="date-sub" style="margin-bottom:4px;">AVALON DECK SECURITY · DOOR TERMINAL</div>
+      <h3 class="sec-title" style="justify-content:center;margin-bottom:6px;">Hibernation Pod Access</h3>
+      <div id="podCardContent"></div>
+      <div class="qr-viewport" id="qrViewport">
+        <video id="qrVideo" playsinline muted></video>
+      </div>
+      <div id="qrScanFeedback" class="row-sub" style="margin:8px 0;font-weight:600;"></div>
+      <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <button type="button" class="btn-sm" onclick="downloadPodDoorQr()">Print Door QR</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-gold" id="btnStartQrScan" onclick="startPodQrScanner()">Scan Door QR</button>
+          <button type="button" class="btn-sm" onclick="closeModals()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const KEY = 'solaris_fairmont_v8'; // keep this version the same number UNTIL I make a .json backup, otherwise changing this will overwrite the current data saved on my phone!
     const RANKS = [
@@ -2728,6 +2903,523 @@
         </div>
       `;
     }
+
+    // --- UPGRADE 1: CREDIT EARNING HISTORY LEDGER ---
+    if (!data.earnLog) data.earnLog = [];
+    if (!data.habitHistory) data.habitHistory = {};
+
+    function getLocalDateStr(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function logHabitActivity() {
+      const key = getLocalDateStr();
+      const mDone = (data.morningTasks || []).filter(m => m.done).length;
+      const mTotal = (data.morningTasks || []).length;
+      let rDone = 0, rTotal = 0;
+      data.rituals.forEach(r => {
+        if (r.subSteps) {
+          rTotal += r.subSteps.length;
+          rDone += r.subSteps.filter(s => s.done).length;
+        } else {
+          rTotal += 1;
+          if (r.done) rDone += 1;
+        }
+      });
+      data.habitHistory[key] = {
+        done: mDone + rDone,
+        total: Math.max(1, mTotal + rTotal),
+        podUnlocked: hasEarnedPodAccessCard()
+      };
+    }
+
+    const _baseEarn = earn;
+    earn = (pts, label = 'Concourse Credit Earned') => {
+      _baseEarn(pts);
+      data.earnLog.unshift({
+        id: Date.now() + Math.random(),
+        title: label,
+        cr: pts,
+        ts: getSolarisTimestamp()
+      });
+      if (data.earnLog.length > 250) data.earnLog.length = 250;
+      logHabitActivity();
+    };
+
+    const _baseUnearn = unearn;
+    unearn = (pts, label = '') => {
+      _baseUnearn(pts);
+      if (label) {
+        const idx = data.earnLog.findIndex(x => x.title === label && x.cr === pts);
+        if (idx !== -1) data.earnLog.splice(idx, 1);
+      }
+      logHabitActivity();
+    };
+
+    // Label Directives & Rec Deck sessions cleanly when earned
+    const _baseToggleObjective = toggleObjective;
+    toggleObjective = function(id, el) {
+      const o = data.objectives.find(x => x.id === id);
+      if (o && !o.done) {
+        const origEarn = earn;
+        earn = (pts) => origEarn(pts, `Directive · ${o.task}`);
+        _baseToggleObjective(id, el);
+        earn = origEarn;
+        return;
+      }
+      _baseToggleObjective(id, el);
+    };
+
+    const _baseAddMove = addMove;
+    addMove = function() {
+      const type = document.getElementById('mvType').value;
+      const origEarn = earn;
+      earn = (pts) => origEarn(pts, `Rec Deck · ${type}`);
+      _baseAddMove();
+      earn = origEarn;
+    };
+
+    function openEarnHistoryModal() {
+      const list = document.getElementById('earnHistoryList');
+      list.innerHTML = data.earnLog.length
+        ? data.earnLog.map(e => `
+            <div class="row-card">
+              <div class="row-main">
+                <div class="row-title">${e.title}</div>
+                <div class="row-sub">${e.ts}</div>
+              </div>
+              <span class="badge-cr">+${e.cr} CR</span>
+            </div>`).join('')
+        : '<div class="row-sub">No credits logged yet. Complete a protocol, directive, or workout to record your first entry.</div>';
+      openModal('modalEarnHistory');
+    }
+
+    function clearEarnHistory() {
+      data.earnLog = [];
+      save();
+      openEarnHistoryModal();
+    }
+
+    // --- UPGRADE 2: 4-PART ORAL CARE PROTOCOL (5 CR EACH = 20 CR TOTAL) ---
+    function migrateOralCareSteps() {
+      const idx = data.rituals.findIndex(r => r.id === 4);
+      if (idx !== -1 && !data.rituals[idx].subSteps) {
+        const wasDone = !!data.rituals[idx].done;
+        data.rituals[idx] = {
+          id: 4,
+          name: 'Sonic Enamel Calibration',
+          note: '4-Part Oral Care Protocol',
+          cr: 20,
+          pinned: true,
+          done: wasDone,
+          subSteps: [
+            { id: 'wf', label: 'Water floss', cr: 5, done: wasDone },
+            { id: 'sf', label: 'String floss', cr: 5, done: wasDone },
+            { id: 'bt', label: 'Brush teeth', cr: 5, done: wasDone },
+            { id: 'ng', label: 'Soak & wear night guard', cr: 5, done: wasDone }
+          ]
+        };
+        localStorage.setItem(KEY, JSON.stringify(data));
+      }
+    }
+    migrateOralCareSteps();
+
+    function toggleOralSubStep(subId) {
+      const oral = data.rituals.find(r => r.id === 4);
+      if (!oral || !oral.subSteps) return;
+      const step = oral.subSteps.find(s => s.id === subId);
+      if (!step) return;
+      step.done = !step.done;
+      oral.done = oral.subSteps.every(s => s.done);
+      const logLabel = `Oral Care · ${step.label}`;
+      if (step.done) earn(step.cr, logLabel);
+      else unearn(step.cr, logLabel);
+      save();
+    }
+
+    toggleRitual = function(id) {
+      const r = data.rituals.find(x => x.id === id);
+      if (!r) return;
+      if (r.subSteps) {
+        const nextState = !r.done;
+        r.subSteps.forEach(s => {
+          if (s.done !== nextState) {
+            s.done = nextState;
+            const lbl = `Oral Care · ${s.label}`;
+            if (nextState) earn(s.cr, lbl);
+            else unearn(s.cr, lbl);
+          }
+        });
+        r.done = nextState;
+        save();
+        return;
+      }
+      r.done = !r.done;
+      const lbl = `${r.name} (${r.note || 'Wind-Down'})`;
+      if (r.done) earn(r.cr, lbl);
+      else unearn(r.cr, lbl);
+      save();
+    };
+
+    toggleMorningTask = function(id) {
+      const m = data.morningTasks.find(x => x.id === id);
+      if (!m) return;
+      m.done = !m.done;
+      if (m.done) earn(m.cr, `Airlock Launch · ${m.name}`);
+      else unearn(m.cr, `Airlock Launch · ${m.name}`);
+      save();
+    };
+
+    resetDailyRituals = function() {
+      data.rituals.forEach(r => {
+        r.done = false;
+        if (r.subSteps) r.subSteps.forEach(s => s.done = false);
+      });
+      (data.morningTasks || []).forEach(m => m.done = false);
+      data.podKeycardCycle = '';
+      save();
+    };
+
+    // --- UPGRADE 3: HIBERNATION POD ACCESS CARD & 7:00 AM EXPIRATION ---
+    function getPodCycleKey(now = new Date()) {
+      const shifted = new Date(now.getTime() - 7 * 3600 * 1000);
+      return getLocalDateStr(shifted);
+    }
+
+    function checkPodAutoReset() {
+      const curCycle = getPodCycleKey();
+      if (data.podKeycardCycle && data.podKeycardCycle !== curCycle) {
+        data.rituals.forEach(r => {
+          r.done = false;
+          if (r.subSteps) r.subSteps.forEach(s => s.done = false);
+        });
+        (data.morningTasks || []).forEach(m => m.done = false);
+      }
+      data.podKeycardCycle = curCycle;
+      localStorage.setItem(KEY, JSON.stringify(data));
+    }
+    checkPodAutoReset();
+
+    function hasEarnedPodAccessCard() {
+      checkPodAutoReset();
+      const shower = data.rituals.find(r => r.id === 1);
+      const skincare = data.rituals.find(r => r.id === 3);
+      const oral = data.rituals.find(r => r.id === 4);
+      const oralComplete = oral && (oral.subSteps ? oral.subSteps.every(s => s.done) : oral.done);
+      return !!(shower?.done && skincare?.done && oralComplete);
+    }
+
+    let qrStream = null;
+    let qrScanLoop = null;
+    let qrCanvas = null;
+    let qrCanvasCtx = null;
+
+    function stopPodQrScanner() {
+      if (qrScanLoop) { clearInterval(qrScanLoop); qrScanLoop = null; }
+      if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
+      const vp = document.getElementById('qrViewport');
+      if (vp) vp.classList.remove('active');
+    }
+
+    const _baseCloseModals = closeModals;
+    closeModals = function() {
+      stopPodQrScanner();
+      _baseCloseModals();
+    };
+
+    function openPodAccessModal() {
+      stopPodQrScanner();
+      const granted = hasEarnedPodAccessCard();
+      const shower = data.rituals.find(r => r.id === 1)?.done;
+      const skincare = data.rituals.find(r => r.id === 3)?.done;
+      const oral = data.rituals.find(r => r.id === 4);
+      const oralDoneCount = oral?.subSteps ? oral.subSteps.filter(s => s.done).length : (oral?.done ? 4 : 0);
+
+      document.getElementById('podCardContent').innerHTML = `
+        <div class="pod-card ${granted ? '' : 'locked'}">
+          <div class="pod-status ${granted ? 'granted' : 'denied'}">
+            ${granted ? '✦ CLEARANCE ACTIVE · EXPIRES 7:00 AM' : '✕ ACCESS CARD LOCKED'}
+          </div>
+          <div style="font-family:var(--font-serif);font-size:20px;font-weight:700;margin-bottom:4px;">
+            ${granted ? 'Hibernation Pod Keycard Issued' : 'Complete Hygiene Protocol to Unlock'}
+          </div>
+          <div style="font-size:12px;opacity:0.85;line-height:1.5;">
+            ${shower ? '✓' : '○'} Hydro-Pod Thermal Rinse (Shower)<br>
+            ${skincare ? '✓' : '○'} Bio-Dome Dermal Hydration (Skincare)<br>
+            ${oralDoneCount === 4 ? '✓' : '○'} Sonic Enamel Calibration (${oralDoneCount}/4 steps)
+          </div>
+        </div>`;
+      document.getElementById('qrScanFeedback').style.color = 'var(--navy-muted)';
+      document.getElementById('qrScanFeedback').textContent = granted
+        ? 'Tap "Scan Door QR" and point your camera at your bedroom door code.'
+        : 'Scanning the door terminal now will deny entry until all 3 requirements above are complete.';
+      openModal('modalPodAccess');
+    }
+
+    async function startPodQrScanner() {
+      const fb = document.getElementById('qrScanFeedback');
+      const vp = document.getElementById('qrViewport');
+      const video = document.getElementById('qrVideo');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        fb.innerHTML = `Camera access requires HTTPS. <button type="button" class="btn-sm" onclick="verifyPodDoorCode('SOLARIS-HIBERNATION-POD')">Simulate Door Scan</button>`;
+        return;
+      }
+
+      try {
+        qrStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        video.setAttribute('playsinline', 'true');
+        video.srcObject = qrStream;
+        await video.play();
+        vp.classList.add('active');
+        fb.style.color = 'var(--navy-muted)';
+        fb.textContent = 'Align the New Avalon Door Emblem inside the viewfinder...';
+
+        if (!qrCanvas) {
+          qrCanvas = document.createElement('canvas');
+          qrCanvasCtx = qrCanvas.getContext('2d', { willReadFrequently: true });
+        }
+
+        qrScanLoop = setInterval(async () => {
+          if (video.readyState !== video.HAVE_ENOUGH_DATA) return;
+          qrCanvas.width = video.videoWidth;
+          qrCanvas.height = video.videoHeight;
+          qrCanvasCtx.drawImage(video, 0, 0, qrCanvas.width, qrCanvas.height);
+
+          if (typeof jsQR === 'function') {
+            const imgData = qrCanvasCtx.getImageData(0, 0, qrCanvas.width, qrCanvas.height);
+            const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+            if (code && code.data) {
+              verifyPodDoorCode(code.data);
+              return;
+            }
+          }
+
+          if ('BarcodeDetector' in window) {
+            try {
+              const detector = new BarcodeDetector({ formats: ['qr_code'] });
+              const codes = await detector.detect(video);
+              if (codes.length) verifyPodDoorCode(codes[0].rawValue);
+            } catch (e) {}
+          }
+        }, 250);
+      } catch (err) {
+        fb.innerHTML = `Camera permission blocked in iOS Settings. <button type="button" class="btn-sm" onclick="verifyPodDoorCode('SOLARIS-HIBERNATION-POD')">Simulate Door Scan</button>`;
+      }
+    }
+
+    function verifyPodDoorCode(rawCode) {
+      stopPodQrScanner();
+      const fb = document.getElementById('qrScanFeedback');
+      if (!String(rawCode).includes('SOLARIS-HIBERNATION-POD')) {
+        fb.style.color = 'var(--crimson)';
+        fb.textContent = 'UNRECOGNIZED QR CODE · Scan your official Solaris Bedroom Door QR.';
+        return;
+      }
+      if (hasEarnedPodAccessCard()) {
+        playChime();
+        fb.style.color = 'var(--gold)';
+        fb.textContent = '✦ ACCESS GRANTED — Hibernation Pod airlock unsealed. Sleep well, Director.';
+      } else {
+        fb.style.color = 'var(--crimson)';
+        fb.textContent = '✕ ACCESS DENIED — Valid Hibernation Pod Keycard required. Complete shower, skincare, and 4-part oral care first.';
+      }
+    }
+
+    function downloadPodDoorQr() {
+      stopPodQrScanner();
+      const codeText = 'SOLARIS-HIBERNATION-POD';
+      const qrImgUrl = [
+        'https://',
+        'qrserver.com',
+        '/v1/create-qr-code/?size=400x400&data=',
+        encodeURIComponent(codeText)
+      ].join('');
+      const fb = document.getElementById('qrScanFeedback');
+      fb.textContent = '';
+
+      document.getElementById('podCardContent').innerHTML = `
+        <div id="printableAvalonPlaque" style="background:#faf8f5;color:#141b29;border:2px solid #9e742e;border-radius:6px;padding:18px 14px;margin:10px 0;box-shadow:inset 0 0 0 4px #faf8f5, inset 0 0 0 5px rgba(158,116,46,0.45);">
+          <div style="font-size:9px;font-weight:700;letter-spacing:2px;color:#9e742e;text-transform:uppercase;">NEW AVALON · GRAND CONCOURSE</div>
+          <div style="font-family:'Cormorant Garamond',Georgia,serif;font-size:21px;font-weight:700;letter-spacing:1px;margin:2px 0 4px;color:#141b29;">HIBERNATION POD</div>
+          <div style="font-size:9px;font-weight:600;letter-spacing:1.3px;color:#475569;text-transform:uppercase;margin-bottom:12px;">✦ PLUS ULTRA CLEARANCE TERMINAL ✦</div>
+          <div style="display:inline-block;padding:10px;background:#ffffff;border:1.5px solid #9e742e;border-radius:4px;">
+            <img src="${qrImgUrl}" alt="Solaris Hibernation Pod QR" style="width:165px;height:165px;display:block;" crossorigin="anonymous" />
+          </div>
+          <div style="margin-top:12px;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:13px;color:#475569;">
+            “Present active Sanctuary Keycard to unseal airlock.”
+          </div>
+          <div style="margin-top:6px;font-size:8.5px;font-weight:700;letter-spacing:1.5px;color:#9e742e;text-transform:uppercase;">
+            S.O.L.A.R.I.S. // DECK SECURITY
+          </div>
+        </div>
+        <button type="button" class="btn-primary" style="width:100%;margin-bottom:6px;" onclick="printAvalonPlaque()">Print / Save Emblem PDF</button>
+      `;
+    }
+
+    function printAvalonPlaque() {
+      const plaque = document.getElementById('printableAvalonPlaque');
+      if (!plaque) return;
+      document.body.innerHTML = `
+        <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#ffffff;padding:24px;">
+          <div style="width:320px;text-align:center;">${plaque.outerHTML}</div>
+        </div>`;
+      window.print();
+      window.location.reload();
+    }
+
+    const _baseRenderTimeSections = renderTimeSections;
+    renderTimeSections = function() {
+      _baseRenderTimeSections();
+      const slot = document.getElementById('timePrioritySlot');
+      if (!slot) return;
+
+      const oral = data.rituals.find(r => r.id === 4);
+      if (oral && oral.subSteps) {
+        const rows = slot.querySelectorAll('.row-card');
+        rows.forEach(row => {
+          if (row.textContent.includes('Sonic Enamel Calibration')) {
+            const doneCount = oral.subSteps.filter(s => s.done).length;
+            const totalEarned = doneCount * 5;
+            row.outerHTML = `
+              <div class="sub-group">
+                <div class="sub-group-head">
+                  <span>★ ${oral.name} (${doneCount}/4)</span>
+                  <span class="badge-cr">+${totalEarned} / 20 CR</span>
+                </div>
+                <div class="sub-grid">
+                  ${oral.subSteps.map(s => `
+                    <button type="button" class="sub-chip ${s.done ? 'done' : ''}" onclick="toggleOralSubStep('${s.id}')">
+                      <span>${s.done ? '✓ ' : ''}${s.label}</span>
+                      <span style="color:var(--gold);">+${s.cr}</span>
+                    </button>`).join('')}
+                </div>
+              </div>`;
+          }
+        });
+      }
+
+      const nightTitle = [...slot.querySelectorAll('.tod-title')].find(el => el.textContent.includes('Hibernation Pod'));
+      if (nightTitle) {
+        const nightBody = nightTitle.closest('.tod-card')?.querySelector('.tod-body');
+        if (nightBody && !nightBody.querySelector('.pod-access-bar')) {
+          const unlocked = hasEarnedPodAccessCard();
+          const bar = document.createElement('div');
+          bar.className = 'pod-access-bar';
+          bar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding:8px 10px;border-radius:4px;border:1px solid var(--border-gold);background:var(--gold-tint);';
+          bar.innerHTML = `
+            <span style="font-size:11.5px;font-weight:700;color:var(--gold);">
+              ${unlocked ? '✦ POD KEYCARD EARNED' : '🔒 POD KEYCARD LOCKED'}
+            </span>
+            <button type="button" class="btn-gold" onclick="openPodAccessModal()">Pod Keycard &amp; QR</button>`;
+          nightBody.insertBefore(bar, nightBody.firstChild);
+        }
+      }
+    };
+
+    // --- UPGRADE 4: WEEKLY & SCROLLABLE MONTHLY HABIT TELEMETRY ---
+    let habitViewMode = 'week';
+    let habitMonthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+
+    function setHabitView(mode) {
+      habitViewMode = mode;
+      renderTelemetry();
+    }
+
+    function shiftHabitMonth(delta) {
+      habitMonthCursor = new Date(habitMonthCursor.getFullYear(), habitMonthCursor.getMonth() + delta, 1);
+      renderTelemetry();
+    }
+
+    const _baseRenderTelemetry = renderTelemetry;
+    renderTelemetry = function() {
+      _baseRenderTelemetry();
+      logHabitActivity();
+      const chart = document.getElementById('telemChart');
+      if (!chart) return;
+
+      const todayStr = getLocalDateStr();
+      const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+      const getLevelClass = (dateStr) => {
+        const rec = data.habitHistory[dateStr];
+        if (!rec || !rec.done) return '';
+        const ratio = rec.done / Math.max(1, rec.total);
+        if (ratio >= 0.85) return 'lvl-3';
+        if (ratio >= 0.45) return 'lvl-2';
+        return 'lvl-1';
+      };
+
+      let gridHtml = '';
+      let navHtml = '';
+
+      if (habitViewMode === 'week') {
+        const now = new Date();
+        const sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+        const cells = [];
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + i);
+          const ds = getLocalDateStr(d);
+          const rec = data.habitHistory[ds];
+          const cls = getLevelClass(ds);
+          const podMark = rec?.podUnlocked ? '✦' : '';
+          cells.push(`
+            <div class="habit-cell ${cls} ${ds === todayStr ? 'today' : ''}" title="${ds}: ${rec ? `${rec.done}/${rec.total} habits` : '0 habits'}">
+              <div>${d.getDate()}</div>
+              <div style="font-size:9px;opacity:0.85;">${rec ? `${rec.done}/${rec.total}` : '—'} ${podMark}</div>
+            </div>`);
+        }
+        gridHtml = `
+          <div class="habit-grid" style="margin-bottom:4px;">${dayLabels.map(l => `<div class="habit-day-lbl">${l}</div>`).join('')}</div>
+          <div class="habit-grid">${cells.join('')}</div>`;
+      } else {
+        const yr = habitMonthCursor.getFullYear();
+        const mo = habitMonthCursor.getMonth();
+        const monthLabel = habitMonthCursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        const firstDay = new Date(yr, mo, 1).getDay();
+        const daysInMonth = new Date(yr, mo + 1, 0).getDate();
+
+        navHtml = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <button type="button" class="btn-sm" onclick="shiftHabitMonth(-1)">‹ Prev</button>
+            <span style="font-size:11.5px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--gold);">${monthLabel}</span>
+            <button type="button" class="btn-sm" onclick="shiftHabitMonth(1)">Next ›</button>
+          </div>`;
+
+        const cells = [];
+        for (let b = 0; b < firstDay; b++) cells.push('<div></div>');
+        for (let day = 1; day <= daysInMonth; day++) {
+          const d = new Date(yr, mo, day);
+          const ds = getLocalDateStr(d);
+          const rec = data.habitHistory[ds];
+          const cls = getLevelClass(ds);
+          cells.push(`
+            <div class="habit-cell ${cls} ${ds === todayStr ? 'today' : ''}" title="${ds}: ${rec ? `${rec.done}/${rec.total} habits` : 'No logs'}">
+              <div>${day}</div>
+              <div style="font-size:8.5px;opacity:0.85;">${rec?.podUnlocked ? '✦' : (rec ? `${rec.done}/${rec.total}` : '·')}</div>
+            </div>`);
+        }
+        gridHtml = `
+          <div class="habit-grid" style="margin-bottom:4px;">${dayLabels.map(l => `<div class="habit-day-lbl">${l}</div>`).join('')}</div>
+          <div class="habit-grid">${cells.join('')}</div>`;
+      }
+
+      chart.innerHTML += `
+        <div class="habit-box">
+          <div class="habit-head">
+            <span class="tier-label" style="margin:0;">Daily Habit Cadence (✦ = Pod Keycard)</span>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="pill-btn ${habitViewMode === 'week' ? 'active' : ''}" onclick="setHabitView('week')">Week</button>
+              <button type="button" class="pill-btn ${habitViewMode === 'month' ? 'active' : ''}" onclick="setHabitView('month')">Month</button>
+            </div>
+          </div>
+          ${navHtml}
+          ${gridHtml}
+        </div>`;
+    };
     
     renderAll();
 
