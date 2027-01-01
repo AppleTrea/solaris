@@ -126,18 +126,27 @@
     .shelf-row {
       display: flex;
       align-items: flex-end;
-      padding: 16px 14px 0 12px;
-      min-height: 176px;
-      background: var(--bg-limestone); /* Solid flat background, no gradient */
-      border: 1px solid var(--border-soft);
-      border-bottom: 10px solid #3c281e; /* Rich Fairmont walnut wood plank */
-      box-shadow: inset 0 -1px 0 var(--gold-light), 0 6px 12px rgba(20, 27, 41, 0.14);
-      border-radius: 3px 3px 2px 2px;
+      padding: 18px 14px 0 12px;
+      min-height: 178px;
+      /* Full recessed Fairmont mahogany wood-grain back panel */
+      background-color: #483024;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 2px, transparent 2px, transparent 9px),
+        repeating-linear-gradient(90deg, rgba(15, 8, 4, 0.14) 0px, rgba(15, 8, 4, 0.14) 1px, transparent 1px, transparent 17px);
+      border-top: 4px solid #2b1b13;
+      border-left: 4px solid #352218;
+      border-right: 4px solid #352218;
+      border-bottom: 12px solid #2a1a12; /* Solid walnut shelf plank */
+      box-shadow: inset 0 10px 18px rgba(10, 6, 3, 0.45), 0 6px 12px rgba(20, 27, 41, 0.16);
+      border-radius: 3px;
       overflow-x: auto;
     }
     body.dark-mode .shelf-row {
-      background: #181d25;
-      border-bottom-color: #2b1d16;
+      background-color: #322119;
+      border-top-color: #1e130e;
+      border-left-color: #241711;
+      border-right-color: #241711;
+      border-bottom-color: #1c110c;
     }
     .book-cover-card {
       position: relative;
@@ -1429,12 +1438,13 @@
       <div class="field"><label>Page Count</label><input type="number" id="updTot" /></div>
 
       <div class="field">
-        <label>Custom Cover Image URL (Blank = Auto)</label>
-        <input type="url" id="updCoverUrl" placeholder="Paste cover image link..." />
-      </div>
-      <div class="field">
-        <label>Or Upload Edition Photo</label>
-        <input type="file" id="updCoverFile" accept="image/*" onchange="encodeBookCover(this, 'updCoverUrl')" />
+        <label>Book Cover Edition</label>
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <button type="button" class="btn-sm" style="flex:1;" onclick="fetchAlternateCovers()">↻ Browse Other Editions</button>
+          <button type="button" class="btn-sm" onclick="document.getElementById('updCoverUrl').value='';document.getElementById('coverPickerGrid').innerHTML='';">Reset Default</button>
+        </div>
+        <div id="coverPickerGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;"></div>
+        <input type="hidden" id="updCoverUrl" />
       </div>
       
       <div class="field"><label>Notes</label><textarea id="updNotes" rows="3"></textarea></div>
@@ -2307,6 +2317,64 @@
       document.getElementById('bkNotes').value = '';
       closeModals(); save();
     }
+
+    async function fetchAlternateCovers() {
+      const grid = document.getElementById('coverPickerGrid');
+      const title = document.getElementById('updTitle').value.trim();
+      const author = document.getElementById('updAuthor').value.trim();
+      if (!grid || !title) return;
+
+      grid.innerHTML = '<div class="row-sub" style="grid-column:1/-1;">Searching editions...</div>';
+      const candidates = new Set();
+
+      try {
+        const olHost = ['openlibrary', 'org'].join('.');
+        const covHost = ['covers', 'openlibrary', 'org'].join('.');
+        const olRes = await fetch(`https://${olHost}/search.json?title=${encodeURIComponent(title)}&author=${encodeURIComponent(author)}&limit=5`);
+        const olData = await olRes.json();
+        (olData.docs || []).forEach(doc => {
+          if (doc.cover_i) candidates.add(`https://${covHost}/b/id/${doc.cover_i}-M.jpg`);
+          (doc.isbn || []).slice(0, 4).forEach(isbn => {
+            candidates.add(`https://${covHost}/b/isbn/${isbn}-M.jpg?default=false`);
+          });
+        });
+      } catch (e) {}
+
+      try {
+        const gbHost = ['www', 'googleapis', 'com'].join('.');
+        const q = encodeURIComponent(`intitle:${title}${author ? `+inauthor:${author}` : ''}`);
+        const gbRes = await fetch(`https://${gbHost}/books/v1/volumes?q=${q}&maxResults=8`);
+        const gbData = await gbRes.json();
+        (gbData.items || []).forEach(item => {
+          const thumb = item.volumeInfo?.imageLinks?.thumbnail || item.volumeInfo?.imageLinks?.smallThumbnail;
+          if (thumb) candidates.add(thumb.replace(/^http:/, 'https:').replace('&edge=curl', ''));
+        });
+      } catch (e) {}
+
+      const urls = [...candidates].slice(0, 12);
+      if (!urls.length) {
+        grid.innerHTML = '<div class="row-sub" style="grid-column:1/-1;">No alternate editions found.</div>';
+        return;
+      }
+
+      grid.innerHTML = urls.map(url => `
+        <img src="${url}"
+             loading="lazy"
+             onerror="this.remove()"
+             onclick="selectEditionCover(this, '${url}')"
+             style="width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:3px;border:1.5px solid var(--border-gold);cursor:pointer;" />
+      `).join('');
+    }
+
+    function selectEditionCover(imgEl, url) {
+      document.getElementById('updCoverUrl').value = url;
+      document.querySelectorAll('#coverPickerGrid img').forEach(el => {
+        el.style.borderColor = 'var(--border-gold)';
+        el.style.boxShadow = 'none';
+      });
+      imgEl.style.borderColor = 'var(--gold)';
+      imgEl.style.boxShadow = '0 0 0 2px var(--gold-light)';
+    }
     
     function openBookUpd(id) {
       const b = data.books.find(x => x.id === id);
@@ -2319,6 +2387,7 @@
       document.getElementById('updCur').value = b.cur || 0;
       document.getElementById('updTot').value = b.tot || 300;
       document.getElementById('updCoverUrl').value = b.coverUrl || '';
+      document.getElementById('coverPickerGrid').innerHTML = '';
       document.getElementById('updNotes').value = b.notes || '';
       openModal('modalBookUpd');
     }
