@@ -116,6 +116,150 @@
     .book-author { font-size: 12.5px; color: var(--navy-muted); margin-top: 2px; }
     .book-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: var(--gold); }
     .note-box { margin-top: 9px; padding: 7px 10px; background: var(--surface-white); border-left: 2px solid var(--gold); font-size: 12px; color: var(--navy-deep); border-radius: 2px; cursor: pointer; }
+    
+    /* Fairmont Gallery Bookshelf & Semi-Overlapping Book Covers */
+    .bookshelf-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .shelf-row {
+      display: flex;
+      align-items: flex-end;
+      padding: 16px 14px 0 12px;
+      min-height: 176px;
+      background: linear-gradient(180deg, transparent 0%, var(--gold-tint) 100%);
+      border-bottom: 3px solid var(--gold);
+      box-shadow: 0 4px 0 -1px var(--surface-cream), 0 5px 0 0 var(--border-gold), 0 8px 14px rgba(20, 27, 41, 0.08);
+      border-radius: 3px 3px 0 0;
+      overflow-x: auto;
+    }
+    .book-cover-card {
+      position: relative;
+      flex: 0 0 96px;
+      width: 96px;
+      height: 144px;
+      margin-left: -24px; /* 25% overlap so 75% of every cover remains visible */
+      border-radius: 3px 5px 5px 3px;
+      border: 1px solid rgba(197, 155, 75, 0.55);
+      background: #141b29;
+      color: #f8f3e6;
+      box-shadow: -4px 2px 10px rgba(10, 14, 22, 0.32), inset 3px 0 5px rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      user-select: none;
+      -webkit-touch-callout: none;
+      overflow: hidden;
+      transition: transform 0.18s ease, margin 0.18s ease, box-shadow 0.18s ease;
+    }
+    .book-cover-card:first-child {
+      margin-left: 0;
+    }
+    .book-cover-card:hover,
+    .book-cover-card:active {
+      transform: translateY(-10px) scale(1.04);
+      margin-right: 18px;
+      z-index: 25 !important;
+      box-shadow: 0 12px 20px rgba(10, 14, 22, 0.42), 0 0 0 1.5px var(--gold-light);
+    }
+    .book-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .book-cover-fallback {
+      width: 100%;
+      height: 100%;
+      padding: 10px 8px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(145deg, #1a2336 0%, #141b29 100%);
+      border-left: 4px solid var(--gold);
+    }
+    .fallback-title {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #f8f3e6;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .fallback-author {
+      font-size: 9.5px;
+      color: var(--gold-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cover-hud {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 14px 6px 5px;
+      background: linear-gradient(180deg, transparent 0%, rgba(10, 14, 22, 0.88) 65%);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      z-index: 3;
+    }
+    .cover-pct {
+      align-self: flex-end;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 5px;
+      border-radius: 2px;
+      background: rgba(20, 27, 41, 0.85);
+      border: 1px solid rgba(197, 155, 75, 0.5);
+      color: #f8f3e6;
+    }
+    .book-cover-card.finished .cover-pct {
+      background: var(--gold);
+      color: #ffffff;
+      border-color: var(--gold-light);
+    }
+    .cover-prog-track {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .cover-prog-fill {
+      height: 100%;
+      background: var(--gold-light);
+    }
+    /* Trello-Style Free-Floating Lifted Book & Ghost Slot */
+    .book-cover-placeholder {
+      flex: 0 0 96px;
+      width: 96px;
+      height: 144px;
+      margin-left: -24px;
+      border-radius: 3px 5px 5px 3px;
+      border: 1.5px dashed var(--gold);
+      background: var(--gold-tint);
+      box-shadow: inset 0 0 12px rgba(158, 116, 46, 0.14);
+      transition: all 0.15s ease;
+    }
+    .book-cover-placeholder:first-child {
+      margin-left: 0;
+    }
+    .book-cover-card.floating-drag {
+      position: fixed !important;
+      margin: 0 !important;
+      pointer-events: none;
+      transform: scale(1.09) rotate(-3.5deg);
+      box-shadow: 0 26px 42px rgba(10, 14, 22, 0.62), 0 0 0 2px var(--gold-light);
+      z-index: 999 !important;
+      transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.14s ease;
+    }
+    body.dark-mode .book-cover-card.floating-drag {
+      box-shadow: 0 22px 36px rgba(0, 0, 0, 0.55), 0 0 0 1.5px var(--gold-light), 0 0 18px rgba(207, 168, 85, 0.22);
+    }
 
     /* Filters, Progress, Telemetry & Modals */
     .filter-row, .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -2177,6 +2321,126 @@
       save();
     }
 
+    let bookWasDragged = false;
+
+    function handleBookTap(id) {
+      if (bookWasDragged) {
+        bookWasDragged = false;
+        return;
+      }
+      openBookUpd(id);
+    }
+
+    function prepDragBook(e, id) {
+      const card = e.currentTarget;
+      const wrap = document.getElementById('bookList');
+      if (!card || !wrap) return;
+
+      const pt = e.touches ? e.touches[0] : e;
+      const startX = pt.clientX;
+      const startY = pt.clientY;
+      let dragging = false;
+      let placeholder = null;
+      let grabOffsetX = 0;
+      let grabOffsetY = 0;
+
+      const timer = setTimeout(() => {
+        dragging = true;
+        bookWasDragged = true;
+        window.getSelection()?.removeAllRanges();
+        if (navigator.vibrate) navigator.vibrate(15);
+
+        const rect = card.getBoundingClientRect();
+        grabOffsetX = startX - rect.left;
+        grabOffsetY = startY - rect.top;
+
+        placeholder = document.createElement('div');
+        placeholder.className = 'book-cover-placeholder';
+        placeholder.dataset.id = id;
+        card.parentElement.insertBefore(placeholder, card);
+
+        card.style.width = `${rect.width}px`;
+        card.style.height = `${rect.height}px`;
+        card.style.left = `${rect.left}px`;
+        card.style.top = `${rect.top}px`;
+        card.classList.add('floating-drag');
+        document.body.appendChild(card);
+      }, 200);
+
+      const onMove = ev => {
+        const cur = ev.touches ? ev.touches[0] : ev;
+        if (!dragging) {
+          if (Math.hypot(cur.clientX - startX, cur.clientY - startY) > 8) {
+            clearTimeout(timer);
+            cleanup();
+          }
+          return;
+        }
+        ev.preventDefault();
+
+        card.style.left = `${cur.clientX - grabOffsetX}px`;
+        card.style.top = `${cur.clientY - grabOffsetY}px`;
+
+        const rows = [...wrap.querySelectorAll('.shelf-row')];
+        if (!rows.length) return;
+
+        const targetRow = rows.reduce((best, row) => {
+          const r = row.getBoundingClientRect();
+          const dist = Math.abs(cur.clientY - (r.top + r.height / 2));
+          return dist < best.dist ? { row, dist } : best;
+        }, { row: rows[0], dist: Infinity }).row;
+
+        const siblings = [...targetRow.querySelectorAll('.book-cover-card')];
+        const nextCard = siblings.find(c => {
+          const r = c.getBoundingClientRect();
+          return cur.clientX < r.left + r.width / 2;
+        });
+
+        if (placeholder.parentElement !== targetRow || placeholder.nextSibling !== (nextCard || null)) {
+          targetRow.insertBefore(placeholder, nextCard || null);
+        }
+
+        let z = 1;
+        wrap.querySelectorAll('.book-cover-card, .book-cover-placeholder').forEach(el => {
+          el.style.zIndex = z++;
+        });
+      };
+
+      const cleanup = () => {
+        window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('touchend', onUp);
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+      };
+
+      const onUp = () => {
+        clearTimeout(timer);
+        cleanup();
+        if (!dragging) return;
+
+        card.classList.remove('floating-drag');
+        card.style.cssText = '';
+        if (placeholder && placeholder.parentElement) {
+          placeholder.parentElement.insertBefore(card, placeholder);
+          placeholder.remove();
+        }
+
+        const orderedIds = [...wrap.querySelectorAll('.book-cover-card')].map(c => Number(c.dataset.id));
+        const visibleSet = new Set(orderedIds);
+        const reorderedVisible = orderedIds.map(bid => data.books.find(b => b.id === bid)).filter(Boolean);
+        const hiddenBooks = data.books.filter(b => !visibleSet.has(b.id));
+
+        data.books = [...reorderedVisible, ...hiddenBooks];
+        save();
+        setTimeout(() => { bookWasDragged = false; }, 50);
+      };
+
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    }
+    
     function openGoalModal() { document.getElementById('goalInput').value = data.moveGoal; openModal('modalGoal'); }
     function saveGoal() { data.moveGoal = Math.max(1, +document.getElementById('goalInput').value || 3); closeModals(); save(); }
     function addMove() {
@@ -2473,11 +2737,53 @@
         return matchTab && matchSearch;
       });
 
-      document.getElementById('bookList').innerHTML = filteredBooks.length ? filteredBooks.map(b => {
-        const pct = Math.min(100, Math.round((b.cur / Math.max(1, b.tot)) * 100));
-        const dates = [b.start ? `Started ${b.start}` : '', b.updated ? `Updated ${b.updated}` : ''].filter(Boolean).join(' · ');
-        return `<div class="book-card"><div class="book-top"><div><div class="book-title">${b.title}</div><div class="book-author">${b.author}</div>${dates ? `<div class="row-sub">${dates}</div>` : ''}</div><div style="display:flex;gap:5px;align-items:center;"><button class="btn-sm" onclick="openBookUpd(${b.id})">Edit</button></div></div><div class="prog-bar" style="margin-top:11px;"><div class="prog-fill" style="width:${pct}%"></div></div><div class="book-foot"><span>PAGE ${b.cur} / ${b.tot} (${pct}%)</span><span>${b.status}</span></div><div class="note-box" onclick="openBookUpd(${b.id})">${b.notes || 'Tap to add reading notes...'}</div></div>`;
-      }).join('') : `<div class="row-sub">${q ? 'No matching books found.' : 'No books in this shelf yet.'}</div>`;
+      const bookListEl = document.getElementById('bookList');
+      bookListEl.className = 'bookshelf-wrap';
+
+      if (!filteredBooks.length) {
+        bookListEl.innerHTML = `<div class="row-sub">${q ? 'No matching books found.' : 'No books on this shelf yet.'}</div>`;
+      } else {
+        const perShelf = 6;
+        const shelves = [];
+        for (let i = 0; i < filteredBooks.length; i += perShelf) {
+          shelves.push(filteredBooks.slice(i, i + perShelf));
+        }
+
+        const coverHost = ['covers', 'openlibrary', 'org'].join('.');
+        bookListEl.innerHTML = shelves.map(row => {
+          const coversHtml = row.map((b, idx) => {
+            const pct = b.status === 'Finished' ? 100 : Math.min(100, Math.round((b.cur / Math.max(1, b.tot)) * 100));
+            const autoCover = `https://${coverHost}/b/title/${encodeURIComponent(b.title)}-M.jpg?default=false`;
+            const coverSrc = b.coverUrl || autoCover;
+
+            return `
+              <div class="book-cover-card ${b.status === 'Finished' ? 'finished' : ''}"
+                   data-id="${b.id}"
+                   onclick="handleBookTap(${b.id})"
+                   ontouchstart="prepDragBook(event, ${b.id})"
+                   onmousedown="prepDragBook(event, ${b.id})"
+                   title="${b.title} — ${pct}% (${b.status})"
+                   style="z-index:${idx + 1};">
+                <img class="book-cover-img"
+                     src="${coverSrc}"
+                     alt="${b.title}"
+                     loading="lazy"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+                <div class="book-cover-fallback" style="display:none;">
+                  <div class="fallback-title">${b.title}</div>
+                  <div class="fallback-author">${b.author || ''}</div>
+                </div>
+                <div class="cover-hud">
+                  <span class="cover-pct">${pct}%</span>
+                  <div class="cover-prog-track">
+                    <div class="cover-prog-fill" style="width:${pct}%;"></div>
+                  </div>
+                </div>
+              </div>`;
+          }).join('');
+          return `<div class="shelf-row">${coversHtml}</div>`;
+        }).join('');
+      }
 
       const wk = weekMovesCount();
       document.getElementById('moveSummary').textContent = `${wk} / ${data.moveGoal} Sessions`;
