@@ -128,11 +128,16 @@
       align-items: flex-end;
       padding: 16px 14px 0 12px;
       min-height: 176px;
-      background: linear-gradient(180deg, transparent 0%, var(--gold-tint) 100%);
-      border-bottom: 3px solid var(--gold);
-      box-shadow: 0 4px 0 -1px var(--surface-cream), 0 5px 0 0 var(--border-gold), 0 8px 14px rgba(20, 27, 41, 0.08);
-      border-radius: 3px 3px 0 0;
+      background: var(--bg-limestone); /* Solid flat background, no gradient */
+      border: 1px solid var(--border-soft);
+      border-bottom: 10px solid #3c281e; /* Rich Fairmont walnut wood plank */
+      box-shadow: inset 0 -1px 0 var(--gold-light), 0 6px 12px rgba(20, 27, 41, 0.14);
+      border-radius: 3px 3px 2px 2px;
       overflow-x: auto;
+    }
+    body.dark-mode .shelf-row {
+      background: #181d25;
+      border-bottom-color: #2b1d16;
     }
     .book-cover-card {
       position: relative;
@@ -1388,6 +1393,16 @@
       <div class="field"><label>Started Date</label><input type="date" id="bkStart" /></div>
       <div class="field"><label>Current Page</label><input type="number" id="bkCur" value="0" /></div>
       <div class="field"><label>Page Count</label><input type="number" id="bkTot" value="300" /></div>
+      
+      <div class="field">
+        <label>Custom Cover Image URL (Optional)</label>
+        <input type="url" id="bkCoverUrl" placeholder="Paste cover image link or leave blank for auto" />
+      </div>
+      <div class="field">
+        <label>Or Upload Edition Photo</label>
+        <input type="file" id="bkCoverFile" accept="image/*" onchange="encodeBookCover(this, 'bkCoverUrl')" />
+      </div>
+
       <div class="field"><label>Reading Notes</label><textarea id="bkNotes" rows="2"></textarea></div>
       <div class="modal-actions">
         <button class="btn-sm" onclick="closeModals()">Cancel</button>
@@ -1412,6 +1427,16 @@
       <div class="field"><label>Started Date</label><input type="date" id="updStart" /></div>
       <div class="field"><label>Current Page</label><input type="number" id="updCur" /></div>
       <div class="field"><label>Page Count</label><input type="number" id="updTot" /></div>
+
+      <div class="field">
+        <label>Custom Cover Image URL (Blank = Auto)</label>
+        <input type="url" id="updCoverUrl" placeholder="Paste cover image link..." />
+      </div>
+      <div class="field">
+        <label>Or Upload Edition Photo</label>
+        <input type="file" id="updCoverFile" accept="image/*" onchange="encodeBookCover(this, 'updCoverUrl')" />
+      </div>
+      
       <div class="field"><label>Notes</label><textarea id="updNotes" rows="3"></textarea></div>
       <div class="modal-actions" style="justify-content:space-between;">
         <button type="button" class="btn-sm" style="color:var(--crimson);border-color:var(--crimson);" onclick="askPurgeBook()">Purge Entry</button>
@@ -2248,7 +2273,24 @@
       save();
     }
 
-
+    function encodeBookCover(input, targetInputId) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 192;
+          canvas.height = 288;
+          canvas.getContext('2d').drawImage(img, 0, 0, 192, 288);
+          document.getElementById(targetInputId).value = canvas.toDataURL('image/jpeg', 0.82);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    
     function addBook() {
       const title = document.getElementById('bkTitle').value.trim(); if (!title) return;
       const today = new Date().toISOString().slice(0, 10);
@@ -2256,9 +2298,13 @@
         id: Date.now(), title, author: document.getElementById('bkAuthor').value.trim() || 'Unknown',
         status: document.getElementById('bkStatus').value, start: document.getElementById('bkStart').value || today,
         updated: today, cur: +document.getElementById('bkCur').value || 0, tot: +document.getElementById('bkTot').value || 300,
+        coverUrl: document.getElementById('bkCoverUrl').value.trim(),
         notes: document.getElementById('bkNotes').value.trim()
       });
-      document.getElementById('bkTitle').value = ''; document.getElementById('bkAuthor').value = ''; document.getElementById('bkNotes').value = '';
+      document.getElementById('bkTitle').value = '';
+      document.getElementById('bkAuthor').value = '';
+      document.getElementById('bkCoverUrl').value = '';
+      document.getElementById('bkNotes').value = '';
       closeModals(); save();
     }
     
@@ -2272,6 +2318,7 @@
       document.getElementById('updStart').value = b.start || '';
       document.getElementById('updCur').value = b.cur || 0;
       document.getElementById('updTot').value = b.tot || 300;
+      document.getElementById('updCoverUrl').value = b.coverUrl || '';
       document.getElementById('updNotes').value = b.notes || '';
       openModal('modalBookUpd');
     }
@@ -2286,6 +2333,7 @@
       b.start = document.getElementById('updStart').value;
       b.cur = +document.getElementById('updCur').value || 0;
       b.tot = +document.getElementById('updTot').value || b.tot;
+      b.coverUrl = document.getElementById('updCoverUrl').value.trim();
       b.notes = document.getElementById('updNotes').value.trim();
       if (b.cur >= b.tot) b.status = 'Finished';
       closeModals(); save();
