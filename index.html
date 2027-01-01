@@ -861,11 +861,12 @@
           
           <div class="filter-row" id="objCatFilters" style="margin-bottom:10px;">
             <button type="button" class="pill-btn active" data-cat="ALL" onclick="setObjCatFilter('ALL')">All</button>
-            <button type="button" class="pill-btn" data-cat="Personal" onclick="setObjCatFilter('Personal')">Personal</button>
-            <button type="button" class="pill-btn" data-cat="Career & Portfolio" onclick="setObjCatFilter('Career & Portfolio')">Career &amp; Portfolio</button>
-            <button type="button" class="pill-btn" data-cat="Finance & Admin" onclick="setObjCatFilter('Finance & Admin')">Finance &amp; Admin</button>
-            <button type="button" class="pill-btn" data-cat="Home & Errands" onclick="setObjCatFilter('Home & Errands')">Home &amp; Errands</button>
-            <button type="button" class="pill-btn" data-cat="R&D / Foundry" onclick="setObjCatFilter('R&D / Foundry')">R&amp;D / Foundry</button>
+            <button type="button" class="pill-btn" data-cat="Work" onclick="setObjCatFilter('Work')">Work</button>
+            <button type="button" class="pill-btn" data-cat="Finances" onclick="setObjCatFilter('Finances')">Finances</button>
+            <button type="button" class="pill-btn" data-cat="Chores" onclick="setObjCatFilter('Chores')">Chores</button>
+            <button type="button" class="pill-btn" data-cat="Fun" onclick="setObjCatFilter('Fun')">Fun</button>
+            <button type="button" class="pill-btn" data-cat="Networking" onclick="setObjCatFilter('Networking')">Networking</button>
+            <button type="button" class="pill-btn" data-cat="Health" onclick="setObjCatFilter('Health')">Health</button>
           </div>
 
           <div class="item-list" id="objectiveList"></div>
@@ -1026,11 +1027,12 @@
             <input type="text" id="objDoneSearch" oninput="renderAll()" placeholder="Search completed..." style="flex:1 1 130px" />
             <select id="objDoneCat" onchange="renderAll()">
               <option value="ALL">All Categories</option>
-              <option value="Personal">Personal</option>
-              <option value="Career & Portfolio">Career &amp; Portfolio</option>
-              <option value="Finance & Admin">Finance &amp; Admin</option>
-              <option value="Home & Errands">Home &amp; Errands</option>
-              <option value="R&D / Foundry">R&amp;D / Foundry</option>
+              <option value="Work">Work</option>
+              <option value="Finances">Finances</option>
+              <option value="Chores">Chores</option>
+              <option value="Fun">Fun</option>
+              <option value="Networking">Networking</option>
+              <option value="Health">Health</option>
             </select>
             <select id="objDoneSort" onchange="renderAll()">
               <option value="recent">Recent Done</option>
@@ -1188,11 +1190,12 @@
       <div class="field"><label>Directive</label><input type="text" id="objTask" /></div>
       <div class="field"><label>Category</label>
         <select id="objCat">
-          <option value="Personal">Personal</option>
-          <option value="Career & Portfolio">Career &amp; Portfolio</option>
-          <option value="Finance & Admin">Finance &amp; Admin</option>
-          <option value="Home & Errands">Home &amp; Errands</option>
-          <option value="R&D / Foundry">R&amp;D / Foundry</option>
+          <option value="Work">Work</option>
+          <option value="Finances">Finances</option>
+          <option value="Chores">Chores</option>
+          <option value="Fun">Fun</option>
+          <option value="Networking">Networking</option>
+          <option value="Health">Health</option>
         </select>
       </div>
       <div class="field"><label>Due Date (Optional)</label><input type="date" id="objDate" /></div>
@@ -1282,11 +1285,12 @@
       <div class="field"><label>Directive</label><input type="text" id="editObjTask" /></div>
       <div class="field"><label>Category</label>
         <select id="editObjCat">
-          <option value="Personal">Personal</option>
-          <option value="Career & Portfolio">Career &amp; Portfolio</option>
-          <option value="Finance & Admin">Finance &amp; Admin</option>
-          <option value="Home & Errands">Home &amp; Errands</option>
-          <option value="R&D / Foundry">R&amp;D / Foundry</option>
+          <option value="Work">Work</option>
+          <option value="Finances">Finances</option>
+          <option value="Chores">Chores</option>
+          <option value="Fun">Fun</option>
+          <option value="Networking">Networking</option>
+          <option value="Health">Health</option>
         </select>
       </div>
       <div class="field"><label>Due Date (Optional)</label><input type="date" id="editObjDate" /></div>
@@ -3740,11 +3744,29 @@
 
     function inferDirectiveCategory(task = '') {
       const t = task.toLowerCase();
-      if (/(rrsp|tfsa|paycheck|pay statement|student loan|aquent|benefits|dentist|canada life|squarespace|renewal|mail)/.test(t)) return 'Finance & Admin';
-      if (/(portfolio|gears|vfs|alumni|spotlight|nick|fletcher|dropbox|fulcrum|e-day|combat encounter|copilot)/.test(t)) return 'Career & Portfolio';
-      if (/(socks|laundry|toiletries|bathroom|clean|file |folder|turkey|fairmont|nails)/.test(t)) return 'Home & Errands';
-      if (/(google drive|back up|bullet journal|solaris|code)/.test(t)) return 'R&D / Foundry';
-      return 'Personal';
+      if (/(rrsp|tfsa|paycheck|pay statement|student loan|aquent|benefits|canada life|squarespace|renewal|mail)/.test(t)) return 'Finances';
+      if (/(dentist|health|doctor|nails|sleep|gym|workout)/.test(t)) return 'Health';
+      if (/(vfs|alumni|spotlight|nick|fletcher|coffee chat|linkedin|reach out|follow up)/.test(t)) return 'Networking';
+      if (/(portfolio|gears|dropbox|fulcrum|e-day|combat encounter|copilot|solaris|code|google drive|back up)/.test(t)) return 'Work';
+      if (/(turkey|fairmont|christmas|game|movie|book|read|bullet journal)/.test(t)) return 'Fun';
+      return 'Chores';
+    }
+
+    const LEGACY_CAT_MAP = {
+      'Career & Portfolio': 'Work',
+      'Finance & Admin': 'Finances',
+      'Home & Errands': 'Chores',
+      'R&D / Foundry': 'Work',
+      'Personal': null
+    };
+
+    function normalizeDirectiveCategory(o) {
+      if (o.category && Object.prototype.hasOwnProperty.call(LEGACY_CAT_MAP, o.category)) {
+        o.category = LEGACY_CAT_MAP[o.category] || inferDirectiveCategory(o.task);
+      } else if (!o.category) {
+        o.category = inferDirectiveCategory(o.task);
+      }
+      return o.category;
     }
 
     function parseSolarisTimestamp(ts) {
@@ -3758,7 +3780,7 @@
       data.objectives.push({
         id: Date.now(),
         task,
-        category: document.getElementById('objCat')?.value || 'Personal',
+        category: document.getElementById('objCat')?.value || 'Work',
         date: document.getElementById('objDate').value || '',
         pinned: document.getElementById('objPin').checked,
         cr: +document.getElementById('objCr').value || 30,
@@ -3809,9 +3831,7 @@
       if (!data.earnLog) data.earnLog = [];
       if (!data.habitHistory) data.habitHistory = {};
       if (data.schedule && data.schedule.prepMins === undefined) data.schedule.prepMins = 45;
-      (data.objectives || []).forEach(o => {
-        if (!o.category) o.category = inferDirectiveCategory(o.task);
-      });
+      (data.objectives || []).forEach(o => normalizeDirectiveCategory(o));
       migrateOralCareSteps();
     }
 
