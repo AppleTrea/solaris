@@ -1468,7 +1468,8 @@
         { id: 3, name: 'Bio-Dome Dermal Hydration', note: 'Wash face / skincare', cr: 15, done: false },
         { id: 4, name: 'Sonic Enamel Calibration', note: 'Brush teeth', cr: 15, done: false },
         { id: 5, name: 'Vienna Café Valerian Infusion', note: 'Drink valerian tea', cr: 15, done: false },
-        { id: 6, name: 'Observation Deck Starlight Reading', note: 'Read book', cr: 20, done: false }
+        { id: 6, name: 'Observation Deck Starlight Reading', note: 'Read book', cr: 20, done: false, pinned: false },
+        { id: 7, name: 'Cryo-Sleep by 11:00 pm', note: 'Go to bed on schedule', cr: 25, done: false, pinned: true }
       ],
       morningTasks: [
         { id: 11, name: 'Hibernation Pod Egress by 8:00 am', note: 'Out of bed on schedule', cr: 20, done: false },
@@ -3169,7 +3170,7 @@
     }
 
     function logHabitActivity() {
-      const key = getLocalDateStr();
+      const key = getPodCycleKey();
       const mornItems = (data.morningTasks || []).filter(m => m.done).map(m => `Airlock · ${m.name}`);
       const nightItems = [];
       let total = (data.morningTasks || []).length;
@@ -3595,7 +3596,7 @@
     // --- UPGRADE 4: WEEKLY & SCROLLABLE MONTHLY HABIT TELEMETRY ---
     let habitViewMode = 'week';
     let habitMonthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-    let selectedHabitDate = getLocalDateStr();
+    let selectedHabitDate = getPodCycleKey();
 
     function setHabitView(mode) {
       habitViewMode = mode;
@@ -3617,7 +3618,7 @@
       const chart = document.getElementById('telemChart');
       if (!chart) return;
 
-      const todayStr = getLocalDateStr();
+      const todayStr = getPodCycleKey();
       const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       const todayRec = data.habitHistory[todayStr] || { mornCount: 0, nightCount: 0, total: 11 };
       const mornTotal = (data.morningTasks || []).length;
@@ -3842,6 +3843,9 @@
       if (!data.habitHistory) data.habitHistory = {};
       if (data.schedule && data.schedule.prepMins === undefined) data.schedule.prepMins = 45;
       (data.objectives || []).forEach(o => normalizeDirectiveCategory(o));
+      if (data.rituals && !data.rituals.some(r => r.id === 7)) {
+        data.rituals.push({ id: 7, name: 'Cryo-Sleep by 11:00 pm', note: 'Go to bed on schedule', cr: 25, done: false, pinned: true });
+      }
       migrateOralCareSteps();
     }
 
