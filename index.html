@@ -271,6 +271,26 @@
     }
     details.card-fold[open] .fold-arrow { transform: rotate(180deg); }
 
+    /* Hide section action buttons when collapsible card is closed */
+    details.card-fold:not([open]) > summary button,
+    details.card-fold:not([open]) > summary > div {
+      display: none !important;
+    }
+
+    /* Directive Category Badges */
+    .dir-cat {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-right: 5px;
+      background: var(--gold-tint);
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+    }
+    
     .card.archive-card { background: var(--surface-cream); }
     .archive-card .sec-head { flex-wrap: nowrap; }
     .archive-card .sec-title { font-size: 17px; white-space: nowrap; }
@@ -824,6 +844,16 @@
               <button class="btn-sm" id="btnUndoObj" onclick="undoDeleteObj()" style="display:none;">↺ Undo</button>
             </div>
           </summary>
+          
+          <div class="filter-row" id="objCatFilters" style="margin-bottom:10px;">
+            <button type="button" class="pill-btn active" data-cat="ALL" onclick="setObjCatFilter('ALL')">All</button>
+            <button type="button" class="pill-btn" data-cat="Personal" onclick="setObjCatFilter('Personal')">Personal</button>
+            <button type="button" class="pill-btn" data-cat="Career & Portfolio" onclick="setObjCatFilter('Career & Portfolio')">Career &amp; Portfolio</button>
+            <button type="button" class="pill-btn" data-cat="Finance & Admin" onclick="setObjCatFilter('Finance & Admin')">Finance &amp; Admin</button>
+            <button type="button" class="pill-btn" data-cat="Home & Errands" onclick="setObjCatFilter('Home & Errands')">Home &amp; Errands</button>
+            <button type="button" class="pill-btn" data-cat="R&D / Foundry" onclick="setObjCatFilter('R&D / Foundry')">R&amp;D / Foundry</button>
+          </div>
+
           <div class="item-list" id="objectiveList"></div>
         </details>
       </section>     
@@ -978,6 +1008,23 @@
             </h2>
             <span class="badge-cr" id="objArchiveCount">0</span>
           </summary>
+          <div class="eng-ctrl" style="margin-top:12px;">
+            <input type="text" id="objDoneSearch" oninput="renderAll()" placeholder="Search completed..." style="flex:1 1 130px" />
+            <select id="objDoneCat" onchange="renderAll()">
+              <option value="ALL">All Categories</option>
+              <option value="Personal">Personal</option>
+              <option value="Career & Portfolio">Career &amp; Portfolio</option>
+              <option value="Finance & Admin">Finance &amp; Admin</option>
+              <option value="Home & Errands">Home &amp; Errands</option>
+              <option value="R&D / Foundry">R&amp;D / Foundry</option>
+            </select>
+            <select id="objDoneSort" onchange="renderAll()">
+              <option value="recent">Recent Done</option>
+              <option value="oldest">Oldest Done</option>
+              <option value="cr">Credits</option>
+              <option value="cat">Category</option>
+            </select>
+          </div>
           <div class="item-list" id="objArchiveList" style="margin-top:12px;"></div>
         </details>
       </section>
@@ -986,23 +1033,23 @@
 
     <!-- TAB 3: REC DECK -->
     <main id="view-recdeck" class="view">
-      
-      <!-- Zero-G Athletics -->
       <section class="card">
-        <div class="sec-head">
-          <h2 class="sec-title">
-            <svg class="ico" viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>
-            Zero-G Athletics
-          </h2>
-          <div>
-            <button class="btn-sm" onclick="openGoalModal()">Target</button>
-            <button class="btn-sm" onclick="openModal('modalMove')">+ Record Workout</button>
-          </div>
-        </div>
-        <div class="row-title" id="moveSummary">0 / 3 Workouts</div>
-        <div class="row-sub">WEEKLY CADENCE · REST DAYS ENCOURAGED</div>
-        <div class="prog-bar" style="margin-bottom:14px;"><div class="prog-fill" id="moveBar" style="width:0%"></div></div>
-        <div class="item-list" id="moveList"></div>
+        <details class="card-fold" open>
+          <summary class="sec-head">
+            <h2 class="sec-title">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>
+              Rec Deck<span class="fold-arrow"></span>
+            </h2>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-sm" onclick="openGoalModal()">Target</button>
+              <button class="btn-sm" onclick="openModal('modalMove')">+ Record Workout</button>
+            </div>
+          </summary>
+          <div class="row-title" id="moveSummary">0 / 3 Workouts</div>
+          <div class="row-sub">WEEKLY CADENCE · REST DAYS ENCOURAGED</div>
+          <div class="prog-bar" style="margin-bottom:14px;"><div class="prog-fill" id="moveBar" style="width:0%"></div></div>
+          <div class="item-list" id="moveList"></div>
+        </details>
       </section>
     </main>
 
@@ -1125,6 +1172,15 @@
     <div class="modal-box">
       <h3 class="sec-title" style="margin-bottom:12px;">Add Directive</h3>
       <div class="field"><label>Directive</label><input type="text" id="objTask" /></div>
+      <div class="field"><label>Category</label>
+        <select id="objCat">
+          <option value="Personal">Personal</option>
+          <option value="Career & Portfolio">Career &amp; Portfolio</option>
+          <option value="Finance & Admin">Finance &amp; Admin</option>
+          <option value="Home & Errands">Home &amp; Errands</option>
+          <option value="R&D / Foundry">R&amp;D / Foundry</option>
+        </select>
+      </div>
       <div class="field"><label>Due Date (Optional)</label><input type="date" id="objDate" /></div>
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-bottom:12px;cursor:pointer;">
         <input type="checkbox" id="objPin" /> Pin as High Priority (overrides due date)
@@ -1210,6 +1266,15 @@
       <h3 class="sec-title" style="margin-bottom:12px;">Edit Directive</h3>
       <input type="hidden" id="editObjId" />
       <div class="field"><label>Directive</label><input type="text" id="editObjTask" /></div>
+      <div class="field"><label>Category</label>
+        <select id="editObjCat">
+          <option value="Personal">Personal</option>
+          <option value="Career & Portfolio">Career &amp; Portfolio</option>
+          <option value="Finance & Admin">Finance &amp; Admin</option>
+          <option value="Home & Errands">Home &amp; Errands</option>
+          <option value="R&D / Foundry">R&amp;D / Foundry</option>
+        </select>
+      </div>
       <div class="field"><label>Due Date (Optional)</label><input type="date" id="editObjDate" /></div>
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-bottom:12px;cursor:pointer;">
         <input type="checkbox" id="editObjPin" /> Pin as High Priority
@@ -2122,7 +2187,7 @@
 
     function exportTelemetryCsv() {
       const rows = [
-        ['Metric', 'Value'], ['Date', new Date().toISOString().slice(0, 10)],
+        ['Metric', 'Value'], ['Date', getLocalDateStr()],
         ['Available Credits (CR)', data.cr], ['Lifetime Credits (CR)', data.lifetime],
         ['Hibernation Tasks Done', `${data.rituals.filter(r => r.done).length}/${data.rituals.length}`],
         ['Plus Ultra Directives Done', `${data.objectives.filter(o => o.done).length}/${data.objectives.length}`],
@@ -2133,12 +2198,12 @@
       ];
       const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `solaris-telemetry-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+      a.download = `solaris-telemetry-${getLocalDateStr()}.csv`; a.click();
     }
 
     function exportBackup() {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-      a.download = `avalon-ship-log-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      a.download = `avalon-ship-log-${getLocalDateStr()}.json`; a.click();
     }
 
     function parseCsvRow(line) {
@@ -2280,7 +2345,23 @@
       const activeEng = filterEng(data.engineeringLog.filter(x => !x.done), 'engSearch', 'engFType', 'engFPrio', 'engSort', false);
       const doneAll = data.engineeringLog.filter(x => x.done);
       const doneEng = filterEng(doneAll, 'engDoneSearch', 'engDoneType', 'engDonePrio', 'engDoneSort', true);
-      const doneObj = data.objectives.filter(x => x.done);
+
+      const doneObjAll = data.objectives.filter(o => o.done);
+      const oq = (document.getElementById('objDoneSearch')?.value || '').toLowerCase();
+      const oc = document.getElementById('objDoneCat')?.value || 'ALL';
+      const os = document.getElementById('objDoneSort')?.value || 'recent';
+
+      const doneObj = doneObjAll
+        .filter(o => (o.task || '').toLowerCase().includes(oq))
+        .filter(o => oc === 'ALL' || (o.category || inferDirectiveCategory(o.task)) === oc)
+        .sort((a, b) => {
+          const ta = a.completedTime || parseSolarisTimestamp(a.completedAt) || a.id;
+          const tb = b.completedTime || parseSolarisTimestamp(b.completedAt) || b.id;
+          if (os === 'recent') return tb - ta;
+          if (os === 'oldest') return ta - tb;
+          if (os === 'cr') return (b.cr || 0) - (a.cr || 0);
+          return (a.category || '').localeCompare(b.category || '');
+        });
 
       document.getElementById('engActiveList').innerHTML = activeEng.length
         ? activeEng.map(e => `<div class="row-card"><div class="row-main" onclick="toggleEngineeringTask(${e.id}, this)"><div class="row-title">${engBadges(e)}${e.text}</div></div><button class="btn-sm" onclick="openEditEng(${e.id})">Edit</button></div>`).join('')
@@ -2291,10 +2372,13 @@
         ? doneEng.map(e => `<div class="row-card done"><div class="row-main"><div class="row-title">${engBadges(e)}${e.text}</div><div class="row-sub">Done: ${e.completedAt || 'Recorded'}</div></div><button class="btn-sm" onclick="toggleEngineeringTask(${e.id})">Restore</button></div>`).join('')
         : '<div class="row-sub">No matching completed tasks.</div>';
     
-      document.getElementById('objArchiveCount').textContent = doneObj.length;
+      document.getElementById('objArchiveCount').textContent = `${doneObj.length}/${doneObjAll.length}`;
       document.getElementById('objArchiveList').innerHTML = doneObj.length
-        ? doneObj.map(o => `<div class="row-card done"><div class="row-main"><div class="row-title">${o.task}</div><div class="row-sub">+${o.cr} CR · Done: ${o.completedAt || 'Recorded'}</div></div><button class="btn-sm" onclick="toggleObjective(${o.id})">Restore</button></div>`).join('')
-        : '<div class="row-sub">No completed directives in archive.</div>';
+        ? doneObj.map(o => {
+            const cat = o.category || inferDirectiveCategory(o.task);
+            return `<div class="row-card done"><div class="row-main"><div class="row-title"><span class="dir-cat">${cat}</span>${o.task}</div><div class="row-sub">+${o.cr} CR · Done: ${o.completedAt || 'Recorded'}</div></div><button class="btn-sm" onclick="toggleObjective(${o.id})">Restore</button></div>`;
+          }).join('')
+        : '<div class="row-sub">No matching completed directives in archive.</div>';
     }
         
     function renderAll() {
@@ -2323,7 +2407,16 @@
         renderTelemetry();
       } catch (e) {}
 
-      document.getElementById('objectiveList').innerHTML = data.objectives.filter(o => !o.done).map((o, idx) => `<div class="row-card ${o.done ? 'done' : ''} ${o.pinned ? 'pinned' : ''}" data-id="${o.id}" ontouchstart="prepDragObj(event, ${o.id})" onmousedown="prepDragObj(event, ${o.id})"><span class="drag-grip">⋮⋮</span><div class="row-main" onclick="toggleObjective(${o.id}, this)"><div class="row-title">${o.pinned ? '★ ' : ''}${o.task}</div>${o.date ? `<div class="row-sub">Due ${o.date}</div>` : ''}</div><div class="row-actions"><button class="mini-btn ${o.pinned ? 'on' : ''}" onclick="togglePinObjective(${o.id})" title="Priority Pin">★</button><span class="badge-cr">+${o.cr} CR</span><button class="btn-sm" onclick="openEditObj(${o.id})">Edit</button></div></div>`).join('');
+      const visibleObjectives = data.objectives
+        .filter(o => !o.done)
+        .filter(o => objCatFilter === 'ALL' || (o.category || inferDirectiveCategory(o.task)) === objCatFilter);
+
+      document.getElementById('objectiveList').innerHTML = visibleObjectives.length
+        ? visibleObjectives.map(o => {
+            const cat = o.category || inferDirectiveCategory(o.task);
+            return `<div class="row-card ${o.pinned ? 'pinned' : ''}" data-id="${o.id}" ontouchstart="prepDragObj(event, ${o.id})" onmousedown="prepDragObj(event, ${o.id})"><span class="drag-grip">⋮⋮</span><div class="row-main" onclick="toggleObjective(${o.id}, this)"><div class="row-title">${o.pinned ? '★ ' : ''}<span class="dir-cat">${cat}</span>${o.task}</div>${o.date ? `<div class="row-sub">Due ${o.date}</div>` : ''}</div><div class="row-actions"><button class="mini-btn ${o.pinned ? 'on' : ''}" onclick="togglePinObjective(${o.id})" title="Priority Pin">★</button><span class="badge-cr">+${o.cr} CR</span><button class="btn-sm" onclick="openEditObj(${o.id})">Edit</button></div></div>`;
+          }).join('')
+        : '<div class="row-sub">No active directives in this category.</div>';
 
       const counts = { all: data.books.length, Reading: 0, Unread: 0, Finished: 0 };
       data.books.forEach(b => counts[b.status] = (counts[b.status] || 0) + 1);
@@ -3617,6 +3710,75 @@
         </div>`;
     };
     
+    let objCatFilter = 'ALL';
+    function setObjCatFilter(cat) {
+      objCatFilter = cat;
+      document.querySelectorAll('#objCatFilters .pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cat === cat);
+      });
+      renderAll();
+    }
+
+    function inferDirectiveCategory(task = '') {
+      const t = task.toLowerCase();
+      if (/(rrsp|tfsa|paycheck|pay statement|student loan|aquent|benefits|dentist|canada life|squarespace|renewal|mail)/.test(t)) return 'Finance & Admin';
+      if (/(portfolio|gears|vfs|alumni|spotlight|nick|fletcher|dropbox|fulcrum|e-day|combat encounter|copilot)/.test(t)) return 'Career & Portfolio';
+      if (/(socks|laundry|toiletries|bathroom|clean|file |folder|turkey|fairmont|nails)/.test(t)) return 'Home & Errands';
+      if (/(google drive|back up|bullet journal|solaris|code)/.test(t)) return 'R&D / Foundry';
+      return 'Personal';
+    }
+
+    function parseSolarisTimestamp(ts) {
+      if (!ts) return 0;
+      const parsed = Date.parse(ts.replace(' · ', ' '));
+      return isNaN(parsed) ? 0 : parsed;
+    }
+
+    addObjective = function() {
+      const task = document.getElementById('objTask').value.trim(); if (!task) return;
+      data.objectives.push({
+        id: Date.now(),
+        task,
+        category: document.getElementById('objCat')?.value || 'Personal',
+        date: document.getElementById('objDate').value || '',
+        pinned: document.getElementById('objPin').checked,
+        cr: +document.getElementById('objCr').value || 30,
+        done: false
+      });
+      document.getElementById('objTask').value = '';
+      document.getElementById('objDate').value = '';
+      document.getElementById('objPin').checked = false;
+      closeModals(); sortDirectivesByDate();
+    };
+
+    openEditObj = function(id) {
+      const o = data.objectives.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById('editObjId').value = o.id;
+      document.getElementById('editObjTask').value = o.task || '';
+      if (document.getElementById('editObjCat')) {
+        document.getElementById('editObjCat').value = o.category || inferDirectiveCategory(o.task);
+      }
+      document.getElementById('editObjDate').value = o.date || '';
+      document.getElementById('editObjPin').checked = !!o.pinned;
+      document.getElementById('editObjCr').value = o.cr || 30;
+      openModal('modalEditObj');
+    };
+
+    saveEditedObj = function() {
+      const id = +document.getElementById('editObjId').value;
+      const o = data.objectives.find(x => x.id === id);
+      if (!o) return;
+      o.task = document.getElementById('editObjTask').value.trim() || o.task;
+      if (document.getElementById('editObjCat')) {
+        o.category = document.getElementById('editObjCat').value;
+      }
+      o.date = document.getElementById('editObjDate').value;
+      o.pinned = document.getElementById('editObjPin').checked;
+      o.cr = +document.getElementById('editObjCr').value || o.cr;
+      closeModals(); sortDirectivesByDate();
+    };
+
     function ensureSolarisDefaults() {
       if (!data.morningTasks) {
         data.morningTasks = [
@@ -3628,6 +3790,9 @@
       if (!data.earnLog) data.earnLog = [];
       if (!data.habitHistory) data.habitHistory = {};
       if (data.schedule && data.schedule.prepMins === undefined) data.schedule.prepMins = 45;
+      (data.objectives || []).forEach(o => {
+        if (!o.category) o.category = inferDirectiveCategory(o.task);
+      });
       migrateOralCareSteps();
     }
 
