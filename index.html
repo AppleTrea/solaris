@@ -129,9 +129,31 @@
     .telem-val { font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: var(--navy-deep); }
     .telem-lbl { font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--navy-muted); }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(20, 27, 41, 0.55); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 90; }
+    /* Elevated, Wider Pop-Up Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 22, 0.72);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 8px;
+      z-index: 95;
+    }
     .modal-backdrop.open { display: flex; }
-    .modal-box { background: var(--surface-white); border: 1px solid var(--border-gold); border-radius: 4px; width: 100%; max-width: 420px; padding: 20px; max-height: 88vh; overflow-y: auto; }
+    .modal-box {
+      background: var(--surface-white);
+      border: 1.5px solid var(--gold);
+      border-radius: 6px;
+      width: calc(100% - 16px);
+      max-width: 524px;
+      padding: 20px 18px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(197, 155, 75, 0.25);
+    }
+
     .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
     .field label { font-size: 10.5px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--navy-muted); }
     .field input, .field select, .field textarea {
@@ -606,6 +628,90 @@
     }
     .qr-viewport.active { display: block; }
     .qr-viewport video { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Compact Telemetry Strip & Visual Habit Bar Chart */
+    .telem-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 10px 0 4px;
+    }
+    .telem-chip {
+      background: var(--bg-limestone);
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .telem-chip-val {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--navy-deep);
+      line-height: 1.1;
+    }
+    .telem-chip-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--navy-muted);
+      margin-top: 2px;
+    }
+    .wk-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 106px;
+      padding: 8px 4px 4px;
+      background: var(--bg-limestone);
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+    }
+    .wk-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+    .wk-track {
+      width: 100%;
+      max-width: 24px;
+      height: 64px;
+      background: rgba(158, 116, 46, 0.1);
+      border: 1px solid var(--border-soft);
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column-reverse;
+      overflow: hidden;
+    }
+    .wk-col.selected .wk-track,
+    .habit-cell.selected {
+      outline: 2px solid var(--gold);
+      outline-offset: 1px;
+    }
+    .wk-seg-night { background: var(--gold); width: 100%; transition: height 0.25s; }
+    .wk-seg-morn { background: var(--gold-light); opacity: 0.65; width: 100%; transition: height 0.25s; }
+    .wk-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--navy-muted);
+      margin-top: 4px;
+      line-height: 1.1;
+      text-align: center;
+    }
+    .habit-detail-card {
+      margin-top: 8px;
+      padding: 9px 11px;
+      background: var(--bg-limestone);
+      border: 1px solid var(--border-gold);
+      border-radius: 4px;
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
     
   </style>
 
@@ -733,10 +839,9 @@
           </summary>
           <div class="row-sub" id="nextRankText">LIFETIME CREDITS: 0 CR · NEXT RANK AT 150 CR</div>
           <div class="prog-bar"><div class="prog-fill" id="rankBar" style="width:0%"></div></div>
-          <div class="telem-grid" id="telemStats"></div>
           <div id="telemChart"></div>
         </details>
-      </section>     
+      </section>
       
     </main>
 
@@ -2944,21 +3049,28 @@
 
     function logHabitActivity() {
       const key = getLocalDateStr();
-      const mDone = (data.morningTasks || []).filter(m => m.done).length;
-      const mTotal = (data.morningTasks || []).length;
-      let rDone = 0, rTotal = 0;
+      const mornItems = (data.morningTasks || []).filter(m => m.done).map(m => `Airlock · ${m.name}`);
+      const nightItems = [];
+      let total = (data.morningTasks || []).length;
+
       data.rituals.forEach(r => {
         if (r.subSteps) {
-          rTotal += r.subSteps.length;
-          rDone += r.subSteps.filter(s => s.done).length;
+          total += r.subSteps.length;
+          r.subSteps.forEach(s => {
+            if (s.done) nightItems.push(`Oral Care · ${s.label}`);
+          });
         } else {
-          rTotal += 1;
-          if (r.done) rDone += 1;
+          total += 1;
+          if (r.done) nightItems.push(r.note || r.name);
         }
       });
+
       data.habitHistory[key] = {
-        done: mDone + rDone,
-        total: Math.max(1, mTotal + rTotal),
+        done: mornItems.length + nightItems.length,
+        total: Math.max(1, total),
+        mornCount: mornItems.length,
+        nightCount: nightItems.length,
+        items: [...mornItems, ...nightItems],
         podUnlocked: hasEarnedPodAccessCard()
       };
     }
@@ -3316,10 +3428,13 @@
             const doneCount = oral.subSteps.filter(s => s.done).length;
             const totalEarned = doneCount * 5;
             row.outerHTML = `
-              <div class="sub-group">
+              <div class="sub-group" style="${oral.pinned ? 'border-left:3px solid var(--gold);' : ''}">
                 <div class="sub-group-head">
-                  <span>★ ${oral.name} (${doneCount}/4)</span>
-                  <span class="badge-cr">+${totalEarned} / 20 CR</span>
+                  <span>${oral.pinned ? '★ ' : ''}${oral.name} (${doneCount}/4)</span>
+                  <div style="display:flex;align-items:center;gap:5px;">
+                    <button type="button" class="mini-btn ${oral.pinned ? 'on' : ''}" onclick="togglePinRitual(${oral.id})" title="Essential Pin">★</button>
+                    <span class="badge-cr">+${totalEarned} / 20 CR</span>
+                  </div>
                 </div>
                 <div class="sub-grid">
                   ${oral.subSteps.map(s => `
@@ -3354,6 +3469,7 @@
     // --- UPGRADE 4: WEEKLY & SCROLLABLE MONTHLY HABIT TELEMETRY ---
     let habitViewMode = 'week';
     let habitMonthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    let selectedHabitDate = getLocalDateStr();
 
     function setHabitView(mode) {
       habitViewMode = mode;
@@ -3365,15 +3481,39 @@
       renderTelemetry();
     }
 
-    const _baseRenderTelemetry = renderTelemetry;
+    function selectHabitDay(dateStr) {
+      selectedHabitDate = dateStr;
+      renderTelemetry();
+    }
+
     renderTelemetry = function() {
-      _baseRenderTelemetry();
       logHabitActivity();
       const chart = document.getElementById('telemChart');
       if (!chart) return;
 
       const todayStr = getLocalDateStr();
       const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const todayRec = data.habitHistory[todayStr] || { mornCount: 0, nightCount: 0, total: 11 };
+      const mornTotal = (data.morningTasks || []).length;
+      const nightTotal = Math.max(1, todayRec.total - mornTotal);
+      const wkMoves = weekMovesCount();
+
+      // Compact 3-chip summary replacing the old 4 boxes + 4 horizontal bars
+      const compactStrip = `
+        <div class="telem-strip">
+          <div class="telem-chip">
+            <div class="telem-chip-val">${todayRec.mornCount}/${mornTotal}</div>
+            <div class="telem-chip-lbl">Airlock Today</div>
+          </div>
+          <div class="telem-chip">
+            <div class="telem-chip-val">${todayRec.nightCount}/${nightTotal}</div>
+            <div class="telem-chip-lbl">Hibernation Today</div>
+          </div>
+          <div class="telem-chip">
+            <div class="telem-chip-val">${wkMoves}/${data.moveGoal}</div>
+            <div class="telem-chip-lbl">Rec Deck / Wk</div>
+          </div>
+        </div>`;
 
       const getLevelClass = (dateStr) => {
         const rec = data.habitHistory[dateStr];
@@ -3384,28 +3524,38 @@
         return 'lvl-1';
       };
 
-      let gridHtml = '';
+      let visualHtml = '';
       let navHtml = '';
 
       if (habitViewMode === 'week') {
         const now = new Date();
         const sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
-        const cells = [];
+        const cols = [];
         for (let i = 0; i < 7; i++) {
           const d = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + i);
           const ds = getLocalDateStr(d);
           const rec = data.habitHistory[ds];
-          const cls = getLevelClass(ds);
+          const tot = rec ? Math.max(1, rec.total) : 11;
+          const mPct = rec ? Math.round(((rec.mornCount || 0) / tot) * 100) : 0;
+          const nPct = rec ? Math.round(((rec.nightCount || 0) / tot) * 100) : 0;
           const podMark = rec?.podUnlocked ? '✦' : '';
-          cells.push(`
-            <div class="habit-cell ${cls} ${ds === todayStr ? 'today' : ''}" title="${ds}: ${rec ? `${rec.done}/${rec.total} habits` : '0 habits'}">
-              <div>${d.getDate()}</div>
-              <div style="font-size:9px;opacity:0.85;">${rec ? `${rec.done}/${rec.total}` : '—'} ${podMark}</div>
+          cols.push(`
+            <div class="wk-col ${ds === selectedHabitDate ? 'selected' : ''}" onclick="selectHabitDay('${ds}')">
+              <div style="font-size:9px;color:var(--gold);height:12px;font-weight:700;">${podMark}</div>
+              <div class="wk-track">
+                <div class="wk-seg-night" style="height:${nPct}%;"></div>
+                <div class="wk-seg-morn" style="height:${mPct}%;"></div>
+              </div>
+              <div class="wk-lbl" style="${ds === todayStr ? 'color:var(--gold);' : ''}">${dayLabels[i]}<br>${d.getDate()}</div>
             </div>`);
         }
-        gridHtml = `
-          <div class="habit-grid" style="margin-bottom:4px;">${dayLabels.map(l => `<div class="habit-day-lbl">${l}</div>`).join('')}</div>
-          <div class="habit-grid">${cells.join('')}</div>`;
+        visualHtml = `
+          <div class="wk-bars">${cols.join('')}</div>
+          <div style="display:flex;gap:12px;font-size:10px;color:var(--navy-muted);margin-top:5px;">
+            <span><span style="display:inline-block;width:8px;height:8px;background:var(--gold-light);opacity:0.65;border-radius:1px;margin-right:4px;"></span>Airlock</span>
+            <span><span style="display:inline-block;width:8px;height:8px;background:var(--gold);border-radius:1px;margin-right:4px;"></span>Hibernation</span>
+            <span>✦ Pod Keycard</span>
+          </div>`;
       } else {
         const yr = habitMonthCursor.getFullYear();
         const mo = habitMonthCursor.getMonth();
@@ -3428,27 +3578,42 @@
           const rec = data.habitHistory[ds];
           const cls = getLevelClass(ds);
           cells.push(`
-            <div class="habit-cell ${cls} ${ds === todayStr ? 'today' : ''}" title="${ds}: ${rec ? `${rec.done}/${rec.total} habits` : 'No logs'}">
+            <div class="habit-cell ${cls} ${ds === todayStr ? 'today' : ''} ${ds === selectedHabitDate ? 'selected' : ''}" style="cursor:pointer;" onclick="selectHabitDay('${ds}')">
               <div>${day}</div>
-              <div style="font-size:8.5px;opacity:0.85;">${rec?.podUnlocked ? '✦' : (rec ? `${rec.done}/${rec.total}` : '·')}</div>
+              <div style="font-size:8.5px;opacity:0.9;">${rec?.podUnlocked ? '✦' : (rec && rec.done ? '●' : '·')}</div>
             </div>`);
         }
-        gridHtml = `
+        visualHtml = `
           <div class="habit-grid" style="margin-bottom:4px;">${dayLabels.map(l => `<div class="habit-day-lbl">${l}</div>`).join('')}</div>
           <div class="habit-grid">${cells.join('')}</div>`;
       }
 
-      chart.innerHTML += `
+      // Named habit breakdown for the tapped day (defaults to today)
+      const selRec = data.habitHistory[selectedHabitDate];
+      const selDateObj = new Date(selectedHabitDate + 'T12:00:00');
+      const selLabel = selDateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      const itemsHtml = (selRec && selRec.items && selRec.items.length)
+        ? selRec.items.map(name => `<span style="display:inline-block;padding:2px 7px;margin:2px 3px 2px 0;background:var(--surface-white);border:1px solid var(--border-gold);border-radius:3px;font-size:11px;">✓ ${name}</span>`).join('')
+        : '<span style="color:var(--navy-muted);">No habits logged on this date yet. Tap any bar or day to inspect.</span>';
+
+      chart.innerHTML = `
+        ${compactStrip}
         <div class="habit-box">
           <div class="habit-head">
-            <span class="tier-label" style="margin:0;">Daily Habit Cadence (✦ = Pod Keycard)</span>
+            <span class="tier-label" style="margin:0;">Habit Cadence (Tap day for details)</span>
             <div style="display:flex;gap:4px;">
               <button type="button" class="pill-btn ${habitViewMode === 'week' ? 'active' : ''}" onclick="setHabitView('week')">Week</button>
               <button type="button" class="pill-btn ${habitViewMode === 'month' ? 'active' : ''}" onclick="setHabitView('month')">Month</button>
             </div>
           </div>
           ${navHtml}
-          ${gridHtml}
+          ${visualHtml}
+          <div class="habit-detail-card">
+            <div style="font-weight:700;color:var(--gold);text-transform:uppercase;font-size:10px;letter-spacing:1px;margin-bottom:4px;">
+              ${selLabel} ${selRec?.podUnlocked ? '· ✦ POD KEYCARD EARNED' : ''}
+            </div>
+            <div>${itemsHtml}</div>
+          </div>
         </div>`;
     };
     
