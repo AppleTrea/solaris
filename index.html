@@ -458,8 +458,29 @@
       opacity: 1;
     }
 
-    #objectiveList .row-card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform 0.15s ease, box-shadow 0.15s ease; }
-    .row-card.dragging { opacity: 0.94; background: var(--surface-white); border-color: var(--gold); transform: scale(1.02); box-shadow: 0 10px 24px rgba(20, 27, 41, 0.18); z-index: 20; position: relative; transition: none; }
+    #objectiveList .row-card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .obj-placeholder {
+      border-radius: 4px;
+      border: 1.5px dashed var(--gold);
+      background: var(--gold-tint);
+      box-shadow: inset 0 0 10px rgba(158, 116, 46, 0.12);
+      transition: all 0.14s ease;
+    }
+    .row-card.floating-obj {
+      position: fixed !important;
+      margin: 0 !important;
+      pointer-events: none;
+      background: var(--surface-white);
+      border-color: var(--gold);
+      transform: scale(1.03) rotate(-1.5deg);
+      box-shadow: 0 20px 36px rgba(10, 14, 22, 0.32), 0 0 0 1.5px var(--gold-light);
+      z-index: 999 !important;
+      transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.14s ease;
+    }
+    body.dark-mode .row-card.floating-obj {
+      box-shadow: 0 20px 36px rgba(0, 0, 0, 0.55), 0 0 0 1.5px var(--gold-light), 0 0 16px rgba(207, 168, 85, 0.2);
+    }
+
     .drag-grip { color: var(--gold); font-size: 14px; margin-left: -5px; margin-right: -4px; opacity: 0.75; pointer-events: none; line-height: 1; }
 
     /* Engineering Log Controls & Badges */
@@ -2058,41 +2079,88 @@
       const card = e.target.closest('.row-card');
       const list = document.getElementById('objectiveList');
       if (!card || !list) return;
+
       const pt = e.touches ? e.touches[0] : e;
+      const startX = pt.clientX;
       const startY = pt.clientY;
       let dragging = false;
+      let placeholder = null;
+      let grabOffsetX = 0;
+      let grabOffsetY = 0;
+
       const timer = setTimeout(() => {
         dragging = true;
         window.getSelection()?.removeAllRanges();
-        card.classList.add('dragging');
         if (navigator.vibrate) navigator.vibrate(15);
+
+        const rect = card.getBoundingClientRect();
+        grabOffsetX = startX - rect.left;
+        grabOffsetY = startY - rect.top;
+
+        placeholder = document.createElement('div');
+        placeholder.className = 'obj-placeholder';
+        placeholder.style.height = `${rect.height}px`;
+        list.insertBefore(placeholder, card);
+
+        card.style.width = `${rect.width}px`;
+        card.style.height = `${rect.height}px`;
+        card.style.left = `${rect.left}px`;
+        card.style.top = `${rect.top}px`;
+        card.classList.add('floating-obj');
+        document.body.appendChild(card);
       }, 200);
+
       const onMove = ev => {
-        const curY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        const cur = ev.touches ? ev.touches[0] : ev;
         if (!dragging) {
-          if (Math.abs(curY - startY) > 8) { clearTimeout(timer); cleanup(); }
+          if (Math.hypot(cur.clientX - startX, cur.clientY - startY) > 8) {
+            clearTimeout(timer);
+            cleanup();
+          }
           return;
         }
         ev.preventDefault();
-        const cards = [...list.querySelectorAll('.row-card:not(.dragging)')];
-        const next = cards.find(c => curY < c.getBoundingClientRect().top + c.offsetHeight / 2);
-        list.insertBefore(card, next || null);
+
+        // Free-floating X and Y movement
+        card.style.left = `${cur.clientX - grabOffsetX}px`;
+        card.style.top = `${cur.clientY - grabOffsetY}px`;
+
+        const cards = [...list.querySelectorAll('.row-card')];
+        const next = cards.find(c => cur.clientY < c.getBoundingClientRect().top + c.offsetHeight / 2);
+        if (placeholder.nextSibling !== (next || null)) {
+          list.insertBefore(placeholder, next || null);
+        }
       };
+
       const cleanup = () => {
         window.removeEventListener('touchmove', onMove);
         window.removeEventListener('touchend', onUp);
         window.removeEventListener('mousemove', onMove);
         window.removeEventListener('mouseup', onUp);
       };
+
       const onUp = () => {
-        clearTimeout(timer); cleanup();
+        clearTimeout(timer);
+        cleanup();
         if (!dragging) return;
-        card.classList.remove('dragging');
-        const ids = [...list.querySelectorAll('.row-card')].map(c => +c.dataset.id);
-        const done = data.objectives.filter(o => o.done);
-        data.objectives = [...ids.map(i => data.objectives.find(o => o.id === i)).filter(Boolean), ...done];
+
+        card.classList.remove('floating-obj');
+        card.style.cssText = '';
+        if (placeholder && placeholder.parentElement) {
+          list.insertBefore(card, placeholder);
+          placeholder.remove();
+        }
+
+        // Preserve any filtered-out categories while saving the new order
+        const orderedIds = [...list.querySelectorAll('.row-card')].map(c => Number(c.dataset.id));
+        const visibleSet = new Set(orderedIds);
+        const reorderedVisible = orderedIds.map(oid => data.objectives.find(o => o.id === oid)).filter(Boolean);
+        const otherObjectives = data.objectives.filter(o => !visibleSet.has(o.id));
+
+        data.objectives = [...reorderedVisible, ...otherObjectives];
         save();
       };
+
       window.addEventListener('touchmove', onMove, { passive: false });
       window.addEventListener('touchend', onUp);
       window.addEventListener('mousemove', onMove);
