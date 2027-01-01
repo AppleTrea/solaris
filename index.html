@@ -128,26 +128,14 @@
       display: flex;
       align-items: flex-end;
       margin: 0 -18px;
-      padding: 18px 20px 10px; /* Bottom 10px creates the 3D shelf surface */
-      min-height: 184px;
-      background:
-        /* 3D architectural shelf ledge along the bottom 10px */
-        linear-gradient(180deg,
-          transparent calc(100% - 10px),
-          rgba(158, 116, 46, 0.42) calc(100% - 10px),
-          rgba(158, 116, 46, 0.24) calc(100% - 9px),
-          #e8e1d3 calc(100% - 8px),
-          #dcd3c2 100%
-        ),
-        var(--surface-cream);
-      border-top: 1px solid var(--border-gold);
-      border-bottom: 1px solid rgba(158, 116, 46, 0.38);
-      border-left: none;
-      border-right: none;
+      padding: 12px 20px 6px; /* Books rest right on top of the 6px shelf plank */
+      min-height: 168px;
+      background: linear-gradient(180deg, transparent calc(100% - 6px), var(--surface-cream) calc(100% - 6px));
+      border: none;
+      border-bottom: 1px solid var(--border-gold);
       box-shadow:
-        inset 0 2px 0 var(--bg-limestone),
-        inset 0 -13px 12px -9px rgba(20, 27, 41, 0.22),
-        0 6px 12px -4px rgba(20, 27, 41, 0.14);
+        inset 0 -6px 0 -5px var(--border-gold), /* Crisp top edge of the shelf plank */
+        0 6px 10px -4px rgba(20, 27, 41, 0.16);  /* Soft shadow cast onto the wall below */
       border-radius: 0;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
@@ -157,22 +145,12 @@
       display: none;
     }
     body.dark-mode .shelf-row {
-      background:
-        /* Muted antique-brass & slate 3D shelf ledge for Evening Mode */
-        linear-gradient(180deg,
-          transparent calc(100% - 10px),
-          rgba(158, 116, 46, 0.55) calc(100% - 10px),
-          rgba(158, 116, 46, 0.25) calc(100% - 9px),
-          #2c3340 calc(100% - 8px),
-          #212631 100%
-        ),
-        #1d222b;
-      border-top-color: var(--border-gold);
-      border-bottom: 1px solid rgba(158, 116, 46, 0.32);
+      background: linear-gradient(180deg, transparent calc(100% - 6px), #2d3442 calc(100% - 6px));
+      border: none;
+      border-bottom: 1px solid var(--border-gold);
       box-shadow:
-        inset 0 2px 0 #252b36,
-        inset 0 -14px 14px -8px rgba(0, 0, 0, 0.6),
-        0 7px 14px -4px rgba(0, 0, 0, 0.45);
+        inset 0 -6px 0 -5px var(--border-gold),
+        0 7px 12px -4px rgba(0, 0, 0, 0.48);
     }
     .book-cover-card {
       position: relative;
