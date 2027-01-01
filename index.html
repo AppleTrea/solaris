@@ -2256,7 +2256,7 @@
     document.querySelectorAll('#bookFilters .pill-btn').forEach(btn => btn.addEventListener('click', () => { data.bookFilter = btn.dataset.filter; save(); }));
     document.querySelectorAll('.cr-chip').forEach(chip => chip.addEventListener('click', () => { const row = chip.parentElement; row.querySelectorAll('.cr-chip').forEach(c => c.classList.remove('active')); chip.classList.add('active'); document.getElementById(row.dataset.target).value = chip.dataset.val; }));
     
-    setInterval(renderTimeSections, 1000);
+    setInterval(() => renderTimeSections(), 1000);
 
     // Add a controllerchange listener and reg.update() check so that whenever you push an update to GitHub, Chrome detects it and seamlessly refreshes the tab on its own:
     if ('serviceWorker' in navigator) {
