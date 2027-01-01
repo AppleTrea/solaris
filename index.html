@@ -1411,12 +1411,25 @@
 
   <div class="modal-backdrop" id="modalEarnHistory">
     <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <h3 class="sec-title" style="margin:0;">Concourse Credit Ledger</h3>
-        <button class="btn-sm" onclick="clearEarnHistory()">Clear Log</button>
+        <span class="badge-cr" id="earnFilteredTotal">0 CR</span>
       </div>
-      <p class="row-sub" style="margin:0 0 12px;">Chronological record of every earned credit across New Avalon.</p>
-      <div class="item-list" id="earnHistoryList" style="max-height:55vh;overflow-y:auto;"></div>
+      <p class="row-sub" style="margin:0 0 10px;">Permanent chronological record of every earned credit across New Avalon.</p>
+      <div class="eng-ctrl" style="margin-bottom:10px;">
+        <input type="text" id="earnSearch" oninput="renderEarnHistoryList()" placeholder="Search entries..." style="flex:1 1 120px" />
+        <select id="earnSourceFilter" onchange="renderEarnHistoryList()">
+          <option value="ALL">All Sources</option>
+          <option value="Airlock">Airlock Launch</option>
+          <option value="Oral Care">Oral Care</option>
+          <option value="Hibernation">Hibernation Pod</option>
+          <option value="Directive">Directives</option>
+          <option value="Rec Deck">Rec Deck</option>
+        </select>
+        <input type="date" id="earnDateFilter" onchange="renderEarnHistoryList()" title="Filter by date" />
+        <button type="button" class="btn-sm" id="btnResetEarnFilters" onclick="resetEarnFilters()" style="display:none;">Reset</button>
+      </div>
+      <div class="item-list" id="earnHistoryList" style="max-height:52vh;overflow-y:auto;"></div>
       <div class="modal-actions">
         <button class="btn-primary" onclick="closeModals()">Close</button>
       </div>
@@ -1472,7 +1485,7 @@
         { id: 7, name: 'Cryo-Sleep by 11:00 pm', note: 'Go to bed on schedule', cr: 25, done: false, pinned: true }
       ],
       morningTasks: [
-        { id: 11, name: 'Hibernation Pod Egress by 8:00 am', note: 'Out of bed on schedule', cr: 20, done: false },
+        { id: 11, name: 'Pod Egress by 8:00 am', note: 'Out of bed on schedule', cr: 20, done: false },
         { id: 12, name: 'Airlock Departure by 9:00 am', note: 'Out the door toward The Coalition Studio', cr: 25, done: false }
       ],
       objectives: [],
@@ -1493,7 +1506,7 @@
 
   if (!data.morningTasks) {
       data.morningTasks = [
-        { id: 11, name: 'Hibernation Pod Egress by 8:00 am', note: 'Out of bed on schedule', cr: 20, done: false },
+        { id: 11, name: 'Pod Egress by 8:00 am', note: 'Out of bed on schedule', cr: 20, done: false },
         { id: 12, name: 'Airlock Departure by 9:00 am', note: 'Out the door toward The Coalition Studio', cr: 25, done: false }
       ];
     }
@@ -3214,7 +3227,6 @@
         cr: pts,
         ts: getSolarisTimestamp()
       });
-      if (data.earnLog.length > 250) data.earnLog.length = 250;
       logHabitActivity();
     };
 
@@ -3251,10 +3263,50 @@
       earn = origEarn;
     };
 
-    function openEarnHistoryModal() {
+    function getEarnEntryDateKey(ts) {
+      if (!ts) return '';
+      const d = new Date(ts.replace(' · ', ' '));
+      return isNaN(d.getTime()) ? '' : getLocalDateStr(d);
+    }
+
+    function matchesEarnSource(title = '', src = 'ALL') {
+      if (src === 'ALL') return true;
+      if (src === 'Airlock') return title.startsWith('Airlock Launch');
+      if (src === 'Oral Care') return title.startsWith('Oral Care');
+      if (src === 'Directive') return title.startsWith('Directive');
+      if (src === 'Rec Deck') return title.startsWith('Rec Deck');
+      if (src === 'Hibernation') {
+        return !title.startsWith('Airlock Launch') && !title.startsWith('Directive') && !title.startsWith('Rec Deck');
+      }
+      return true;
+    }
+
+    function renderEarnHistoryList() {
       const list = document.getElementById('earnHistoryList');
-      list.innerHTML = data.earnLog.length
-        ? data.earnLog.map(e => `
+      const totalBadge = document.getElementById('earnFilteredTotal');
+      const resetBtn = document.getElementById('btnResetEarnFilters');
+      if (!list) return;
+
+      const q = (document.getElementById('earnSearch')?.value || '').trim().toLowerCase();
+      const src = document.getElementById('earnSourceFilter')?.value || 'ALL';
+      const dateKey = document.getElementById('earnDateFilter')?.value || '';
+
+      if (resetBtn) {
+        resetBtn.style.display = (q || src !== 'ALL' || dateKey) ? 'inline-block' : 'none';
+      }
+
+      const filtered = (data.earnLog || []).filter(e => {
+        if (q && !(e.title || '').toLowerCase().includes(q) && !(e.ts || '').toLowerCase().includes(q)) return false;
+        if (!matchesEarnSource(e.title, src)) return false;
+        if (dateKey && getEarnEntryDateKey(e.ts) !== dateKey) return false;
+        return true;
+      });
+
+      const sumCr = filtered.reduce((acc, e) => acc + (Number(e.cr) || 0), 0);
+      if (totalBadge) totalBadge.textContent = `${filtered.length} · +${sumCr} CR`;
+
+      list.innerHTML = filtered.length
+        ? filtered.map(e => `
             <div class="row-card">
               <div class="row-main">
                 <div class="row-title">${e.title}</div>
@@ -3262,14 +3314,19 @@
               </div>
               <span class="badge-cr">+${e.cr} CR</span>
             </div>`).join('')
-        : '<div class="row-sub">No credits logged yet. Complete a protocol, directive, or workout to record your first entry.</div>';
-      openModal('modalEarnHistory');
+        : '<div class="row-sub">No matching credit entries found.</div>';
     }
 
-    function clearEarnHistory() {
-      data.earnLog = [];
-      save();
-      openEarnHistoryModal();
+    function resetEarnFilters() {
+      if (document.getElementById('earnSearch')) document.getElementById('earnSearch').value = '';
+      if (document.getElementById('earnSourceFilter')) document.getElementById('earnSourceFilter').value = 'ALL';
+      if (document.getElementById('earnDateFilter')) document.getElementById('earnDateFilter').value = '';
+      renderEarnHistoryList();
+    }
+
+    function openEarnHistoryModal() {
+      renderEarnHistoryList();
+      openModal('modalEarnHistory');
     }
 
     // --- UPGRADE 2: 4-PART ORAL CARE PROTOCOL (5 CR EACH = 20 CR TOTAL) ---
@@ -3842,7 +3899,7 @@
     function ensureSolarisDefaults() {
       if (!data.morningTasks) {
         data.morningTasks = [
-          { id: 11, name: 'Hibernation Pod Egress by 8:00 am', note: 'Out of bed on schedule', cr: 20, done: false },
+          { id: 11, name: 'Pod Egress by 8:00 am', note: 'Out of bed on schedule', cr: 20, done: false },
           { id: 12, name: 'Airlock Departure by 9:00 am', note: 'Out the door toward The Coalition Studio', cr: 25, done: false }
         ];
       }
@@ -3854,6 +3911,8 @@
       if (data.rituals && !data.rituals.some(r => r.id === 7)) {
         data.rituals.push({ id: 7, name: 'Cryo-Sleep by 11:00 pm', note: 'Go to bed on schedule', cr: 25, done: false, pinned: true });
       }
+      const egressTask = (data.morningTasks || []).find(m => m.id === 11);
+      if (egressTask) egressTask.name = 'Pod Egress by 8:00 am';
       migrateOralCareSteps();
       checkPodAutoReset();
     }
