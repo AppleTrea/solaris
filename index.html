@@ -3443,9 +3443,25 @@
         </div>`;
     };
     
+    function ensureSolarisDefaults() {
+      if (!data.morningTasks) {
+        data.morningTasks = [
+          { id: 11, name: 'Hibernation Pod Egress by 8:00 am', note: 'Out of bed on schedule', cr: 20, done: false },
+          { id: 12, name: 'Airlock Departure by 9:00 am', note: 'Out the door toward The Coalition Studio', cr: 25, done: false }
+        ];
+      }
+      if (!data.engineeringLog) data.engineeringLog = [];
+      if (!data.earnLog) data.earnLog = [];
+      if (!data.habitHistory) data.habitHistory = {};
+      if (data.schedule && data.schedule.prepMins === undefined) data.schedule.prepMins = 45;
+      migrateOralCareSteps();
+    }
+
     function bootSolaris() {
       try {
-        data = JSON.parse(localStorage.getItem(KEY)) || data;
+        const saved = localStorage.getItem(KEY);
+        if (saved) data = JSON.parse(saved);
+        ensureSolarisDefaults();
         applyTheme(!!data.darkMode);
         renderAll();
       } catch (err) {
@@ -3463,6 +3479,7 @@
       if (fresh) {
         try { data = JSON.parse(fresh); } catch (e) {}
       }
+      ensureSolarisDefaults();
       applyTheme(!!data.darkMode);
       renderAll();
     }
