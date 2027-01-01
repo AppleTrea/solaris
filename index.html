@@ -3443,15 +3443,28 @@
         </div>`;
     };
     
-    renderAll();
+    function bootSolaris() {
+      try {
+        data = JSON.parse(localStorage.getItem(KEY)) || data;
+        applyTheme(!!data.darkMode);
+        renderAll();
+      } catch (err) {
+        console.error('Solaris boot error:', err);
+      }
+    }
+
+    bootSolaris();
+    window.addEventListener('DOMContentLoaded', bootSolaris);
+    window.addEventListener('load', bootSolaris);
 
     // Force Solaris to recalculate time-of-day cards, transit ETAs, and date header when waking on iOS
     function syncSolarisClock() {
-      if (typeof renderAll === 'function') {
-        renderAll();
-      } else {
-        renderTimeSections();
+      const fresh = localStorage.getItem(KEY);
+      if (fresh) {
+        try { data = JSON.parse(fresh); } catch (e) {}
       }
+      applyTheme(!!data.darkMode);
+      renderAll();
     }
     
     document.addEventListener('visibilitychange', () => {
