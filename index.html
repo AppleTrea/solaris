@@ -613,9 +613,14 @@
       border-radius: 6px;
       padding: 16px;
       margin: 10px 0 14px;
-      background: linear-gradient(135deg, var(--navy-deep) 0%, #1e293b 100%);
+      background: #141b29;
       color: #f8f3e6;
       text-align: left;
+    }
+    body.dark-mode .pod-card {
+      background: var(--surface-cream);
+      color: var(--navy-deep);
+      border-color: var(--gold);
     }
     .pod-card.locked {
       background: var(--bg-limestone);
@@ -632,8 +637,17 @@
       text-transform: uppercase;
       margin-bottom: 8px;
     }
-    .pod-status.granted { background: rgba(197, 155, 75, 0.22); color: var(--gold-light); border: 1px solid var(--gold-light); }
-    .pod-status.denied { background: rgba(185, 28, 28, 0.12); color: var(--crimson); border: 1px solid rgba(185, 28, 28, 0.35); }
+    .pod-status.granted {
+      background: var(--gold-tint);
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+    }
+    .pod-status.denied {
+      background: rgba(185, 28, 28, 0.12);
+      color: var(--crimson);
+      border: 1px solid rgba(185, 28, 28, 0.35);
+    }
+
     .qr-viewport {
       position: relative;
       width: 100%;
