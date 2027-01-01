@@ -3171,6 +3171,14 @@
 
     function logHabitActivity() {
       const key = getPodCycleKey();
+
+      // Purge any accidental "future" habit entries beyond the active 7:00 AM cycle date
+      if (data.habitHistory) {
+        Object.keys(data.habitHistory).forEach(k => {
+          if (k > key) delete data.habitHistory[k];
+        });
+      }
+
       const mornItems = (data.morningTasks || []).filter(m => m.done).map(m => `Airlock · ${m.name}`);
       const nightItems = [];
       let total = (data.morningTasks || []).length;
@@ -3847,6 +3855,7 @@
         data.rituals.push({ id: 7, name: 'Cryo-Sleep by 11:00 pm', note: 'Go to bed on schedule', cr: 25, done: false, pinned: true });
       }
       migrateOralCareSteps();
+      checkPodAutoReset();
     }
 
     function bootSolaris() {
