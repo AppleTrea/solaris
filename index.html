@@ -1331,7 +1331,7 @@
     applyTheme(!!data.darkMode);
     
     const openModal = id => document.getElementById(id).classList.add('open');
-    const closeModals = () => document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+    let closeModals = () => document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
 
     function playChime() {
       if (!data.sound) return;
@@ -1351,8 +1351,8 @@
       } catch (e) {}
     }
 
-    const earn = pts => { data.cr += pts; data.lifetime += pts; playChime(); };
-    const unearn = pts => { data.cr = Math.max(0, data.cr - pts); data.lifetime = Math.max(0, data.lifetime - pts); };
+    let earn = pts => { data.cr += pts; data.lifetime += pts; playChime(); };
+    let unearn = pts => { data.cr = Math.max(0, data.cr - pts); data.lifetime = Math.max(0, data.lifetime - pts); };
     const minsOf = hhmm => { const [h, m] = (hhmm || '00:00').split(':').map(Number); return h * 60 + m; };
     function fmt12(totalMins) {
       const m = ((Math.round(totalMins) % 1440) + 1440) % 1440;
@@ -3255,7 +3255,8 @@
       const codeText = 'SOLARIS-HIBERNATION-POD';
       const qrImgUrl = [
         'https://',
-        'qrserver.com',
+        'api',
+        '.qrserver.com',
         '/v1/create-qr-code/?size=400x400&data=',
         encodeURIComponent(codeText)
       ].join('');
