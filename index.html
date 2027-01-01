@@ -126,32 +126,41 @@
     .shelf-row {
       display: flex;
       align-items: flex-end;
-      padding: 18px 14px 0 12px;
+      margin: 0 -18px;
+      padding: 18px 20px 0;
       min-height: 176px;
-      /* Solid Fairmont cream limestone alcove (no gradients or stripes) */
       background: var(--surface-cream);
-      border: 1px solid var(--border-gold);
-      border-bottom: 8px solid #141b29; /* Deep Avalon navy gallery shelf */
+      border-top: 1px solid var(--border-gold);
+      border-bottom: 8px solid #141b29; /* Continuous Fairmont gallery shelf rail */
+      border-left: none;
+      border-right: none;
       box-shadow:
-        inset 0 0 0 3px var(--bg-limestone),
-        inset 0 0 0 4px rgba(158, 116, 46, 0.22),
+        inset 0 2px 0 var(--bg-limestone),
+        inset 0 3px 0 rgba(158, 116, 46, 0.2),
         0 4px 10px rgba(20, 27, 41, 0.08);
-      border-radius: 3px;
+      border-radius: 0;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; /* Hides scrollbar on Firefox */
+    }
+    .shelf-row::-webkit-scrollbar {
+      display: none; /* Hides scrollbar on iOS Safari / Chrome */
     }
     body.dark-mode .shelf-row {
       background: #1d222b;
       border-color: var(--border-gold);
       border-bottom-color: #12161d;
       box-shadow:
-        inset 0 0 0 3px #252b36,
-        inset 0 0 0 4px rgba(207, 168, 85, 0.2),
+        inset 0 2px 0 #252b36,
+        inset 0 3px 0 rgba(207, 168, 85, 0.18),
         0 4px 12px rgba(0, 0, 0, 0.35);
     }
     .book-cover-card {
       position: relative;
-      flex: 0 0 96px;
-      width: 96px;
+      flex: 0 0 auto;
+      width: auto;
+      min-width: 82px;
+      max-width: 124px;
       height: 144px;
       margin-left: -24px; /* 25% overlap so 75% of every cover remains visible */
       border-radius: 3px 5px 5px 3px;
@@ -176,13 +185,14 @@
       box-shadow: 0 12px 20px rgba(10, 14, 22, 0.42), 0 0 0 1.5px var(--gold-light);
     }
     .book-cover-img {
-      width: 100%;
+      width: auto;
       height: 100%;
+      max-width: 124px;
       object-fit: cover;
       display: block;
     }
     .book-cover-fallback {
-      width: 100%;
+      width: 96px;
       height: 100%;
       padding: 10px 8px 26px;
       display: flex;
@@ -2569,6 +2579,7 @@
 
         placeholder = document.createElement('div');
         placeholder.className = 'book-cover-placeholder';
+        placeholder.style.width = `${rect.width}px`;
         placeholder.dataset.id = id;
         card.parentElement.insertBefore(placeholder, card);
 
