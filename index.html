@@ -127,26 +127,26 @@
       display: flex;
       align-items: flex-end;
       padding: 18px 14px 0 12px;
-      min-height: 178px;
-      /* Full recessed Fairmont mahogany wood-grain back panel */
-      background-color: #483024;
-      background-image:
-        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 2px, transparent 2px, transparent 9px),
-        repeating-linear-gradient(90deg, rgba(15, 8, 4, 0.14) 0px, rgba(15, 8, 4, 0.14) 1px, transparent 1px, transparent 17px);
-      border-top: 4px solid #2b1b13;
-      border-left: 4px solid #352218;
-      border-right: 4px solid #352218;
-      border-bottom: 12px solid #2a1a12; /* Solid walnut shelf plank */
-      box-shadow: inset 0 10px 18px rgba(10, 6, 3, 0.45), 0 6px 12px rgba(20, 27, 41, 0.16);
+      min-height: 176px;
+      /* Solid Fairmont cream limestone alcove (no gradients or stripes) */
+      background: var(--surface-cream);
+      border: 1px solid var(--border-gold);
+      border-bottom: 8px solid #141b29; /* Deep Avalon navy gallery shelf */
+      box-shadow:
+        inset 0 0 0 3px var(--bg-limestone),
+        inset 0 0 0 4px rgba(158, 116, 46, 0.22),
+        0 4px 10px rgba(20, 27, 41, 0.08);
       border-radius: 3px;
       overflow-x: auto;
     }
     body.dark-mode .shelf-row {
-      background-color: #322119;
-      border-top-color: #1e130e;
-      border-left-color: #241711;
-      border-right-color: #241711;
-      border-bottom-color: #1c110c;
+      background: #1d222b;
+      border-color: var(--border-gold);
+      border-bottom-color: #12161d;
+      box-shadow:
+        inset 0 0 0 3px #252b36,
+        inset 0 0 0 4px rgba(207, 168, 85, 0.2),
+        0 4px 12px rgba(0, 0, 0, 0.35);
     }
     .book-cover-card {
       position: relative;
