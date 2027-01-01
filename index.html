@@ -277,15 +277,16 @@
       display: none !important;
     }
 
-    /* Directive Category Badges */
+    /* Directive Category Badges (Own Line Above Task) */
     .dir-cat {
+      display: inline-block;
       font-size: 9.5px;
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 3px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-right: 5px;
+      letter-spacing: 0.6px;
+      margin-bottom: 4px;
       background: var(--gold-tint);
       color: var(--gold);
       border: 1px solid var(--border-gold);
@@ -697,8 +698,8 @@
       grid-template-columns: repeat(7, 1fr);
       gap: 6px;
       align-items: end;
-      height: 106px;
-      padding: 8px 4px 4px;
+      height: 122px;
+      padding: 8px 4px 8px;
       background: var(--bg-limestone);
       border: 1px solid var(--border-soft);
       border-radius: 4px;
@@ -861,12 +862,12 @@
           
           <div class="filter-row" id="objCatFilters" style="margin-bottom:10px;">
             <button type="button" class="pill-btn active" data-cat="ALL" onclick="setObjCatFilter('ALL')">All</button>
-            <button type="button" class="pill-btn" data-cat="Work" onclick="setObjCatFilter('Work')">Work</button>
-            <button type="button" class="pill-btn" data-cat="Finances" onclick="setObjCatFilter('Finances')">Finances</button>
             <button type="button" class="pill-btn" data-cat="Chores" onclick="setObjCatFilter('Chores')">Chores</button>
+            <button type="button" class="pill-btn" data-cat="Finances" onclick="setObjCatFilter('Finances')">Finances</button>
             <button type="button" class="pill-btn" data-cat="Fun" onclick="setObjCatFilter('Fun')">Fun</button>
-            <button type="button" class="pill-btn" data-cat="Networking" onclick="setObjCatFilter('Networking')">Networking</button>
             <button type="button" class="pill-btn" data-cat="Health" onclick="setObjCatFilter('Health')">Health</button>
+            <button type="button" class="pill-btn" data-cat="Networking" onclick="setObjCatFilter('Networking')">Networking</button>
+            <button type="button" class="pill-btn" data-cat="Work" onclick="setObjCatFilter('Work')">Work</button>
           </div>
 
           <div class="item-list" id="objectiveList"></div>
@@ -1027,12 +1028,12 @@
             <input type="text" id="objDoneSearch" oninput="renderAll()" placeholder="Search completed..." style="flex:1 1 130px" />
             <select id="objDoneCat" onchange="renderAll()">
               <option value="ALL">All Categories</option>
-              <option value="Work">Work</option>
-              <option value="Finances">Finances</option>
               <option value="Chores">Chores</option>
+              <option value="Finances">Finances</option>
               <option value="Fun">Fun</option>
-              <option value="Networking">Networking</option>
               <option value="Health">Health</option>
+              <option value="Networking">Networking</option>
+              <option value="Work">Work</option>
             </select>
             <select id="objDoneSort" onchange="renderAll()">
               <option value="recent">Recent Done</option>
@@ -1190,12 +1191,12 @@
       <div class="field"><label>Directive</label><input type="text" id="objTask" /></div>
       <div class="field"><label>Category</label>
         <select id="objCat">
-          <option value="Work">Work</option>
-          <option value="Finances">Finances</option>
           <option value="Chores">Chores</option>
+          <option value="Finances">Finances</option>
           <option value="Fun">Fun</option>
-          <option value="Networking">Networking</option>
           <option value="Health">Health</option>
+          <option value="Networking">Networking</option>
+          <option value="Work">Work</option>
         </select>
       </div>
       <div class="field"><label>Due Date (Optional)</label><input type="date" id="objDate" /></div>
@@ -1285,12 +1286,12 @@
       <div class="field"><label>Directive</label><input type="text" id="editObjTask" /></div>
       <div class="field"><label>Category</label>
         <select id="editObjCat">
-          <option value="Work">Work</option>
-          <option value="Finances">Finances</option>
           <option value="Chores">Chores</option>
+          <option value="Finances">Finances</option>
           <option value="Fun">Fun</option>
-          <option value="Networking">Networking</option>
           <option value="Health">Health</option>
+          <option value="Networking">Networking</option>
+          <option value="Work">Work</option>
         </select>
       </div>
       <div class="field"><label>Due Date (Optional)</label><input type="date" id="editObjDate" /></div>
@@ -2394,7 +2395,7 @@
       document.getElementById('objArchiveList').innerHTML = doneObj.length
         ? doneObj.map(o => {
             const cat = o.category || inferDirectiveCategory(o.task);
-            return `<div class="row-card done"><div class="row-main"><div class="row-title"><span class="dir-cat">${cat}</span>${o.task}</div><div class="row-sub">+${o.cr} CR · Done: ${o.completedAt || 'Recorded'}</div></div><button class="btn-sm" onclick="toggleObjective(${o.id})">Restore</button></div>`;
+            return `<div class="row-card done"><div class="row-main"><div><span class="dir-cat">${cat}</span></div><div class="row-title">${o.task}</div><div class="row-sub">+${o.cr} CR · Done: ${o.completedAt || 'Recorded'}</div></div><button class="btn-sm" onclick="toggleObjective(${o.id})">Restore</button></div>`;
           }).join('')
         : '<div class="row-sub">No matching completed directives in archive.</div>';
     }
@@ -2432,7 +2433,7 @@
       document.getElementById('objectiveList').innerHTML = visibleObjectives.length
         ? visibleObjectives.map(o => {
             const cat = o.category || inferDirectiveCategory(o.task);
-            return `<div class="row-card ${o.pinned ? 'pinned' : ''}" data-id="${o.id}" ontouchstart="prepDragObj(event, ${o.id})" onmousedown="prepDragObj(event, ${o.id})"><span class="drag-grip">⋮⋮</span><div class="row-main" onclick="toggleObjective(${o.id}, this)"><div class="row-title">${o.pinned ? '★ ' : ''}<span class="dir-cat">${cat}</span>${o.task}</div>${o.date ? `<div class="row-sub">Due ${o.date}</div>` : ''}</div><div class="row-actions"><button class="mini-btn ${o.pinned ? 'on' : ''}" onclick="togglePinObjective(${o.id})" title="Priority Pin">★</button><span class="badge-cr">+${o.cr} CR</span><button class="btn-sm" onclick="openEditObj(${o.id})">Edit</button></div></div>`;
+            return `<div class="row-card ${o.pinned ? 'pinned' : ''}" data-id="${o.id}" ontouchstart="prepDragObj(event, ${o.id})" onmousedown="prepDragObj(event, ${o.id})"><span class="drag-grip">⋮⋮</span><div class="row-main" onclick="toggleObjective(${o.id}, this)"><div><span class="dir-cat">${cat}</span></div><div class="row-title">${o.pinned ? '★ ' : ''}${o.task}</div>${o.date ? `<div class="row-sub">Due ${o.date}</div>` : ''}</div><div class="row-actions"><button class="mini-btn ${o.pinned ? 'on' : ''}" onclick="togglePinObjective(${o.id})" title="Priority Pin">★</button><span class="badge-cr">+${o.cr} CR</span><button class="btn-sm" onclick="openEditObj(${o.id})">Edit</button></div></div>`;
           }).join('')
         : '<div class="row-sub">No active directives in this category.</div>';
 
