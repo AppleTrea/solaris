@@ -1309,6 +1309,27 @@
     }
         
     const save = () => { localStorage.setItem(KEY, JSON.stringify(data)); renderAll(); };
+
+    function applyTheme(isDark) {
+      document.body.classList.toggle('dark-mode', isDark);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#1d222b' : '#faf8f5');
+      const ico = document.getElementById('themeIco');
+      if (ico) {
+        ico.innerHTML = isDark
+          ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
+          : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+      }
+    }
+
+    function toggleDarkMode() {
+      data.darkMode = !data.darkMode;
+      applyTheme(data.darkMode);
+      save();
+    }
+
+    applyTheme(!!data.darkMode);
+    
     const openModal = id => document.getElementById(id).classList.add('open');
     const closeModals = () => document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
 
@@ -3444,25 +3465,7 @@
       }
     });
 
-    function applyTheme(isDark) {
-      document.body.classList.toggle('dark-mode', isDark);
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#1d222b' : '#faf8f5');
-      const ico = document.getElementById('themeIco');
-      if (ico) {
-        ico.innerHTML = isDark
-          ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
-          : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
-      }
-    }
 
-    function toggleDarkMode() {
-      data.darkMode = !data.darkMode;
-      applyTheme(data.darkMode);
-      save();
-    }
-
-    applyTheme(!!data.darkMode);
 
     // Close any modal pop-up when tapping the dark backdrop outside .modal-box
     document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
