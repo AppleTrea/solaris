@@ -205,12 +205,18 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
     .book-cover-card:first-child {
       margin-left: 0;
     }
-    .book-cover-card:hover,
-    .book-cover-card:active {
-      transform: translateY(-10px) scale(1.04);
-      margin-right: 18px;
-      z-index: 25 !important;
-      box-shadow: 0 12px 20px rgba(10, 14, 22, 0.42), 0 0 0 1.5px var(--gold-light);
+    @media (hover: hover) {
+      .book-cover-card:hover {
+        transform: translateY(-10px) scale(1.04);
+        margin-right: 18px;
+        z-index: 25 !important;
+        box-shadow: 0 12px 20px rgba(10, 14, 22, 0.42), 0 0 0 1.5px var(--gold-light);
+      }
+      .collection-stack:hover {
+        transform: translateY(-8px);
+      }
+      .collection-stack:hover .stack-layer.back-2 { transform: rotate(6deg) translateX(3px); }
+      .collection-stack:hover .stack-layer.back-1 { transform: rotate(3deg) translateX(1.5px); }
     }
     .book-cover-img {
       width: auto;
@@ -287,10 +293,6 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
       -webkit-touch-callout: none;
       transition: transform 0.18s ease;
     }
-    .collection-stack:hover,
-    .collection-stack:active {
-      transform: translateY(-8px);
-    }
     .stack-layer {
       position: absolute;
       bottom: 0;
@@ -302,6 +304,12 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
       overflow: hidden;
       box-shadow: -3px 2px 8px rgba(10, 14, 22, 0.34);
       transition: transform 0.18s ease;
+    }
+    .stack-layer .book-cover-img {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      object-fit: cover;
     }
     .stack-layer.back-2 {
       left: 18px;
@@ -321,8 +329,6 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
       left: 0;
       z-index: 3;
     }
-    .collection-stack:hover .stack-layer.back-2 { transform: rotate(6deg) translateX(3px); }
-    .collection-stack:hover .stack-layer.back-1 { transform: rotate(3deg) translateX(1.5px); }
 
     .stack-label-hud {
       position: absolute;
@@ -379,7 +385,19 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
     .book-cover-placeholder:first-child {
       margin-left: 0;
     }
-    .book-cover-card.floating-drag {
+    .collection-placeholder {
+      flex: 0 0 112px;
+      width: 112px;
+      height: 148px;
+      margin-right: 16px;
+      border-radius: 5px;
+      border: 1.5px dashed var(--gold);
+      background: var(--gold-tint);
+      box-shadow: inset 0 0 12px rgba(158, 116, 46, 0.14);
+      transition: all 0.15s ease;
+    }
+    .book-cover-card.floating-drag,
+    .collection-stack.floating-drag {
       position: fixed !important;
       margin: 0 !important;
       pointer-events: none;
@@ -388,7 +406,8 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
       z-index: 999 !important;
       transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.14s ease;
     }
-    body.dark-mode .book-cover-card.floating-drag {
+    body.dark-mode .book-cover-card.floating-drag,
+    body.dark-mode .collection-stack.floating-drag {
       box-shadow: 0 22px 36px rgba(0, 0, 0, 0.55), 0 0 0 1.5px var(--gold-light), 0 0 18px rgba(207, 168, 85, 0.22);
     }
 
@@ -2835,6 +2854,110 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
       window.addEventListener('mouseup', onUp);
     }
 
+    let collectionWasDragged = false;
+
+    function handleCollectionTap(colName) {
+      if (collectionWasDragged) {
+        collectionWasDragged = false;
+        return;
+      }
+      openCollection(colName);
+    }
+
+    function prepDragCollection(e, colName) {
+      const stack = e.currentTarget;
+      const shelf = stack.closest('.shelf-row');
+      if (!stack || !shelf) return;
+
+      const pt = e.touches ? e.touches[0] : e;
+      const startX = pt.clientX;
+      const startY = pt.clientY;
+      let dragging = false;
+      let placeholder = null;
+      let grabOffsetX = 0;
+      let grabOffsetY = 0;
+
+      const timer = setTimeout(() => {
+        dragging = true;
+        collectionWasDragged = true;
+        window.getSelection()?.removeAllRanges();
+        if (navigator.vibrate) navigator.vibrate(15);
+
+        const rect = stack.getBoundingClientRect();
+        grabOffsetX = startX - rect.left;
+        grabOffsetY = startY - rect.top;
+
+        placeholder = document.createElement('div');
+        placeholder.className = 'collection-placeholder';
+        shelf.insertBefore(placeholder, stack);
+
+        stack.style.width = `${rect.width}px`;
+        stack.style.height = `${rect.height}px`;
+        stack.style.left = `${rect.left}px`;
+        stack.style.top = `${rect.top}px`;
+        stack.classList.add('floating-drag');
+        document.body.appendChild(stack);
+      }, 200);
+
+      const onMove = ev => {
+        const cur = ev.touches ? ev.touches[0] : ev;
+        if (!dragging) {
+          if (Math.hypot(cur.clientX - startX, cur.clientY - startY) > 8) {
+            clearTimeout(timer);
+            cleanup();
+          }
+          return;
+        }
+        ev.preventDefault();
+
+        stack.style.left = `${cur.clientX - grabOffsetX}px`;
+        stack.style.top = `${cur.clientY - grabOffsetY}px`;
+
+        const siblings = [...shelf.querySelectorAll('.collection-stack')];
+        const nextStack = siblings.find(c => {
+          const r = c.getBoundingClientRect();
+          return cur.clientX < r.left + r.width / 2;
+        });
+
+        if (placeholder.nextSibling !== (nextStack || null)) {
+          shelf.insertBefore(placeholder, nextStack || null);
+        }
+      };
+
+      const cleanup = () => {
+        window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('touchend', onUp);
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+      };
+
+      const onUp = () => {
+        clearTimeout(timer);
+        cleanup();
+        if (!dragging) return;
+
+        stack.classList.remove('floating-drag');
+        stack.style.cssText = '';
+        if (placeholder && placeholder.parentElement) {
+          shelf.insertBefore(stack, placeholder);
+          placeholder.remove();
+        }
+
+        const visibleOrder = [...shelf.querySelectorAll('.collection-stack')].map(el => el.dataset.collection);
+        const visibleSet = new Set(visibleOrder);
+        const hiddenCols = (data.collectionOrder || []).filter(c => !visibleSet.has(c));
+        data.collectionOrder = [...visibleOrder, ...hiddenCols];
+
+        save();
+        setTimeout(() => { collectionWasDragged = false; }, 50);
+      };
+
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    }
+    
     // #endregion
 
     // #region === 13. REC DECK, LOUNGE & TELEMETRY ===
@@ -3137,7 +3260,7 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
           }).join('')
         : '<div class="row-sub">No active directives in this category.</div>';
 
-      // Auto-feature your existing 5 starter books in Spotlight once so they stay on the top shelf
+      // Auto-feature your existing starter books in Spotlight once so they stay on the top shelf
       if (!data.bookSpotlightInit && data.books.length) {
         data.books.forEach(b => { if (b.spotlight === undefined) b.spotlight = true; });
         data.bookSpotlightInit = true;
@@ -3208,7 +3331,7 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
         };
 
         const renderMultiShelves = (booksArr, extraAttr = '') => {
-          const perShelf = 6;
+          const perShelf = 5;
           const rows = [];
           for (let i = 0; i < booksArr.length; i += perShelf) {
             rows.push(booksArr.slice(i, i + perShelf));
@@ -3216,7 +3339,7 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
           return rows.map(row => `<div class="shelf-row" ${extraAttr}>${row.map(renderCoverCard).join('')}</div>`).join('');
         };
 
-        // VIEW A: Inside an Opened Collection (multi-shelf view)
+        // VIEW A: Inside an Opened Collection (max 5 books per shelf row)
         if (activeCollection) {
           const colBooks = filteredBooks.filter(b => (b.collection || 'General') === activeCollection);
           if (!colBooks.length) {
@@ -3233,7 +3356,7 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
           }
         }
 
-        // VIEW B: Top Shelf = Spotlight, Second Shelf = Single Library Collections Stack Shelf
+        // VIEW B: Top Shelf = Spotlight (no limit), Second Shelf = Library Collections Stack Shelf (draggable)
         const sections = [];
 
         const spotlightBooks = filteredBooks.filter(b => b.spotlight);
@@ -3256,7 +3379,16 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
             groups[col].push(b);
           });
 
-          const stacksHtml = Object.entries(groups).map(([colName, booksInCol]) => {
+          if (!Array.isArray(data.collectionOrder)) data.collectionOrder = [];
+          Object.keys(groups).forEach(col => {
+            if (!data.collectionOrder.includes(col)) data.collectionOrder.push(col);
+          });
+
+          const orderedEntries = Object.entries(groups).sort(
+            ([a], [b]) => data.collectionOrder.indexOf(a) - data.collectionOrder.indexOf(b)
+          );
+
+          const stacksHtml = orderedEntries.map(([colName, booksInCol]) => {
             const previewBooks = booksInCol.slice(0, 3);
             const layers = [
               { cls: 'back-2', book: previewBooks[2] },
@@ -3281,11 +3413,16 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
                   </div>` : ''}
               </div>`).join('');
 
+            const safeColAttr = colName.replace(/"/g, '&quot;');
+            const safeColJs = colName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
             return `
               <div class="collection-stack"
-                   data-collection="${colName}"
-                   onclick="openCollection('${colName.replace(/'/g, "\\'")}')"
-                   title="Open ${colName} (${booksInCol.length})">
+                   data-collection="${safeColAttr}"
+                   onclick="handleCollectionTap('${safeColJs}')"
+                   ontouchstart="prepDragCollection(event, '${safeColJs}')"
+                   onmousedown="prepDragCollection(event, '${safeColJs}')"
+                   title="Open ${safeColAttr} (${booksInCol.length})">
                 ${layersHtml}
               </div>`;
           }).join('');
@@ -3294,9 +3431,9 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
                 <span class="tier-label" style="margin:0;">Library Collections</span>
-                <span class="tod-meta">${Object.keys(groups).length} ${Object.keys(groups).length === 1 ? 'Collection' : 'Collections'}</span>
+                <span class="tod-meta">${orderedEntries.length} ${orderedEntries.length === 1 ? 'Collection' : 'Collections'}</span>
               </div>
-              <div class="shelf-row">${stacksHtml}</div>
+              <div class="shelf-row" data-shelf-type="collections">${stacksHtml}</div>
             </div>`);
         }
 
