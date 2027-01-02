@@ -1492,8 +1492,8 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
       <h3 class="sec-title" style="margin-bottom:12px;">Avalon Transit &amp; Hibernation</h3>
       <div class="field"><label>Morning Departure</label><input type="time" id="schLeave" value="09:00" /></div>
       <div class="field"><label>Morning Prep Time (Min)</label><input type="number" id="schPrepMins" value="45" /></div>
-      <div class="field"><label>The Coalition Studio Transit (Min)</label><input type="number" id="schWorkMins" value="40" /></div>
-      <div class="field"><label>Royal Oak Station Return (Min)</label><input type="number" id="schHomeMins" value="22" /></div>
+      <div class="field"><label>Morning Commute Transit (Min)</label><input type="number" id="schWorkMins" value="40" /></div>
+      <div class="field"><label>Evening Return Transit (Min)</label><input type="number" id="schHomeMins" value="22" /></div>
       <div class="field"><label>Morning Starting Location (Device Only · Blank = GPS)</label><input type="text" id="schHomeAddr" placeholder="e.g., Home address or leave blank for GPS" /></div>
       <div class="field"><label>Work Location (Device Only)</label><input type="text" id="schWorkAddr" /></div>
       <div class="field"><label>Evening Pickup Station (Device Only)</label><input type="text" id="schStationAddr" /></div>
@@ -1885,7 +1885,7 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
       ],
       morningTasks: [
         { id: 11, name: 'Pod Egress by 8:00 am', note: 'Out of bed on schedule', cr: 20, done: false },
-        { id: 12, name: 'Airlock Departure by 9:00 am', note: 'Out the door toward The Coalition Studio', cr: 25, done: false }
+        { id: 12, name: 'Airlock Departure by 9:00 am', note: 'Out the door on schedule', cr: 25, done: false }
       ],
       objectives: [],
       books: [
@@ -1906,7 +1906,7 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
   if (!data.morningTasks) {
       data.morningTasks = [
         { id: 11, name: 'Pod Egress by 8:00 am', note: 'Out of bed on schedule', cr: 20, done: false },
-        { id: 12, name: 'Airlock Departure by 9:00 am', note: 'Out the door toward The Coalition Studio', cr: 25, done: false }
+        { id: 12, name: 'Airlock Departure by 9:00 am', note: 'Out the door on schedule', cr: 25, done: false }
       ];
     }
 
@@ -2110,7 +2110,7 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
             <div class="tod-meta" style="margin-bottom:8px;color:var(--gold);">${localWx.text}</div>
               <div class="transit-box">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-                  <div><div class="row-title">Depart by ${fmt12(leaveM)}</div><div class="row-sub">Arrive at The Coalition Studio ~${arriveWork} (${s.workMins} min)</div></div>
+                  <div><div class="row-title">Depart by ${fmt12(leaveM)}</div><div class="row-sub">Est. Destination Arrival ~${arriveWork} (${s.workMins} min)</div></div>
                   <div class="cd-clock">${hr < 7 ? 'STANDBY' : diff > 0 ? fmtSecs(diff) : 'DEPARTED'}</div>
                 </div>
                 <div style="margin-top:8px;"><a class="btn-sm" href="${toWorkMaps}">Google Maps Live Transit</a></div>
@@ -2135,7 +2135,7 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
               <span class="tod-arrow">${open ? '▴' : '▾'}</span>
             </div>
             <div class="tod-body ${open ? 'open' : ''}">
-              <div class="row-sub">Level design operations at The Coalition Studio · Custom telemetry module standing by.</div>
+              <div class="row-sub">Level design operations · Custom telemetry module standing by.</div>
             </div>
           </div>`;
         },
@@ -2143,7 +2143,7 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
         night: () => {
           const open = isPanelOpen('night', activeBand);
           const depM = data.eveningDepartMins !== null ? data.eveningDepartMins : (hr * 60 + now.getMinutes());
-          const royalOakEta = fmt12(depM + (+s.homeMins || 22));
+          const returnEta = fmt12(depM + (+s.homeMins || 22));
           const showTransit = hr >= 17 && !data.homeUntilNextWorkday;
           const sortedRituals = [...data.rituals].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
           const tasksHtml = sortedRituals.map(r => `<div class="row-card ${r.done ? 'done' : ''} ${r.pinned ? 'pinned' : ''}"><div class="row-main" onclick="toggleRitual(${r.id})"><div class="row-title">${r.pinned ? '★ ' : ''}${r.name}</div><div class="row-sub">${r.note}</div></div><div class="row-actions"><button class="mini-btn ${r.pinned ? 'on' : ''}" onclick="togglePinRitual(${r.id})" title="Essential Pin">★</button><span class="badge-cr">+${r.cr} CR</span>${r.id > 1000 ? `<button class="mini-btn del" onclick="delRitual(${r.id})">×</button>` : ''}</div></div>`).join('');
@@ -2157,7 +2157,7 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
             </div>
             <div class="tod-body ${open ? 'open' : ''}">
 
-              ${showTransit ? `<div class="transit-box"><div class="row-title">Evening Transit · Royal Oak Station</div><div class="row-sub">Left Studio ~${fmt12(depM)} · Est. Royal Oak Arrival ~${royalOakEta} (${s.homeMins} min)</div><div class="chip-row" style="margin:8px 0 0;"><a class="btn-sm" href="${toHomeMaps}">Google Maps Live Transit</a><button type="button" class="btn-gold" onclick="markImHome()">I'm Home</button></div></div>` : ''}
+              ${showTransit ? `<div class="transit-box"><div class="row-title">Evening Return Transit</div><div class="row-sub">Departed ~${fmt12(depM)} · Est. Station Arrival ~${returnEta} (${s.homeMins} min)</div><div class="chip-row" style="margin:8px 0 0;"><a class="btn-sm" href="${toHomeMaps}">Google Maps Live Transit</a><button type="button" class="btn-gold" onclick="markImHome()">I'm Home</button></div></div>` : ''}
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                 <span class="tod-meta">Wind-Down Credits</span>
                 <div><button class="btn-sm" onclick="openStepModal('night')">+ Step</button></div>
@@ -3572,12 +3572,12 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
           ? ` Priority directive: <strong>${activeObj[0].task}</strong> (${activeObj.length} active).`
           : ` Your directive queue is currently clear.`;
 
-      // 3. Evening Commute Window (5:00 PM – 7:59 PM): Royal Oak ETA or home status
+      // 3. Evening Commute Window (5:00 PM – 7:59 PM): ETA or home status
       } else if (hr >= 17 && hr < 20) {
         const depM = data.eveningDepartMins !== null ? data.eveningDepartMins : nowM;
         const eta = fmt12(depM + (+s.homeMins || 22));
         msg = !data.homeUntilNextWorkday
-          ? `Evening shift active. Estimated Royal Oak arrival is <strong>${eta}</strong>.`
+          ? `Evening shift active. Estimated station arrival is <strong>${eta}</strong>.`
           : `Welcome back to the Sanctuary, Director. Evening wind-down protocols are standing by.`;
 
       // 4. Hibernation Window (8:00 PM – 4:59 AM): Pod closure countdown & starred essentials
@@ -3841,7 +3841,7 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
           const s = data.schedule;
           const leaveM = minsOf(s.leave || '09:00');
           const arriveWork = fmt12(leaveM + (+s.workMins || 40));
-          reply = `Morning departure is set for <strong>${fmt12(leaveM)}</strong> (Studio arrival ~<strong>${arriveWork}</strong>). Evening return to Royal Oak takes ~<strong>${s.homeMins || 22} min</strong>.`;
+          reply = `Morning departure is set for <strong>${fmt12(leaveM)}</strong> (Destination arrival ~<strong>${arriveWork}</strong>). Evening return takes ~<strong>${s.homeMins || 22} min</strong>.`;
 
         // 15. Credits / Rank / Balance
         } else if (/(credit|cr|balance|rank|level|points)/.test(lower)) {
@@ -4952,7 +4952,7 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
       if (!data.morningTasks) {
         data.morningTasks = [
           { id: 11, name: 'Pod Egress by 8:00 am', note: 'Out of bed on schedule', cr: 20, done: false },
-          { id: 12, name: 'Airlock Departure by 9:00 am', note: 'Out the door toward The Coalition Studio', cr: 25, done: false }
+          { id: 12, name: 'Airlock Departure by 9:00 am', note: 'Out the door on schedule', cr: 25, done: false }
         ];
       }
       if (!data.engineeringLog) data.engineeringLog = [];
