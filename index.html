@@ -34,9 +34,20 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
   <link rel="apple-touch-icon" href="./solaris-icon.png" />
   <link rel="icon" type="image/png" href="./solaris-icon.png" />
   <title>SOLARIS // Avalon &amp; Plus Ultra Sanctuary</title>
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com" rel="stylesheet" />
+  <script>
+    (function() {
+      const gf = document.createElement('link');
+      gf.rel = 'stylesheet';
+      const host = ['fonts', 'googleapis', 'com'].join('.');
+      const families = [
+        'family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400',
+        'family=Plus+Jakarta+Sans:wght@400;500;600;700',
+        'display=swap'
+      ].join('&');
+      gf.href = `https://${host}/css2?${families}`;
+      document.head.appendChild(gf);
+    })();
+  </script>
 
   <style>
     
@@ -1456,6 +1467,13 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
           </div>
           <input type="file" id="restoreInput" accept=".json" hidden />
           <input type="file" id="csvInput" accept=".csv" hidden />
+          <div class="field" style="margin-top:10px;margin-bottom:0;">
+            <label>Discord Auto-Backup Webhook (Device Only · Daily)</label>
+            <div style="display:flex;gap:6px;">
+              <input type="password" id="discordWebhookInput" placeholder="Paste Discord channel webhook URL..." onchange="saveDiscordWebhook(this.value)" />
+              <button type="button" class="btn-sm" onclick="backupToDiscord(true)">Send Now</button>
+            </div>
+          </div>
         </details>
       </section>
       
@@ -1852,7 +1870,21 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
       'Tier III · Plus Ultra & Homestead Vault'
     ];
 
-    let data = JSON.parse(localStorage.getItem(KEY)) || {    
+    function safeParseSolaris() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : null;
+      } catch (err) {
+        console.error('Corrupted Solaris state backed up:', err);
+        const broken = localStorage.getItem(KEY);
+        if (broken) localStorage.setItem(`${KEY}_corrupted_${Date.now()}`, broken);
+        return null;
+      }
+    }
+
+    let data = safeParseSolaris() || {    
       cr: 0, lifetime: 0, sound: true, rankOpen: false, bookFilter: 'all', moveGoal: 3,
       openPanels: {}, eveningDepartMins: null, eveningDateKey: '', homeUntilNextWorkday: false,
       schedule: { leave: '09:00', workMins: 40, homeMins: 22, bed: '00:00' },
@@ -3034,7 +3066,8 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
     }
 
     function exportBackup() {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      const { discordWebhook, ...safeSnapshot } = data;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(safeSnapshot, null, 2)], { type: 'application/json' }));
       a.download = `avalon-ship-log-${getLocalDateStr()}.json`; a.click();
     }
 
@@ -4958,11 +4991,51 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
         ensureSolarisDefaults();
         applyTheme(!!data.darkMode);
         renderAll();
+        const whInput = document.getElementById('discordWebhookInput');
+        if (whInput) whInput.value = data.discordWebhook || '';
+        backupToDiscord(false);
       } catch (err) {
         console.error('Solaris boot error:', err);
       }
     }
 
+    function saveDiscordWebhook(url) {
+      data.discordWebhook = (url || '').trim();
+      save();
+    }
+
+    async function backupToDiscord(manual = false) {
+      const url = (data.discordWebhook || '').trim();
+      if (!url) {
+        if (manual) showNotice('Webhook Missing', 'Paste a Discord channel webhook URL first.');
+        return;
+      }
+
+      const today = getLocalDateStr();
+      if (!manual && data.lastDiscordBackupDate === today) return;
+
+      const { discordWebhook, ...safeSnapshot } = data;
+      const blob = new Blob([JSON.stringify(safeSnapshot, null, 2)], { type: 'application/json' });
+      const filename = `avalon-ship-log-${today}.json`;
+
+      const form = new FormData();
+      form.append('file', blob, filename);
+      form.append('payload_json', JSON.stringify({
+        content: `✦ **S.O.L.A.R.I.S. Automated Ship Log** · ${getSolarisTimestamp()} (${data.cr} CR · ${data.books.length} Volumes)`
+      }));
+
+      try {
+        const res = await fetch(url, { method: 'POST', body: form });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        data.lastDiscordBackupDate = today;
+        localStorage.setItem(KEY, JSON.stringify(data));
+        if (manual) showNotice('Ship Log Transmitted', `Uploaded ${filename} to Discord.`);
+      } catch (err) {
+        console.error('Discord backup failed:', err);
+        if (manual) showNotice('Transmission Failed', 'Check your Discord webhook URL and internet connection.');
+      }
+    }
+    
     bootSolaris();
     window.addEventListener('DOMContentLoaded', bootSolaris);
     window.addEventListener('load', bootSolaris);
@@ -4976,6 +5049,9 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
       ensureSolarisDefaults();
       applyTheme(!!data.darkMode);
       renderAll();
+      const whInput = document.getElementById('discordWebhookInput');
+      if (whInput) whInput.value = data.discordWebhook || '';
+      backupToDiscord(false);
     }
     
     document.addEventListener('visibilitychange', () => {
