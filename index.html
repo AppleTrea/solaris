@@ -4966,6 +4966,12 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
       }
       const egressTask = (data.morningTasks || []).find(m => m.id === 11);
       if (egressTask) egressTask.name = 'Pod Egress by 8:00 am';
+
+      const departTask = (data.morningTasks || []).find(m => m.id === 12);
+      if (departTask && departTask.note && departTask.note.startsWith('Out the door toward')) {
+        departTask.note = 'Out the door on schedule';
+      }
+      
       migrateOralCareSteps();
       checkPodAutoReset();
     }
