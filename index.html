@@ -1,4 +1,28 @@
 <!DOCTYPE html>
+
+<!--
+====================================================================
+SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
+====================================================================
+[CSS]  === 01. THEME, HEADER & TIME BANDS ===
+[CSS]  === 02. BOOKSHELF, SPOTLIGHT & COLLECTIONS ===
+[CSS]  === 03. MODALS, NAVIGATION & DARK MODE ===
+[CSS]  === 04. BRIEFING, LOW-BATTERY & TELEMETRY ===
+[HTML] === 05. TOPBAR, BRIEFING & RANK CARD ===
+[HTML] === 06. TAB 1: SANCTUARY ===
+[HTML] === 07. TAB 2: ARCHIVES ===
+[HTML] === 08. TAB 3 & 4: REC DECK & LOUNGE ===
+[HTML] === 09. MODALS ===
+[JS]   === 10. STATE, RANK & TIME BANDS ===
+[JS]   === 11. DIRECTIVES & ENGINEERING LOG ===
+[JS]   === 12. BOOKSHELF, SPOTLIGHT & COLLECTIONS ===
+[JS]   === 13. REC DECK, LOUNGE & TELEMETRY ===
+[JS]   === 14. RENDER ALL ===
+[JS]   === 15. S.O.L.A.R.I.S. AI & VOICE ===
+[JS]   === 16. LOW-BATTERY, POD KEYCARD & BOOT ===
+====================================================================
+-->
+
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -15,6 +39,8 @@
   <link href="https://googleapis.com" rel="stylesheet" />
 
   <style>
+    
+    /* === 01. THEME, HEADER & TIME BANDS === */
     :root {
       --bg-limestone: #faf8f5;
       --surface-white: #ffffff;
@@ -116,6 +142,8 @@
     .book-author { font-size: 12.5px; color: var(--navy-muted); margin-top: 2px; }
     .book-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: var(--gold); }
     .note-box { margin-top: 9px; padding: 7px 10px; background: var(--surface-white); border-left: 2px solid var(--gold); font-size: 12px; color: var(--navy-deep); border-radius: 2px; cursor: pointer; }
+
+    /* === 02. BOOKSHELF, SPOTLIGHT & COLLECTIONS === */
     
     /* Fairmont Gallery Bookshelf & Semi-Overlapping Book Covers */
     .bookshelf-wrap {
@@ -364,6 +392,8 @@
       box-shadow: 0 22px 36px rgba(0, 0, 0, 0.55), 0 0 0 1.5px var(--gold-light), 0 0 18px rgba(207, 168, 85, 0.22);
     }
 
+    /* === 03. MODALS, NAVIGATION & DARK MODE === */
+    
     /* Filters, Progress, Telemetry & Modals */
     .filter-row, .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .pill-btn, .cr-chip { background: var(--bg-limestone); border: 1px solid var(--border-soft); color: var(--navy-muted); font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
@@ -636,6 +666,8 @@
       color-scheme: dark;
     }
 
+    /* === 04. BRIEFING, LOW-BATTERY & TELEMETRY === */
+    
     /* Director Briefing Drawer */
     .briefing-box {
       background: var(--surface-white);
@@ -1039,6 +1071,8 @@
 
   <body>
   <div class="container">
+
+    <!-- === 05. TOPBAR, BRIEFING & RANK CARD === -->
     
     <!-- Fairmont Editorial Header -->
     <header class="topbar">
@@ -1108,7 +1142,7 @@
       <div class="rank-body" id="rankBody"></div>
     </div>
 
-    <!-- TAB 1: SANCTUARY -->
+    <!-- === 06. TAB 1: SANCTUARY === -->
     <main id="view-sanctuary" class="view active">
       
       <div class="quote-card" id="dailyQuoteCard">
@@ -1168,7 +1202,7 @@
       
     </main>
 
-    <!-- TAB 2: ARCHIVES -->
+    <!-- === 07. TAB 2: ARCHIVES === -->
     <main id="view-archives" class="view">
       
       <!-- Deck Archives -->
@@ -1326,6 +1360,8 @@
       
     </main>
 
+    <!-- === 08. TAB 3 & 4: REC DECK & LOUNGE === -->
+    
     <!-- TAB 3: REC DECK -->
     <main id="view-recdeck" class="view">
       <section class="card">
@@ -1422,7 +1458,7 @@
     </button>
   </nav>
 
-  <!-- MODALS -->
+  <!-- === 09. MODALS === -->
   <div class="modal-backdrop" id="modalSchedule">
     <div class="modal-box">
       <h3 class="sec-title" style="margin-bottom:12px;">Avalon Transit &amp; Hibernation</h3>
@@ -1775,6 +1811,8 @@
   </div>
 
   <script>
+
+    // #region === 10. STATE, RANK & TIME BANDS ===
     
     const KEY = 'solaris_fairmont_v8'; // keep this version the same number UNTIL I make a .json backup, otherwise changing this will overwrite the current data saved on my phone!
     const RANKS = [
@@ -2183,6 +2221,10 @@
       save();
     };
 
+    // #endregion
+
+    // #region === 11. DIRECTIVES & ENGINEERING LOG ===
+    
     function sortDirectivesByDate() {
       data.objectives.sort((a, b) => {
         if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
@@ -2471,6 +2513,10 @@
       save();
     }
 
+    // #endregion
+
+    // #region === 12. BOOKSHELF, SPOTLIGHT & COLLECTIONS ===
+    
     function encodeBookCover(input, targetInputId) {
       const file = input.files?.[0];
       if (!file) return;
@@ -2788,6 +2834,10 @@
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onUp);
     }
+
+    // #endregion
+
+    // #region === 13. REC DECK, LOUNGE & TELEMETRY ===
     
     function openGoalModal() { document.getElementById('goalInput').value = data.moveGoal; openModal('modalGoal'); }
     function saveGoal() { data.moveGoal = Math.max(1, +document.getElementById('goalInput').value || 3); closeModals(); save(); }
@@ -3034,6 +3084,10 @@
         : '<div class="row-sub">No matching completed directives in archive.</div>';
     }
 
+    // #endregion
+
+    // #region === 14. RENDER ALL ===
+    
     let activeCollection = null;
 
     function openCollection(colName) {
@@ -3285,7 +3339,11 @@
       });
     }
 
-        // Ensure prepMins exists on saved schedule
+    // #endregion
+
+    // #region === 15. S.O.L.A.R.I.S. AI & VOICE ===
+    
+    // Ensure prepMins exists on saved schedule
     if (data.schedule && data.schedule.prepMins === undefined) {
       data.schedule.prepMins = 45;
     }
@@ -3853,6 +3911,10 @@
       playChime();
     }
 
+    // #endregion
+
+    // #region === 16. LOW-BATTERY, POD KEYCARD & BOOT ===
+    
     // Low-Battery Focus Logic
     let lowBatTimerId = null;
     let lowBatSecsLeft = 0;
@@ -4802,6 +4864,8 @@
         closeDirectorBriefing();
       }
     });
+
+    // #endregion
 
   </script>
 </body>
