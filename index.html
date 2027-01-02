@@ -284,10 +284,12 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
     /* Single-Stack Collection Cards on the Library Collections Shelf */
     .collection-stack {
       position: relative;
-      flex: 0 0 118px;
-      width: 118px;
+      display: inline-block;
+      flex: 0 0 auto;
+      width: auto;
       height: 148px;
-      margin-right: 16px;
+      padding-right: 18px; /* Reserves space for fanned back layers */
+      margin-right: 14px;
       cursor: pointer;
       user-select: none;
       -webkit-touch-callout: none;
@@ -296,7 +298,7 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
     .stack-layer {
       position: absolute;
       bottom: 0;
-      width: 98px;
+      width: auto;
       height: 138px;
       border-radius: 3px 5px 5px 3px;
       border: 1px solid rgba(197, 155, 75, 0.55);
@@ -306,10 +308,11 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
       transition: transform 0.18s ease;
     }
     .stack-layer .book-cover-img {
-      width: 100%;
+      width: auto;
       height: 100%;
-      max-width: none;
-      object-fit: contain;
+      max-width: 124px;
+      object-fit: cover;
+      display: block;
     }
     .stack-layer.back-2 {
       left: 18px;
@@ -326,7 +329,9 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
       z-index: 2;
     }
     .stack-layer.front {
+      position: relative; /* Sets the stack's width to match the top cover */
       left: 0;
+      display: inline-block;
       z-index: 3;
     }
 
@@ -2889,6 +2894,7 @@ SOLARIS CODE MAP (Search "=== " in Ctrl+F / Cmd+F to jump)
 
         placeholder = document.createElement('div');
         placeholder.className = 'collection-placeholder';
+        placeholder.style.width = `${rect.width}px`;
         shelf.insertBefore(placeholder, stack);
 
         stack.style.width = `${rect.width}px`;
